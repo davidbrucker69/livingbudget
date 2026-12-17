@@ -16,7 +16,7 @@ const RULES = [
   { name: "trademark symbol", re: /\u2122|&trade;|\(TM\)/gi },
   { name: "\"patented\"", re: /\bpatented\b/gi },
   { name: "patent wording other than \"Patent pending\"", re: /\bpatent(?!\s+pending\b)(?:s|ed)?\b/gi },
-  { name: "patent application serial number", re: /\b\d{2}\s*\/\s*\d{3}\s*,?\s*\d{3}\b/g },
+  { name: "patent application serial number", re: /(?<![\d.,])\d{2}\s?\/\s?\d{3},?\d{3}(?![\d,.])/g },
 ];
 
 function* walk(dir) {
