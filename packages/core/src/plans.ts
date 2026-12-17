@@ -77,6 +77,30 @@ export async function personalFigures(tx: Tx, budgetId: string): Promise<Figures
   return out;
 }
 
+/**
+ * A business budget's figures: each division's sales and costs, each overhead line, and the
+ * pricing adjustment. Amounts as strings.
+ */
+export async function businessFigures(tx: Tx, budgetId: string): Promise<Record<string, unknown>> {
+  const divisions = await tx`SELECT id, name, forecast_sales_cents, materials_cents, subs_cents FROM budget_divisions
+    WHERE budget_id = ${budgetId} AND active ORDER BY id`;
+  const lines = await tx`SELECT id, kind, name, amount_cents, owner_pay FROM budget_overhead_lines
+    WHERE budget_id = ${budgetId} AND active ORDER BY id`;
+  const [inputs] = await tx`SELECT pricing_adjustment_cents FROM business_budget_inputs WHERE budget_id = ${budgetId}`;
+  const str = (v: unknown) => (v === null || v === undefined ? null : String(v));
+  return {
+    divisions: Object.fromEntries(divisions.map((d) => [d.id, { name: d.name, sales: str(d.forecast_sales_cents), materials: str(d.materials_cents), subs: str(d.subs_cents) }])),
+    overhead: Object.fromEntries(lines.map((l) => [l.id, { kind: l.kind, name: l.name, amount: str(l.amount_cents), ownerPay: l.owner_pay }])),
+    pricingAdjustment: str(inputs?.pricing_adjustment_cents),
+  };
+}
+
+/** The figures a version keeps, by the budget's mode. */
+export async function figuresOf(tx: Tx, budgetId: string): Promise<Record<string, unknown>> {
+  const [b] = await tx`SELECT mode FROM budgets WHERE id = ${budgetId}`;
+  return b?.mode === "business" ? businessFigures(tx, budgetId) : personalFigures(tx, budgetId);
+}
+
 function canonical(v: unknown): string {
   if (v === null || typeof v !== "object") return JSON.stringify(v);
   if (Array.isArray(v)) return `[${v.map(canonical).join(",")}]`;
@@ -103,7 +127,7 @@ export async function writeVersionIfMoved(
   effectiveOn: Month,
   proposalId: string | null = null,
 ): Promise<number | null> {
-  const figures = await personalFigures(tx, budgetId);
+  const figures = await figuresOf(tx, budgetId);
   const hash = contentHash(figures);
   // One writer at a time per budget, so version numbers never collide.
   await tx`SELECT pg_advisory_xact_lock(hashtext(${"lb_version:" + budgetId}))`;
@@ -111,7 +135,7 @@ export async function writeVersionIfMoved(
   if (last && last.content_hash === hash) return null;
   const no = last ? Number(last.version_no) + 1 : 1;
   await tx`INSERT INTO budget_versions (tenant_id, budget_id, version_no, effective_on, actor_user_id, reason, proposal_id, figures, content_hash)
-    VALUES (${c.tenantId}, ${budgetId}, ${no}, ${monthDate(effectiveOn)}, ${c.userId}, ${reason}, ${proposalId}, ${tx.json(figures)}, ${hash})`;
+    VALUES (${c.tenantId}, ${budgetId}, ${no}, ${monthDate(effectiveOn)}, ${c.userId}, ${reason}, ${proposalId}, ${tx.json(figures as never)}, ${hash})`;
   await audit(tx, c, "budget.version", { type: "budget", id: budgetId }, null, { versionNo: no, reason, effectiveOn });
   return no;
 }
