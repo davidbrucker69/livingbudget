@@ -9,11 +9,22 @@ import { callerIn, LbError, resolveSession, type Caller } from "@livingbudget/co
 const g = globalThis as unknown as { lbSql?: Sql };
 export function sql(): Sql {
   if (!g.lbSql) {
-    const url = process.env.DATABASE_URL;
-    if (!url) throw new Error("DATABASE_URL is not set");
+    const url = process.env.DATABASE_URL ?? appUrlFromOwner();
+    if (!url) throw new Error("Set DATABASE_URL, or DATABASE_OWNER_URL with LB_APP_PASSWORD");
     g.lbSql = postgres(url, { max: 10, types: { bigint: postgres.BigInt } }) as unknown as Sql;
   }
   return g.lbSql;
+}
+
+/** On Railway: the owner's address with the app login (lb_web, made by the deploy step) put in. */
+function appUrlFromOwner(): string | null {
+  const owner = process.env.DATABASE_OWNER_URL;
+  const password = process.env.LB_APP_PASSWORD;
+  if (!owner || !password) return null;
+  const u = new URL(owner);
+  u.username = "lb_web";
+  u.password = password;
+  return u.toString();
 }
 
 export const SESSION_COOKIE = "lb_session";

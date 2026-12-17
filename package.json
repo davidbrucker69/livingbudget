@@ -7,12 +7,17 @@
     "typecheck": "tsc -p packages/money && tsc -p packages/engine && tsc -p packages/db && tsc -p packages/ingest && tsc -p packages/core && tsc -p apps/web",
     "copy-check": "node scripts/copy-check.mjs",
     "check": "pnpm copy-check && pnpm typecheck && pnpm test",
-    "build:web": "pnpm --filter @livingbudget/web build"
+    "build:web": "pnpm --filter @livingbudget/web build",
+    "db:deploy": "pnpm --filter @livingbudget/db run setup",
+    "start:web": "pnpm --filter @livingbudget/web start"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
     "fast-check": "^3.23.2",
     "typescript": "^5.9.3",
     "vitest": "^3.2.7"
+  },
+  "engines": {
+    "node": ">=22.12"
   }
 }

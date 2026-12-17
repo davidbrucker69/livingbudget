@@ -6,7 +6,8 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
-    "migrate": "node --experimental-strip-types src/migrate-cli.ts"
+    "migrate": "node --experimental-strip-types src/migrate-cli.ts",
+    "setup": "node --experimental-strip-types src/deploy-cli.ts"
   },
   "dependencies": {
     "postgres": "^3.4.11"
