@@ -42,5 +42,5 @@ export function rangeLabel(a: Month, b: Month): string {
   if (a === b) return monthLabel(a);
   const A = parseMonth(a);
   const B = parseMonth(b);
-  return A.y === B.y ? `${NAMES[A.m - 1]}\u2013${NAMES[B.m - 1]} ${B.y}` : `${monthLabel(a)}\u2013${monthLabel(b)}`;
+  return A.y === B.y ? `${NAMES[A.m - 1]} to ${NAMES[B.m - 1]} ${B.y}` : `${monthLabel(a)} to ${monthLabel(b)}`;
 }
