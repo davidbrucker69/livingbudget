@@ -39,11 +39,16 @@ export async function setSession(token: string) {
   });
 }
 
-/** The signed in login, or a trip to sign in. */
-export async function requireUser(): Promise<{ userId: string; token: string }> {
+/** A path on this site to come back to after signing in; anything else is dropped. */
+export const safeNext = (raw: unknown): string | null =>
+  typeof raw === "string" && /^\/(?!\/)/.test(raw) && !raw.includes("\\") && raw.length <= 2000 ? raw : null;
+
+/** The signed in login, or a trip to sign in (and back to `next` after). */
+export async function requireUser(next?: string): Promise<{ userId: string; token: string }> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   const s = token ? await resolveSession(sql(), token) : null;
-  if (!s || !token) redirect("/signin");
+  const back = next ? safeNext(next) : null;
+  if (!s || !token) redirect(back ? `/signin?next=${encodeURIComponent(back)}` : "/signin");
   return { userId: s.userId, token };
 }
 
