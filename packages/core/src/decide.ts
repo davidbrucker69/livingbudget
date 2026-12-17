@@ -1,7 +1,7 @@
 import type { Tx } from "@livingbudget/db";
 import { runPersonalRules, type Month } from "@livingbudget/engine";
 import { largestRemainderSplit, type Cents } from "@livingbudget/money";
-import { requireEdit, type Caller } from "./access.js";
+import { requireEdit, requirePerson, type Caller } from "./access.js";
 import { audit, track } from "./audit.js";
 import { paramsFromJson, personalEngineInput, planMonthFor } from "./checkup.js";
 import { LbError, badInput, notFound } from "./errors.js";
@@ -54,6 +54,7 @@ async function currentPlan(tx: Tx, budgetId: string, month: Month, categoryId: s
  * the amount written is the engine's, or the edited amount recorded as the person's.
  */
 export async function acceptProposal(tx: Tx, c: Caller, proposalId: string, opts: { editedToCents?: Cents } = {}) {
+  requirePerson(c);
   requireEdit(c);
   const p = await lockProposal(tx, proposalId);
   if (p.fromCents === null || p.toCents === null) throw badInput("This finding has no amount to accept. Dismiss it instead.");
@@ -118,6 +119,7 @@ export async function acceptProposal(tx: Tx, c: Caller, proposalId: string, opts
 
 /** Decline a proposal. The decline is remembered so the same amount is not proposed again. */
 export async function declineProposal(tx: Tx, c: Caller, proposalId: string) {
+  requirePerson(c);
   requireEdit(c);
   const p = await lockProposal(tx, proposalId);
   await tx`UPDATE proposals SET status = 'declined', decided_by = ${c.userId}, decided_at = now() WHERE id = ${p.id}`;

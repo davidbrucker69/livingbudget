@@ -1,7 +1,7 @@
 import type { Tx } from "@livingbudget/db";
 import { business } from "@livingbudget/engine";
 import type { LedgerMonth } from "@livingbudget/ingest";
-import { requireEdit, requireFeature, type Caller } from "./access.js";
+import { requireEdit, requireFeature, requirePerson, type Caller } from "./access.js";
 import { audit, track } from "./audit.js";
 import { LbError, badInput, notFound } from "./errors.js";
 import { checkAmount, loadBudget, writeVersionIfMoved, type BudgetRow } from "./plans.js";
@@ -175,6 +175,7 @@ export async function runBusinessCheckup(tx: Tx, c: Caller, budgetId: string, to
  * applySuggestionTo), as the engine's amount or the person's recorded edit.
  */
 export async function acceptBusinessProposal(tx: Tx, c: Caller, proposalId: string, opts: { editedToCents?: bigint } = {}) {
+  requirePerson(c);
   requireFeature(c, "business_budget");
   requireEdit(c);
   const [p] = await tx`SELECT id, review_id, budget_id, key, kind, status, from_cents, to_cents FROM proposals WHERE id = ${proposalId} FOR UPDATE`;

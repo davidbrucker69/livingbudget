@@ -31,7 +31,10 @@ export const PLAN_FEATURES: Readonly<Record<Plan, ReadonlySet<Feature>>> = {
 };
 
 export interface Caller {
-  userId: string;
+  /** The person acting, or null for a scheduled process (see `process`). */
+  userId: string | null;
+  /** Set only for work no person started, such as a scheduled checkup. */
+  process?: string;
   tenantId: string;
   role: Role;
   plan: Plan;
@@ -57,6 +60,24 @@ export function requireFeature(c: Caller, f: Feature): void {
 
 export const canEditBudget = (c: Caller) => c.role === "owner" || c.role === "co_owner" || c.role === "editor";
 export const canAddTransactions = (c: Caller) => canEditBudget(c) || c.role === "contributor";
+
+/** Decisions (accept, edit, decline) are only ever a person's. */
+export function requirePerson(c: Caller): asserts c is Caller & { userId: string } {
+  if (!c.userId) throw forbidden("Only a person can decide this.");
+}
+
+/**
+ * The caller for a scheduled process inside a tenant: the tenant's plan and switches, owner
+ * reach for running a review, and no person, so it can never accept or decline anything.
+ */
+export async function processCaller(tx: Tx, tenantId: string, process: string): Promise<Caller> {
+  const [e] = await tx`SELECT plan, status FROM entitlements WHERE tenant_id = ${tenantId}`;
+  const plan = (e && e.status !== "canceled" && e.status !== "paused" ? e.plan : "free") as Plan;
+  const off = await tx`SELECT feature FROM feature_switches WHERE tenant_id = ${tenantId} AND NOT enabled`;
+  const features = new Set(PLAN_FEATURES[plan]);
+  for (const r of off) features.delete(r.feature as Feature);
+  return { userId: null, process, tenantId, role: "owner", plan, features };
+}
 
 export function requireEdit(c: Caller): void {
   if (!canEditBudget(c)) throw forbidden("Only an owner or editor can change the budget.");

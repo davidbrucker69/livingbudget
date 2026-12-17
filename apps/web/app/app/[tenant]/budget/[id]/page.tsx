@@ -4,6 +4,7 @@ import { changePlan, checkup, decide } from "../../actions";
 import { ErrorNote } from "@/lib/error";
 import { usd } from "@/lib/money";
 import { VERSION_REASON } from "@/lib/labels";
+import { ScheduleCard } from "@/lib/schedule-card";
 import { inTenant, todayIn } from "@/lib/server";
 
 type Search = { error?: string; note?: string; month?: string };
@@ -25,6 +26,7 @@ export default async function BudgetPage({ params, searchParams }: { params: Pro
       vs: await personalVsActual(tx, c, id, month),
       proposals: await tx`SELECT id, title, rule_text, from_cents, to_cents, kind FROM proposals WHERE budget_id = ${id} AND status = 'open' ORDER BY key`,
       held: await tx`SELECT count(*)::int AS n FROM budget_months WHERE budget_id = ${id} AND needs_review`,
+      schedule: (await tx`SELECT live_on, frequency, run_day FROM review_settings WHERE budget_id = ${id}`)[0],
       versions: await tx`SELECT version_no, reason, to_char(effective_on, 'YYYY-MM') AS eff, created_at FROM budget_versions WHERE budget_id = ${id} ORDER BY version_no DESC LIMIT 10`,
     };
   });
@@ -84,6 +86,7 @@ export default async function BudgetPage({ params, searchParams }: { params: Pro
       {canEdit ? (
         <>
           <h2>Checkup</h2>
+          {data.caller.features.has("scheduled_reviews") ? <ScheduleCard tenant={tenant} budget={id} back={`/app/${tenant}/budget/${id}`} settings={data.schedule} /> : null}
           <form action={checkup.bind(null, tenant, id)}>
             <button type="submit">Run a checkup now</button>
           </form>

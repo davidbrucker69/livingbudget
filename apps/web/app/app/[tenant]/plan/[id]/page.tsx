@@ -4,6 +4,7 @@ import { businessCheckup, businessDecide } from "../../actions";
 import { ErrorNote } from "@/lib/error";
 import { usd } from "@/lib/money";
 import { VERSION_REASON } from "@/lib/labels";
+import { ScheduleCard } from "@/lib/schedule-card";
 import { inTenant } from "@/lib/server";
 
 export default async function PlanPage({ params, searchParams }: { params: Promise<{ tenant: string; id: string }>; searchParams: Promise<{ error?: string; note?: string }> }) {
@@ -19,6 +20,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
       WHERE l.budget_id = ${id} AND l.active GROUP BY l.id ORDER BY l.position, l.name`,
     review: (await tx`SELECT to_char(books_through, 'YYYY-MM') AS through, summary FROM reviews WHERE budget_id = ${id} ORDER BY run_at DESC LIMIT 1`)[0],
     proposals: await tx`SELECT id, title, rule_text, from_cents, to_cents FROM proposals WHERE budget_id = ${id} AND status = 'open' ORDER BY kind DESC, key`,
+    schedule: (await tx`SELECT live_on, frequency, run_day FROM review_settings WHERE budget_id = ${id}`)[0],
     versions: await tx`SELECT version_no, reason, to_char(effective_on, 'YYYY-MM') AS eff FROM budget_versions WHERE budget_id = ${id} ORDER BY version_no DESC LIMIT 10`,
   }));
   const sales = data.divisions.reduce((t, d) => t + ((d.forecast_sales_cents as bigint | null) ?? 0n), 0n) + ((data.inputs?.pricing_adjustment_cents as bigint | null) ?? 0n);
@@ -77,6 +79,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
           <h2>Checkup</h2>
           {data.review?.through ? <p className="muted">Last checkup read the books through {monthLabel(data.review.through as string)}.</p> : null}
           {data.review?.summary ? <p className="muted">{data.review.summary as string}</p> : null}
+          {data.caller.features.has("scheduled_reviews") ? <ScheduleCard tenant={tenant} budget={id} back={`/app/${tenant}/plan/${id}`} settings={data.schedule} /> : null}
           <form action={businessCheckup.bind(null, tenant, id)}>
             <button type="submit">Run a checkup now</button>
           </form>

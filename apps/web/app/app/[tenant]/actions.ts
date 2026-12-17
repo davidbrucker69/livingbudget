@@ -18,6 +18,7 @@ import {
   runBusinessCheckup,
   runPersonalCheckup,
   setOneTime,
+  setScheduledCheckups,
   setPlan,
 } from "@livingbudget/core";
 import type { CategoryKind } from "@livingbudget/engine";
@@ -216,4 +217,12 @@ export async function businessDecide(tenant: string, budget: string, f: FormData
     }),
   );
   go(path, { note: how === "decline" ? "Declined." : "Accepted. The plan was updated as a new version." });
+}
+
+export async function scheduleCheckups(tenant: string, budget: string, back: string, f: FormData) {
+  const frequency = (["weekly", "monthly", "quarterly"].includes(text(f, "frequency")) ? text(f, "frequency") : "monthly") as "weekly" | "monthly" | "quarterly";
+  await attempt(back, () =>
+    inTenant(tenant, (tx, c) => setScheduledCheckups(tx, c, budget, { on: f.get("on") === "on", frequency, runDay: Number(text(f, "runDay")) })),
+  );
+  go(back, { note: f.get("on") === "on" ? "Scheduled checkups are on." : "Scheduled checkups are off." });
 }

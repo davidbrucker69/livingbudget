@@ -134,8 +134,8 @@ export async function writeVersionIfMoved(
   const [last] = await tx`SELECT version_no, content_hash FROM budget_versions WHERE budget_id = ${budgetId} ORDER BY version_no DESC LIMIT 1`;
   if (last && last.content_hash === hash) return null;
   const no = last ? Number(last.version_no) + 1 : 1;
-  await tx`INSERT INTO budget_versions (tenant_id, budget_id, version_no, effective_on, actor_user_id, reason, proposal_id, figures, content_hash)
-    VALUES (${c.tenantId}, ${budgetId}, ${no}, ${monthDate(effectiveOn)}, ${c.userId}, ${reason}, ${proposalId}, ${tx.json(figures as never)}, ${hash})`;
+  await tx`INSERT INTO budget_versions (tenant_id, budget_id, version_no, effective_on, actor_user_id, actor_process, reason, proposal_id, figures, content_hash)
+    VALUES (${c.tenantId}, ${budgetId}, ${no}, ${monthDate(effectiveOn)}, ${c.userId}, ${c.userId ? null : (c.process ?? "system")}, ${reason}, ${proposalId}, ${tx.json(figures as never)}, ${hash})`;
   await audit(tx, c, "budget.version", { type: "budget", id: budgetId }, null, { versionNo: no, reason, effectiveOn });
   return no;
 }

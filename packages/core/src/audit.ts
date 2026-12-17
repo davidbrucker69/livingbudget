@@ -6,14 +6,14 @@ const jsonable = (v: unknown): unknown => JSON.parse(JSON.stringify(v, (_k, x) =
 /** One append-only audit row for a decision, a version, a lock change or a setting change. */
 export async function audit(
   tx: Tx,
-  c: Pick<Caller, "tenantId" | "userId">,
+  c: Pick<Caller, "tenantId" | "userId" | "process">,
   action: string,
   target: { type: string; id: string | null },
   before: unknown = null,
   after: unknown = null,
 ): Promise<void> {
-  await tx`INSERT INTO audit_log (tenant_id, actor_user_id, action, target_type, target_id, before, after)
-    VALUES (${c.tenantId}, ${c.userId}, ${action}, ${target.type}, ${target.id},
+  await tx`INSERT INTO audit_log (tenant_id, actor_user_id, actor_process, action, target_type, target_id, before, after)
+    VALUES (${c.tenantId}, ${c.userId}, ${c.userId ? null : (c.process ?? "system")}, ${action}, ${target.type}, ${target.id},
       ${before === null ? null : tx.json(jsonable(before) as never)}, ${after === null ? null : tx.json(jsonable(after) as never)})`;
 }
 
