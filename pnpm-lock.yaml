@@ -23,6 +23,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@livingbudget/connectors':
+        specifier: workspace:*
+        version: link:../../packages/connectors
       '@livingbudget/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -61,8 +64,13 @@ importers:
         specifier: ^5
         version: 5.9.3
 
+  packages/connectors: {}
+
   packages/core:
     dependencies:
+      '@livingbudget/connectors':
+        specifier: workspace:*
+        version: link:../connectors
       '@livingbudget/db':
         specifier: workspace:*
         version: link:../db

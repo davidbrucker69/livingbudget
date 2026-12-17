@@ -32,3 +32,12 @@ One project with a Postgres (16 or newer) service and an app service from this r
 - `CRON_SECRET`: a different random string of 32 characters or more
 
 The app connects as `lb_web`, so row level security always applies. Scheduled checkups: a cron job that sends `POST /api/cron/checkups` with `Authorization: Bearer <CRON_SECRET>` every 15 minutes.
+
+### Bank linking (Plaid) and billing (Stripe)
+
+Both stay off until their variables exist. Start with sandbox and test keys.
+
+- `LB_SEAL_KEY`: 32 random bytes as hex (64 characters). Seals bank access tokens; never change it once banks are linked.
+- `PLAID_CLIENT_ID`, `PLAID_SECRET`, `PLAID_ENV` (`sandbox` or `production`). Plaid sends webhooks to `/api/webhooks/plaid`.
+- `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. Run `pnpm billing:setup` once per Stripe account to make the products and prices (a live key needs `--live`). Add a webhook endpoint at `/api/webhooks/stripe` for `checkout.session.completed` and `customer.subscription.created`, `updated`, `deleted`, `paused` and `resumed`, and turn on the customer portal in Stripe.
+- `APP_URL` is optional; on Railway the public domain is used.

@@ -9,6 +9,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@livingbudget/connectors": "workspace:*",
     "@livingbudget/core": "workspace:*",
     "@livingbudget/db": "workspace:*",
     "@livingbudget/engine": "workspace:*",

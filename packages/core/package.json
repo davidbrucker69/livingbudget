@@ -9,6 +9,7 @@
     "@livingbudget/db": "workspace:*",
     "@livingbudget/engine": "workspace:*",
     "@livingbudget/ingest": "workspace:*",
-    "@livingbudget/money": "workspace:*"
+    "@livingbudget/money": "workspace:*",
+    "@livingbudget/connectors": "workspace:*"
   }
 }

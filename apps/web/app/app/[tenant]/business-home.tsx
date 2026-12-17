@@ -12,11 +12,14 @@ export function BusinessHome({ tenant, budgets, entities }: { tenant: string; bu
           <a href={`/app/${tenant}/plan/${b.id}`}>{b.name as string}</a> <span className="muted">{b.entity as string}</span>
         </div>
       ))}
-      {entities.length ? (
-        <p>
-          <a href={`/app/${tenant}/books`}>Load your books (profit and loss by month)</a>
-        </p>
-      ) : null}
+      <p>
+        {entities.length ? (
+          <>
+            <a href={`/app/${tenant}/books`}>Load your books (profit and loss by month)</a> ·{" "}
+          </>
+        ) : null}
+        <a href={`/app/${tenant}/billing`}>Plan and billing</a>
+      </p>
       <h2>Start a plan</h2>
       <form className="stack" action={addBusinessBudget.bind(null, tenant)}>
         <label>
