@@ -3,6 +3,7 @@ import { monthLabel } from "@livingbudget/engine";
 import { changePlan, checkup, decide } from "../../actions";
 import { ErrorNote } from "@/lib/error";
 import { usd } from "@/lib/money";
+import { VERSION_REASON } from "@/lib/labels";
 import { inTenant, todayIn } from "@/lib/server";
 
 type Search = { error?: string; note?: string; month?: string };
@@ -29,13 +30,6 @@ export default async function BudgetPage({ params, searchParams }: { params: Pro
   });
   const path = `/app/${tenant}/budget/${id}`;
   const canEdit = ["owner", "co_owner", "editor"].includes(data.caller.role);
-  const reasons: Record<string, string> = {
-    activation: "Started",
-    manual_edit: "Changed by hand",
-    accepted_proposal: "Accepted a proposal",
-    edited_acceptance: "Accepted with your own amount",
-    index_change: "Index change",
-  };
   return (
     <>
       <h1>
@@ -163,7 +157,7 @@ export default async function BudgetPage({ params, searchParams }: { params: Pro
           {data.versions.map((v) => (
             <tr key={String(v.version_no)}>
               <td>Version {String(v.version_no)}</td>
-              <td>{reasons[v.reason as string] ?? (v.reason as string)}</td>
+              <td>{VERSION_REASON[v.reason as string] ?? (v.reason as string)}</td>
               <td className="muted">from {monthLabel(v.eff as string)}</td>
             </tr>
           ))}

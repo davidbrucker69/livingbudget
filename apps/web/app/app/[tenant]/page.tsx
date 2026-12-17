@@ -1,4 +1,5 @@
 import { addAccount, addBudget, addCategory } from "./actions";
+import { BusinessHome } from "./business-home";
 import { ErrorNote } from "@/lib/error";
 import { inTenant } from "@/lib/server";
 
@@ -19,8 +20,22 @@ export default async function Household({ params, searchParams }: { params: Prom
     t: (await tx`SELECT name, mode, timezone FROM tenants`)[0]!,
     accounts: await tx`SELECT id, name, type FROM accounts WHERE active ORDER BY name`,
     categories: await tx`SELECT id, name, kind, flexible FROM categories WHERE active ORDER BY kind, name`,
-    budgets: await tx`SELECT id, name, budget_year, status, mode FROM budgets ORDER BY budget_year DESC, name`,
+    budgets: await tx`SELECT b.id, b.name, b.budget_year, b.status, b.mode, e.name AS entity FROM budgets b LEFT JOIN legal_entities e ON e.id = b.entity_id
+      ORDER BY b.budget_year DESC, b.name`,
+    entities: await tx`SELECT id, name FROM legal_entities WHERE active ORDER BY name`,
   }));
+  if (data.t.mode === "business") {
+    return (
+      <>
+        <h1>{data.t.name as string}</h1>
+        <ErrorNote error={error} />
+        <p className="muted">
+          Plan: {data.caller.plan.replace("_", " ")}. Your role: {data.caller.role.replace("_", " ")}.
+        </p>
+        <BusinessHome tenant={tenant} budgets={data.budgets.filter((b) => b.mode === "business")} entities={data.entities} />
+      </>
+    );
+  }
   const year = new Date().getFullYear();
   return (
     <>

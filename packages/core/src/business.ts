@@ -1,5 +1,6 @@
 import type { Tx } from "@livingbudget/db";
 import { business } from "@livingbudget/engine";
+import type { LedgerMonth } from "@livingbudget/ingest";
 import { requireEdit, requireFeature, type Caller } from "./access.js";
 import { audit, track } from "./audit.js";
 import { LbError, badInput, notFound } from "./errors.js";
@@ -227,4 +228,78 @@ export async function acceptBusinessProposal(tx: Tx, c: Caller, proposalId: stri
   });
   await track(tx, c, "proposal.decided", { kind: p.kind as string, outcome: status, mode: "business" });
   return { status, versionNo };
+}
+
+/** A business budget for a year: its company (legal entity), the kinds of work with their planned sales, active. */
+export async function createBusinessBudget(
+  tx: Tx,
+  c: Caller,
+  input: { entityName: string; year: number; divisions: { name: string; salesCents: bigint }[] },
+) {
+  requireFeature(c, "business_budget");
+  requireEdit(c);
+  const entityName = input.entityName.trim();
+  if (entityName.length < 1 || entityName.length > 120) throw badInput("Name the company.");
+  if (!Number.isInteger(input.year) || input.year < 2000 || input.year > 2200) throw badInput("Pick a year.");
+  const divisions = input.divisions.filter((d) => d.name.trim());
+  if (divisions.length === 0) throw badInput("Add at least one kind of work.");
+  for (const d of divisions) checkAmount(d.salesCents);
+  let [e] = await tx`SELECT id FROM legal_entities WHERE active AND lower(name) = lower(${entityName})`;
+  if (!e) {
+    const [count] = await tx`SELECT count(*)::int AS n FROM legal_entities WHERE active`;
+    // Gap default: Business covers one company; more than one is Multi-Entity.
+    if (Number(count!.n) >= 1) requireFeature(c, "multi_entity");
+    [e] = await tx`INSERT INTO legal_entities (tenant_id, name) VALUES (${c.tenantId}, ${entityName}) RETURNING id`;
+  }
+  const entityId = e!.id as string;
+  const [b] = await tx`INSERT INTO budgets (tenant_id, mode, entity_id, budget_year, name, status, activated_at, created_by)
+    VALUES (${c.tenantId}, 'business', ${entityId}, ${input.year}, ${`Plan ${input.year}`}, 'active', now(), ${c.userId}) RETURNING id`;
+  const budgetId = b!.id as string;
+  await tx`INSERT INTO business_budget_inputs (tenant_id, budget_id) VALUES (${c.tenantId}, ${budgetId})`;
+  for (const [i, d] of divisions.entries()) {
+    await tx`INSERT INTO budget_divisions (tenant_id, budget_id, name, position, forecast_sales_cents)
+      VALUES (${c.tenantId}, ${budgetId}, ${d.name.trim().slice(0, 80)}, ${i + 1}, ${d.salesCents})`;
+  }
+  await audit(tx, c, "budget.create", { type: "budget", id: budgetId }, null, { year: input.year, mode: "business" });
+  await writeVersionIfMoved(tx, c, budgetId, "activation", `${input.year}-01`);
+  await track(tx, c, "budget.created", { mode: "business" });
+  return { budgetId, entityId };
+}
+
+/**
+ * Load a profit and loss by month into an entity's books. A month already loaded for an
+ * account is replaced by the new file's figure, so a corrected export simply loads again.
+ */
+export async function importBooks(tx: Tx, c: Caller, input: { entityId: string; fileName: string; format?: "csv" | "xlsx"; months: readonly LedgerMonth[]; rejected: number }) {
+  requireFeature(c, "business_budget");
+  requireEdit(c);
+  const [e] = await tx`SELECT id FROM legal_entities WHERE id = ${input.entityId} AND active`;
+  if (!e) throw notFound("That company");
+  if (input.months.length === 0) throw badInput("Nothing in this file could be read as a profit and loss by month.");
+  const [batch] = await tx`INSERT INTO import_batches (tenant_id, kind, file_name, format, created_by, rows_read, rows_rejected)
+    VALUES (${c.tenantId}, 'ledger_totals', ${input.fileName.slice(0, 200)}, ${input.format ?? "csv"}, ${c.userId}, ${input.months.length + input.rejected}, ${input.rejected})
+    RETURNING id`;
+  const batchId = batch!.id as string;
+  const accounts = new Map<string, string>();
+  let written = 0;
+  for (const m of input.months) {
+    const k = `${m.number}|${m.account.toLowerCase()}`;
+    let id = accounts.get(k);
+    if (!id) {
+      const [a] = await tx`INSERT INTO ledger_accounts (tenant_id, entity_id, account_number, name, type)
+        VALUES (${c.tenantId}, ${input.entityId}, ${m.number}, ${m.account}, ${m.type})
+        ON CONFLICT (tenant_id, entity_id, account_number, lower(name)) DO UPDATE SET type = EXCLUDED.type
+        RETURNING id`;
+      id = a!.id as string;
+      accounts.set(k, id);
+    }
+    await tx`INSERT INTO ledger_monthly_totals (tenant_id, entity_id, account_id, month, net_cents, import_batch_id)
+      VALUES (${c.tenantId}, ${input.entityId}, ${id}, ${m.month}, ${m.netCents}, ${batchId})
+      ON CONFLICT (tenant_id, account_id, month) DO UPDATE SET net_cents = EXCLUDED.net_cents, import_batch_id = EXCLUDED.import_batch_id, updated_at = now()`;
+    written += 1;
+  }
+  await tx`UPDATE import_batches SET status = 'confirmed', confirmed_at = now(), rows_added = ${written} WHERE id = ${batchId}`;
+  await audit(tx, c, "books.import", { type: "import_batch", id: batchId }, null, { accounts: accounts.size, months: written });
+  await track(tx, c, "books.imported", { count: written });
+  return { batchId, accounts: accounts.size, months: written };
 }

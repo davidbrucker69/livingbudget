@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { withTenant, type Tx } from "@livingbudget/db";
 import { testDatabase, type TestDb } from "@livingbudget/db/testing";
-import { acceptBusinessProposal, callerIn, createTenant, declineProposal, LbError, runBusinessCheckup, signUp, type Caller } from "../src/index.js";
+import { readDelimited, readProfitAndLossByMonth } from "@livingbudget/ingest";
+import { acceptBusinessProposal, callerIn, createBusinessBudget, createTenant, importBooks, declineProposal, LbError, runBusinessCheckup, signUp, type Caller } from "../src/index.js";
 
 // The living business budget on a real database: books in, the lifted Werks checkup, accept
 // and decline. Company, accounts and amounts are made up.
@@ -114,5 +115,22 @@ describe("business checkup", () => {
     await db.owner`UPDATE entitlements SET plan = 'free' WHERE tenant_id = ${tenant}`;
     expect(await code(as((tx, c) => runBusinessCheckup(tx, c, ids.budget!, "2026-07-10")))).toBe("NOT_FOUND");
     await db.owner`UPDATE entitlements SET plan = 'business_paid' WHERE tenant_id = ${tenant}`;
+  });
+
+  it("sets up a budget and loads a profit and loss by month; a second company needs Multi-Entity", async () => {
+    const csv = [",Jan 2026,Feb 2026", "Income,,", "Sales,\"9,000.00\",\"9,500.00\"", "Expenses,,", "Fuel,400.00,450.00", "Total Expenses,400.00,450.00"].join("\n");
+    const pl = readProfitAndLossByMonth(readDelimited(csv));
+    const r = await as(async (tx, c) => {
+      const books = await importBooks(tx, c, { entityId: ids.entity!, fileName: "pl.csv", months: pl.months, rejected: pl.rejected.length });
+      const again = await importBooks(tx, c, { entityId: ids.entity!, fileName: "pl.csv", months: pl.months, rejected: 0 });
+      const fuel = await tx`SELECT t.net_cents FROM ledger_monthly_totals t JOIN ledger_accounts a ON a.id = t.account_id WHERE a.name = 'Fuel' ORDER BY month`;
+      const made = await createBusinessBudget(tx, c, { entityName: "Made Up Landscaping LLC", year: 2027, divisions: [{ name: "Install", salesCents: 50000000n }] });
+      return { books, again, fuel, made };
+    });
+    expect(r.books).toMatchObject({ accounts: 2, months: 4 });
+    expect(r.again).toMatchObject({ accounts: 2, months: 4 });
+    expect(r.fuel).toEqual([{ net_cents: 40000n }, { net_cents: 45000n }]);
+    expect(r.made.entityId).toBe(ids.entity);
+    expect(await code(as((tx, c) => createBusinessBudget(tx, c, { entityName: "Second Co", year: 2027, divisions: [{ name: "All work", salesCents: 0n }] })))).toBe("NOT_FOUND");
   });
 });

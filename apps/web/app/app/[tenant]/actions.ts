@@ -2,21 +2,26 @@
 
 import { redirect } from "next/navigation";
 import {
+  acceptBusinessProposal,
   acceptProposal,
   activateBudget,
   badInput,
   categorizeTransaction,
   confirmImport,
   createAccount,
+  createBusinessBudget,
   createCategory,
   createPersonalBudget,
   declineProposal,
+  importBooks,
   previewFile,
+  runBusinessCheckup,
   runPersonalCheckup,
   setOneTime,
   setPlan,
 } from "@livingbudget/core";
 import type { CategoryKind } from "@livingbudget/engine";
+import { readDelimited, readProfitAndLossByMonth, readXlsx } from "@livingbudget/ingest";
 import { dollarsToCents } from "@/lib/money";
 import { inTenant, messageOf, todayIn } from "@/lib/server";
 
@@ -145,4 +150,70 @@ export async function oneTime(tenant: string, month: string, f: FormData) {
   const path = `/app/${tenant}/transactions`;
   await attempt(path, () => inTenant(tenant, (tx, c) => setOneTime(tx, c, text(f, "transaction"), text(f, "value") === "yes")));
   go(path, { month });
+}
+
+export async function addBusinessBudget(tenant: string, f: FormData) {
+  let id = "";
+  await attempt(`/app/${tenant}`, async () => {
+    const divisions: { name: string; salesCents: bigint }[] = [];
+    for (let i = 0; i < 6; i++) {
+      const name = text(f, `division${i}`).trim();
+      if (!name) continue;
+      const cents = dollarsToCents(f.get(`sales${i}`)) ?? 0n;
+      if (cents < 0n) throw badInput("Sales are positive amounts.");
+      divisions.push({ name, salesCents: cents });
+    }
+    const r = await inTenant(tenant, (tx, c) => createBusinessBudget(tx, c, { entityName: text(f, "company"), year: Number(text(f, "year")), divisions }));
+    id = r.budgetId;
+  });
+  go(`/app/${tenant}/plan/${id}`);
+}
+
+export async function importBooksAction(tenant: string, f: FormData) {
+  const path = `/app/${tenant}/books`;
+  const file = f.get("file");
+  if (!(file instanceof File) || file.size === 0) go(path, { error: "Choose a file to import." });
+  let note = "";
+  await attempt(path, async () => {
+    const upload = file as File;
+    if (upload.size > 10 * 1024 * 1024) throw badInput("Files up to 10 MB can be imported.");
+    const bytes = new Uint8Array(await upload.arrayBuffer());
+    const xlsx = /\.xlsx$/i.test(upload.name);
+    const rows = xlsx ? await readXlsx(bytes) : readDelimited(new TextDecoder().decode(bytes));
+    const pl = readProfitAndLossByMonth(rows);
+    const r = await inTenant(tenant, (tx, c) =>
+      importBooks(tx, c, { entityId: text(f, "entity"), fileName: upload.name, format: xlsx ? "xlsx" : "csv", months: pl.months, rejected: pl.rejected.length }),
+    );
+    note = `Loaded ${r.accounts} accounts over ${pl.monthsFound.length} months.${pl.rejected.length ? ` ${pl.rejected.length} lines could not be read.` : ""}`;
+  });
+  go(path, { note });
+}
+
+export async function businessCheckup(tenant: string, budget: string) {
+  const path = `/app/${tenant}/plan/${budget}`;
+  await attempt(path, () =>
+    inTenant(tenant, async (tx, c) => {
+      const [t] = await tx`SELECT timezone FROM tenants WHERE id = ${tenant}`;
+      return runBusinessCheckup(tx, c, budget, todayIn(t!.timezone as string));
+    }),
+  );
+  go(path, { note: "Checkup done." });
+}
+
+export async function businessDecide(tenant: string, budget: string, f: FormData) {
+  const path = `/app/${tenant}/plan/${budget}`;
+  const id = text(f, "proposal");
+  const how = text(f, "how");
+  await attempt(path, () =>
+    inTenant(tenant, async (tx, c) => {
+      if (how === "decline") return declineProposal(tx, c, id);
+      if (how === "edit") {
+        const cents = dollarsToCents(f.get("amount"));
+        if (cents === null) throw badInput("Enter your amount like 1,234.56.");
+        return acceptBusinessProposal(tx, c, id, { editedToCents: cents });
+      }
+      return acceptBusinessProposal(tx, c, id);
+    }),
+  );
+  go(path, { note: how === "decline" ? "Declined." : "Accepted. The plan was updated as a new version." });
 }

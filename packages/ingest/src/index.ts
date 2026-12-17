@@ -6,3 +6,4 @@ export * from "./fingerprint.js";
 export * from "./transfers.js";
 export * from "./categorize.js";
 export * from "./formats.js";
+export * from "./books.js";
