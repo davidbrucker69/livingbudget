@@ -6,7 +6,7 @@ const withDb = !!process.env.TEST_DATABASE_URL;
 
 export default defineConfig({
   test: {
-    exclude: ["**/node_modules/**", "**/dist/**", ...(withDb ? [] : ["packages/db/**"])],
+    exclude: ["**/node_modules/**", "**/dist/**", ...(withDb ? [] : ["packages/db/**", "packages/core/test/**"])],
     testTimeout: 20_000,
   },
 });

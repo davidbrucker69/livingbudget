@@ -1,6 +1,7 @@
 import type { Sql, TransactionSql } from "postgres";
 
-export type Tx = TransactionSql<Record<string, never>>;
+// Connections are opened with the bigint type, so bigint parameters and results are allowed.
+export type Tx = TransactionSql<{ bigint: bigint }>;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

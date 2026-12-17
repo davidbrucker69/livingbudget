@@ -21,6 +21,21 @@ importers:
         specifier: ^3.2.7
         version: 3.2.7(@types/node@22.20.8)
 
+  packages/core:
+    dependencies:
+      '@livingbudget/db':
+        specifier: workspace:*
+        version: link:../db
+      '@livingbudget/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@livingbudget/ingest':
+        specifier: workspace:*
+        version: link:../ingest
+      '@livingbudget/money':
+        specifier: workspace:*
+        version: link:../money
+
   packages/db:
     dependencies:
       postgres:

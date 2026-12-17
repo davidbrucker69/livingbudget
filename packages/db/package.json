@@ -10,5 +10,9 @@
   },
   "dependencies": {
     "postgres": "^3.4.11"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
   }
 }

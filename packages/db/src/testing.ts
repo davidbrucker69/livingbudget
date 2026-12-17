@@ -21,7 +21,7 @@ export async function testDatabase(): Promise<TestDb> {
   await admin.unsafe(`CREATE DATABASE ${name}`);
   const url = new URL(BASE);
   url.pathname = `/${name}`;
-  const owner = postgres(url.toString(), { max: 2, onnotice: () => {} });
+  const owner = postgres(url.toString(), { max: 2, onnotice: () => {}, types: { bigint: postgres.BigInt } });
   await migrate(owner);
   const appUser = `lb_app_${name.slice(-12)}`;
   const password = randomBytes(12).toString("hex");
@@ -30,7 +30,7 @@ export async function testDatabase(): Promise<TestDb> {
   const appUrl = new URL(url.toString());
   appUrl.username = appUser;
   appUrl.password = password;
-  const app = postgres(appUrl.toString(), { max: 4, onnotice: () => {} });
+  const app = postgres(appUrl.toString(), { max: 4, onnotice: () => {}, types: { bigint: postgres.BigInt } });
   return {
     owner,
     app,
