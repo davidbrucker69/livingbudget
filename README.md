@@ -40,7 +40,7 @@ Both stay off until their variables exist. Start with sandbox and test keys.
 - `LB_SEAL_KEY`: 32 random bytes as hex (64 characters). Seals bank access tokens; never change it once banks are linked.
 - `PLAID_CLIENT_ID`, `PLAID_SECRET`, `PLAID_ENV` (`sandbox` or `production`). Plaid sends webhooks to `/api/webhooks/plaid`.
 - `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. Run `pnpm billing:setup` once per Stripe account to make the products and prices (a live key needs `--live`). Add a webhook endpoint at `/api/webhooks/stripe` for `checkout.session.completed` and `customer.subscription.created`, `updated`, `deleted`, `paused` and `resumed`, and turn on the customer portal in Stripe.
-- `APP_URL` is optional; on Railway the public domain is used.
+- `APP_URL`: the public address, `https://livingbudget.com`. Email links, Stripe returns and Plaid webhooks use it, and pages opened on any other host (the Railway address) move to it. `/api` answers on every host. Without it, the Railway domain is used.
 
 ### Email (SendGrid)
 
