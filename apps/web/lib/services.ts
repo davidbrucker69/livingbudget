@@ -1,11 +1,11 @@
 import "server-only";
-import { plaidFromEnv, sealKeyReady, stripeFromEnv, type Plaid, type Stripe } from "@livingbudget/connectors";
+import { mailerFromEnv, plaidFromEnv, sealKeyReady, stripeFromEnv, type Mailer, type Plaid, type Stripe } from "@livingbudget/connectors";
 import type { BankDeps } from "@livingbudget/core";
 
 // Outside services, each on only when its settings exist. Keys come from the environment
 // only and never reach a page or a log.
 
-const g = globalThis as unknown as { lbPlaid?: Plaid | null; lbStripe?: Stripe | null };
+const g = globalThis as unknown as { lbPlaid?: Plaid | null; lbStripe?: Stripe | null; lbMailer?: Mailer };
 
 /** The public address of the app, for webhooks and return links. Railway names its own domain. */
 export function appUrl(): string {
@@ -31,4 +31,10 @@ export function bankDeps(): BankDeps | null {
   const p = plaid();
   if (!p || !sealKeyReady()) return null;
   return { plaid: p, webhookUrl: `${appUrl()}/api/webhooks/plaid` };
+}
+
+/** SendGrid when SENDGRID_API_KEY and MAIL_FROM are set; otherwise nothing is sent. */
+export function mailer(): Mailer {
+  g.lbMailer ??= mailerFromEnv();
+  return g.lbMailer;
 }

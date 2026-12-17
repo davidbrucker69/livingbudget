@@ -130,3 +130,24 @@ describe("stripe", () => {
     expect(verifyStripeSignature(body, sig(now), "", now)).toBe(false);
   });
 });
+
+describe("mail", () => {
+  it("sends through SendGrid with click tracking off, and stays off with no key", async () => {
+    const { mailerFromEnv, simpleMail } = await import("../src/index.js");
+    const sent: { url: string; body: Record<string, unknown>; auth: string }[] = [];
+    const f = async (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => {
+      sent.push({ url, body: JSON.parse(init.body!), auth: init.headers.authorization! });
+      return { ok: true, status: 202, json: async () => ({}) };
+    };
+    expect(mailerFromEnv({}, f).live).toBe(false);
+    expect(mailerFromEnv({ SENDGRID_API_KEY: "SG.x", MAIL_FROM: "not an email" }, f).live).toBe(false);
+    const m = mailerFromEnv({ SENDGRID_API_KEY: "SG.test", MAIL_FROM: "hello@example.test" }, f);
+    const mail = simpleMail("to@example.test", "Subject", ["Hi <b>", "Line"], { label: "Go", url: "https://app.example.test/x?a=1&b=2" });
+    expect(mail.html).toContain("Hi &lt;b&gt;");
+    expect(mail.html).toContain("a=1&amp;b=2");
+    expect(await m.send(mail)).toBe("sent");
+    expect(sent[0]!.url).toBe("https://api.sendgrid.com/v3/mail/send");
+    expect(sent[0]!.auth).toBe("Bearer SG.test");
+    expect(sent[0]!.body).toMatchObject({ from: { email: "hello@example.test", name: "Living Budget" }, tracking_settings: { click_tracking: { enable: false } } });
+  });
+});

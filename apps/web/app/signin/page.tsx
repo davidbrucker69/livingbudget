@@ -1,12 +1,13 @@
 import { signInAction } from "../actions";
 import { ErrorNote } from "@/lib/error";
 
-export default async function SignIn({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function SignIn({ searchParams }: { searchParams: Promise<{ error?: string; reset?: string }> }) {
+  const { error, reset } = await searchParams;
   return (
     <>
       <h1>Sign in</h1>
       <ErrorNote error={error} />
+      {reset ? <p className="note">Your new password is set. Sign in with it.</p> : null}
       <form className="stack" action={signInAction}>
         <label>
           Email
@@ -19,7 +20,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
         <button type="submit">Sign in</button>
       </form>
       <p>
-        New here? <a href="/signup">Start free</a>.
+        <a href="/forgot">Forgot your password?</a> · New here? <a href="/signup">Start free</a>.
       </p>
     </>
   );

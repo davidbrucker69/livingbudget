@@ -38,13 +38,14 @@ export interface TickResult {
  * once for that period. The unique claim on (budget, period) keeps a second server, or a
  * second pass, from running it again. A plan without scheduled checkups is skipped.
  */
-export async function scheduledTick(sql: Sql, now: Date): Promise<TickResult> {
+export async function scheduledTick(sql: Sql, now: Date, onRan?: (r: { tenantId: string; budgetId: string }) => Promise<void>): Promise<TickResult> {
   const out: TickResult = { ran: 0, alreadyDone: 0, skipped: 0, failed: 0 };
   const due = await sql`SELECT tenant_id, budget_id, mode, frequency, run_day, timezone FROM lb_live_reviews_due()`;
   for (const d of due) {
     const day = dateIn(d.timezone as string, now);
     if (!isDue(d.frequency as string, Number(d.run_day), day)) continue;
     const periodKey = periodKeyOf(d.frequency as string, day);
+    let ranNow = false;
     try {
       await withTenant(sql, { tenantId: d.tenant_id as string }, async (tx) => {
         const [done] = await tx`SELECT 1 AS x FROM reviews WHERE budget_id = ${d.budget_id as string} AND period_key = ${periodKey}`;
@@ -60,7 +61,16 @@ export async function scheduledTick(sql: Sql, now: Date): Promise<TickResult> {
         if (d.mode === "business") await runBusinessCheckup(tx, c, d.budget_id as string, day, { kind: "scheduled", periodKey });
         else await runPersonalCheckup(tx, c, d.budget_id as string, day.slice(0, 7), { kind: "scheduled", periodKey });
         out.ran += 1;
+        ranNow = true;
       });
+      if (onRan && ranNow) {
+        try {
+          await onRan({ tenantId: d.tenant_id as string, budgetId: d.budget_id as string });
+        } catch (e) {
+          // The checkup is saved; a notice that failed does not undo it.
+          console.error("checkup notice failed", { budgetId: d.budget_id, error: (e as Error).message });
+        }
+      }
     } catch (e) {
       // Another server claimed the same period first: that is the claim working.
       if ((e as { code?: string }).code === "23505") out.alreadyDone += 1;

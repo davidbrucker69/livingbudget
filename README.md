@@ -41,3 +41,8 @@ Both stay off until their variables exist. Start with sandbox and test keys.
 - `PLAID_CLIENT_ID`, `PLAID_SECRET`, `PLAID_ENV` (`sandbox` or `production`). Plaid sends webhooks to `/api/webhooks/plaid`.
 - `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. Run `pnpm billing:setup` once per Stripe account to make the products and prices (a live key needs `--live`). Add a webhook endpoint at `/api/webhooks/stripe` for `checkout.session.completed` and `customer.subscription.created`, `updated`, `deleted`, `paused` and `resumed`, and turn on the customer portal in Stripe.
 - `APP_URL` is optional; on Railway the public domain is used.
+
+### Email (SendGrid)
+
+- `SENDGRID_API_KEY` (mail send permission only) and `MAIL_FROM`, an address on a domain verified in SendGrid. `MAIL_FROM_NAME` is optional.
+- Without them nothing is sent: password reset links and the scheduled checkup notice stay quiet.

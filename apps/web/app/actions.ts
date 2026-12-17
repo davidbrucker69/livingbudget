@@ -2,8 +2,9 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createTenant, signIn, signOut, signUp } from "@livingbudget/core";
+import { createTenant, finishPasswordReset, requestPasswordReset, signIn, signOut, signUp } from "@livingbudget/core";
 import { messageOf, requireUser, SESSION_COOKIE, setSession, sql } from "@/lib/server";
+import { appUrl, mailer } from "@/lib/services";
 
 const back = (path: string, message: string) => redirect(`${path}?error=${encodeURIComponent(message)}`);
 const text = (f: FormData, k: string) => String(f.get(k) ?? "");
@@ -28,6 +29,28 @@ export async function signInAction(f: FormData) {
   if (!s) back("/signin", "That email and password do not match.");
   await setSession(s!.token);
   redirect("/app");
+}
+
+export async function forgotAction(f: FormData) {
+  try {
+    await requestPasswordReset(sql(), mailer(), text(f, "email"), appUrl());
+  } catch (e) {
+    // The answer below is the same whatever happened, so the form never reveals an account.
+    console.error("reset email failed", { error: (e as Error).message });
+  }
+  redirect("/forgot?sent=1");
+}
+
+export async function resetAction(f: FormData) {
+  const token = text(f, "t");
+  let ok = false;
+  try {
+    ok = await finishPasswordReset(sql(), token, text(f, "password"));
+  } catch (e) {
+    redirect(`/reset?t=${encodeURIComponent(token)}&error=${encodeURIComponent(messageOf(e))}`);
+  }
+  if (!ok) back("/forgot", "That link has ended or was already used. Ask for a new one.");
+  redirect("/signin?reset=1");
 }
 
 export async function signOutAction() {
