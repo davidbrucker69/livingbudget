@@ -19,6 +19,12 @@ export async function testDatabase(): Promise<TestDb> {
   const name = `lb_test_${randomBytes(6).toString("hex")}`;
   const admin = postgres(BASE, { max: 1, onnotice: () => {} });
   await admin.unsafe(`CREATE DATABASE ${name}`);
+  // Roles are cluster wide: make lb_app once, under a lock, so test files migrating side by
+  // side do not race to create it.
+  await admin.begin(async (tx) => {
+    await tx`SELECT pg_advisory_xact_lock(424242)`;
+    await tx.unsafe(`DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'lb_app') THEN CREATE ROLE lb_app NOLOGIN; END IF; END $$`);
+  });
   const url = new URL(BASE);
   url.pathname = `/${name}`;
   const owner = postgres(url.toString(), { max: 2, onnotice: () => {}, types: { bigint: postgres.BigInt } });
