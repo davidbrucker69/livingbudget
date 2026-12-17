@@ -4,7 +4,7 @@
   "packageManager": "pnpm@10.28.0",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc -p packages/money && tsc -p packages/engine",
+    "typecheck": "tsc -p packages/money && tsc -p packages/engine && tsc -p packages/db",
     "copy-check": "node scripts/copy-check.mjs",
     "check": "pnpm copy-check && pnpm typecheck && pnpm test"
   },
