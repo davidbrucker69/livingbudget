@@ -77,3 +77,46 @@ export async function setCommitmentLock(tx: Tx, c: Caller, commitmentId: string,
   if (!r) throw badInput("That commitment was not found.");
   await audit(tx, c, locked ? "commitment.lock" : "commitment.unlock", { type: "commitment", id: commitmentId }, { locked: !locked }, { locked });
 }
+
+/** One month of transactions, newest first, with their category names. */
+export async function monthTransactions(tx: Tx, month: string) {
+  if (!/^\d{4}-\d{2}$/.test(month)) throw badInput("Pick a month.");
+  return tx`SELECT t.id, to_char(t.posted_date, 'YYYY-MM-DD') AS date, t.payee, t.amount_cents, t.transfer, t.one_time,
+      t.category_id, c.name AS category, a.name AS account
+    FROM transactions t JOIN accounts a ON a.id = t.account_id LEFT JOIN categories c ON c.id = t.category_id
+    WHERE t.posted_date >= ${month + "-01"}::date AND t.posted_date < (${month + "-01"}::date + interval '1 month')
+    ORDER BY t.posted_date DESC, t.id`;
+}
+
+/**
+ * Put a transaction in a category. With `always`, a rule is saved for its payee and every
+ * other uncategorized transaction from that payee follows, so the next import needs nothing.
+ */
+export async function categorizeTransaction(tx: Tx, c: Caller, input: { transactionId: string; categoryId: string | null; always: boolean }) {
+  if (!canAddTransactions(c)) throw forbidden("Viewers cannot change transactions.");
+  const [t] = await tx`SELECT id, normalized_payee, category_id FROM transactions WHERE id = ${input.transactionId}`;
+  if (!t) throw badInput("That transaction was not found.");
+  if (input.categoryId) {
+    const [cat] = await tx`SELECT id FROM categories WHERE id = ${input.categoryId} AND active`;
+    if (!cat) throw badInput("That category was not found.");
+  }
+  await tx`UPDATE transactions SET category_id = ${input.categoryId} WHERE id = ${input.transactionId}`;
+  let moved = 0;
+  const payee = t.normalized_payee as string;
+  if (input.always && input.categoryId && payee) {
+    const [pos] = await tx`SELECT coalesce(max(position), 0) + 1 AS p FROM categorization_rules`;
+    await tx`INSERT INTO categorization_rules (tenant_id, category_id, payee_contains, position)
+      VALUES (${c.tenantId}, ${input.categoryId}, ${payee}, ${pos!.p as number})`;
+    const r = await tx`UPDATE transactions SET category_id = ${input.categoryId} WHERE category_id IS NULL AND normalized_payee = ${payee}`;
+    moved = r.count;
+  }
+  await audit(tx, c, "transaction.categorize", { type: "transaction", id: input.transactionId }, { categoryId: t.category_id }, { categoryId: input.categoryId, always: input.always, moved });
+  return { moved };
+}
+
+/** Mark a transaction as one time, so it never sets the pace of its category. */
+export async function setOneTime(tx: Tx, c: Caller, transactionId: string, oneTime: boolean) {
+  if (!canAddTransactions(c)) throw forbidden("Viewers cannot change transactions.");
+  await tx`UPDATE transactions SET one_time = ${oneTime} WHERE id = ${transactionId}`;
+  await audit(tx, c, "transaction.one_time", { type: "transaction", id: transactionId }, null, { oneTime });
+}

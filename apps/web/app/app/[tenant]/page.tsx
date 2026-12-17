@@ -64,7 +64,7 @@ export default async function Household({ params, searchParams }: { params: Prom
       </form>
       {data.accounts.length ? (
         <p>
-          <a href={`/app/${tenant}/import`}>Import a bank file</a>
+          <a href={`/app/${tenant}/import`}>Import a bank file</a> · <a href={`/app/${tenant}/transactions`}>Transactions</a>
         </p>
       ) : null}
 

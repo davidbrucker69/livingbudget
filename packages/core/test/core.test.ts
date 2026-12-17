@@ -4,6 +4,7 @@ import { testDatabase, type TestDb } from "@livingbudget/db/testing";
 import {
   acceptProposal,
   activateBudget,
+  categorizeTransaction,
   callerIn,
   confirmImport,
   createTenant,
@@ -193,5 +194,21 @@ describe("personal budget", () => {
     for (const a of ["budget.activate", "import.confirm", "review.run", "proposal.declined", "proposal.edited_accepted", "budget.version"]) {
       expect(names).toContain(a);
     }
+  });
+
+  it("puts a payee in a category for good with one choice", async () => {
+    const r = await as(owner, async (tx, c) => {
+      for (const d of ["2026-12-01", "2026-12-08"]) {
+        await tx`INSERT INTO transactions (tenant_id, account_id, posted_date, amount_cents, payee, normalized_payee, source, fingerprint)
+          VALUES (${tenant}, ${ids.account!}, ${d}, -1200, 'Corner Store', 'corner store', 'manual', ${"corner" + d})`;
+      }
+      const [t] = await tx`SELECT id FROM transactions WHERE payee = 'Corner Store' ORDER BY posted_date LIMIT 1`;
+      const out = await categorizeTransaction(tx, c, { transactionId: t!.id as string, categoryId: ids.Groceries!, always: true });
+      const left = await tx`SELECT count(*)::int AS n FROM transactions WHERE payee = 'Corner Store' AND category_id IS NULL`;
+      const rules = await tx`SELECT payee_contains FROM categorization_rules WHERE category_id = ${ids.Groceries!}`;
+      return { out, left: left[0]!.n, rules };
+    });
+    expect(r).toEqual({ out: { moved: 1 }, left: 0, rules: [{ payee_contains: "corner store" }] });
+    expect(await code(as(viewer, (tx, c) => categorizeTransaction(tx, c, { transactionId: ids.account!, categoryId: null, always: false })))).toBe("FORBIDDEN");
   });
 });

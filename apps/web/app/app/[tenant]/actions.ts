@@ -5,6 +5,7 @@ import {
   acceptProposal,
   activateBudget,
   badInput,
+  categorizeTransaction,
   confirmImport,
   createAccount,
   createCategory,
@@ -12,6 +13,7 @@ import {
   declineProposal,
   previewFile,
   runPersonalCheckup,
+  setOneTime,
   setPlan,
 } from "@livingbudget/core";
 import type { CategoryKind } from "@livingbudget/engine";
@@ -125,4 +127,22 @@ export async function importFile(tenant: string, f: FormData) {
     note = `Added ${r.added}, already there ${r.skipped}, could not read ${r.rejected.length}, transfers found ${r.transfers}.`;
   });
   go(path, { note });
+}
+
+export async function categorize(tenant: string, month: string, f: FormData) {
+  const path = `/app/${tenant}/transactions`;
+  let note = "";
+  await attempt(path, async () => {
+    const r = await inTenant(tenant, (tx, c) =>
+      categorizeTransaction(tx, c, { transactionId: text(f, "transaction"), categoryId: text(f, "category") || null, always: f.get("always") === "on" }),
+    );
+    note = r.moved ? `Saved. ${r.moved} more from this payee moved too, and future ones will follow.` : "Saved.";
+  });
+  go(path, { month, note });
+}
+
+export async function oneTime(tenant: string, month: string, f: FormData) {
+  const path = `/app/${tenant}/transactions`;
+  await attempt(path, () => inTenant(tenant, (tx, c) => setOneTime(tx, c, text(f, "transaction"), text(f, "value") === "yes")));
+  go(path, { month });
 }
