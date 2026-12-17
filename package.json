@@ -4,9 +4,10 @@
   "packageManager": "pnpm@10.28.0",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc -p packages/money && tsc -p packages/engine && tsc -p packages/db && tsc -p packages/ingest && tsc -p packages/core",
+    "typecheck": "tsc -p packages/money && tsc -p packages/engine && tsc -p packages/db && tsc -p packages/ingest && tsc -p packages/core && tsc -p apps/web",
     "copy-check": "node scripts/copy-check.mjs",
-    "check": "pnpm copy-check && pnpm typecheck && pnpm test"
+    "check": "pnpm copy-check && pnpm typecheck && pnpm test",
+    "build:web": "pnpm --filter @livingbudget/web build"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

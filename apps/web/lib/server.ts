@@ -1,0 +1,55 @@
+import "server-only";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { postgres, withTenant, type Sql, type Tx } from "@livingbudget/db";
+import { callerIn, LbError, resolveSession, type Caller } from "@livingbudget/core";
+
+// One pool per server process. DATABASE_URL connects as a login in the lb_app role, which
+// row level security always applies to.
+const g = globalThis as unknown as { lbSql?: Sql };
+export function sql(): Sql {
+  if (!g.lbSql) {
+    const url = process.env.DATABASE_URL;
+    if (!url) throw new Error("DATABASE_URL is not set");
+    g.lbSql = postgres(url, { max: 10, types: { bigint: postgres.BigInt } }) as unknown as Sql;
+  }
+  return g.lbSql;
+}
+
+export const SESSION_COOKIE = "lb_session";
+
+export async function setSession(token: string) {
+  (await cookies()).set(SESSION_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 14 * 86_400,
+  });
+}
+
+/** The signed in login, or a trip to sign in. */
+export async function requireUser(): Promise<{ userId: string; token: string }> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const s = token ? await resolveSession(sql(), token) : null;
+  if (!s || !token) redirect("/signin");
+  return { userId: s.userId, token };
+}
+
+/** Run work as the signed in login inside one of their tenants. */
+export async function inTenant<T>(tenantId: string, work: (tx: Tx, c: Caller) => Promise<T>): Promise<T> {
+  const { userId } = await requireUser();
+  return withTenant(sql(), { tenantId, userId }, async (tx) => work(tx, await callerIn(tx, userId, tenantId)));
+}
+
+/** A plain message for a form: an LbError's own words, anything else a general one. */
+export function messageOf(e: unknown): string {
+  if (e instanceof LbError) return e.message;
+  console.error(e);
+  return "Something went wrong. Try again.";
+}
+
+/** The household's today, as YYYY-MM-DD in its time zone. */
+export function todayIn(timezone: string): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}

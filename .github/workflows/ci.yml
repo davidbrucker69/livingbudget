@@ -27,3 +27,4 @@ jobs:
       - run: pnpm copy-check
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm build:web
