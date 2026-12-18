@@ -1,28 +1,60 @@
 import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
+import { AppShell } from "./components/app-shell";
 import "./globals.css";
+import "./landing.css";
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const TITLE = "Living Budget: Watch Your Money. Easily Track Your Budget.";
+const DESCRIPTION =
+  "Static budgets break the first month real life shows up. Living Budget compares your plan against actual spending, proposes the update with the math, and waits for your call.";
 
 export const metadata: Metadata = {
-  title: "Living Budget",
-  description: "A budget that keeps itself current. Patent pending.",
+  metadataBase: new URL("https://livingbudget.com"),
+  title: TITLE,
+  description: DESCRIPTION,
   manifest: "/manifest.webmanifest",
+  alternates: {
+    canonical: "/",
+  },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon", type: "image/png" },
+    ],
+    shortcut: "/icon.svg",
+  },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "https://livingbudget.com/",
+    siteName: "Living Budget",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
 };
 
-export const viewport: Viewport = { themeColor: "#1f6f5c", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = {
+  themeColor: "#0E2922",
+  width: "device-width",
+  initialScale: 1,
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={plusJakarta.variable}>
       <body>
-        <header className="top">
-          <a className="brand" href="/">
-            Living Budget
-          </a>
-          <nav>
-            <a href="/app">My budgets</a>
-          </nav>
-        </header>
-        <main>{children}</main>
-        <footer>Living Budget. Patent pending.</footer>
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );
