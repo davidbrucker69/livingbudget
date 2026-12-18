@@ -81,7 +81,7 @@ export default function OpenGraphImage() {
               gap: 16,
               fontSize: 16,
               fontWeight: 700,
-              color: "#D84B1E",
+              color: "#156B45",
               letterSpacing: "0.06em",
               textTransform: "uppercase",
             }}
@@ -116,7 +116,7 @@ export default function OpenGraphImage() {
             <span style={{ fontSize: 15, fontWeight: 700, color: "#111210", letterSpacing: "0.08em", textTransform: "uppercase" }}>
               Monthly Checkup
             </span>
-            <span style={{ fontSize: 13, fontWeight: 700, color: "#D84B1E", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: "#156B45", letterSpacing: "0.08em", textTransform: "uppercase" }}>
               1 Proposal
             </span>
           </div>

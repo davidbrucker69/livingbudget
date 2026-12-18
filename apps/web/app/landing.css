@@ -22,7 +22,9 @@ html {
   --forest-rule: #294a3f;
   --cream: #f5f0e6;
   --cream-muted: #dce6e0;
-  --rust: #d84b1e;
+  --rust: #d84b1e; /* over-budget alerts only */
+  --money: #156b45;
+  --mint: #6ce5a6;
   --rust-soft: #f7e4dc;
   --ledger-green: #186243;
   --ledger-green-soft: #e2f0e8;
@@ -79,7 +81,7 @@ html {
 }
 
 .ed-accent {
-  color: var(--rust);
+  color: var(--money);
 }
 
 .ed-accent-light {
@@ -154,7 +156,7 @@ html {
 }
 
 .lp-nav-link:hover {
-  color: var(--rust);
+  color: var(--money);
 }
 
 /* Core Buttons: high specificity so .lp-root a / globals.css never overrides */
@@ -188,8 +190,8 @@ html {
 
 .lp-root a.lp-btn-ink:hover,
 .lp-root button.lp-btn-ink:hover {
-  background: var(--rust);
-  border-color: var(--rust);
+  background: var(--money);
+  border-color: var(--money);
   color: #faf7f0 !important;
 }
 
@@ -226,8 +228,8 @@ html {
 
 .lp-root a.lp-btn-cream:hover,
 .lp-root button.lp-btn-cream:hover {
-  background: var(--rust);
-  border-color: var(--rust);
+  background: var(--money);
+  border-color: var(--money);
   color: #faf7f0 !important;
 }
 
@@ -266,7 +268,7 @@ html {
 .ed-kicker-sq {
   width: 9px;
   height: 9px;
-  background: var(--rust);
+  background: var(--money);
   display: inline-block;
   flex-shrink: 0;
 }
@@ -315,7 +317,7 @@ html {
 }
 
 .ed-hero-link:hover {
-  color: var(--rust);
+  color: var(--money);
 }
 
 .ed-hero-meta {
@@ -645,7 +647,7 @@ html {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--rust);
+  color: var(--money);
   margin-bottom: 12px;
 }
 
@@ -769,7 +771,7 @@ html {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--rust);
+  color: var(--money);
   margin-bottom: 8px;
 }
 
@@ -934,7 +936,7 @@ html {
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 0.88rem;
   font-weight: 600;
-  color: var(--rust);
+  color: var(--money);
 }
 
 .ed-ver-detail-total {
@@ -1053,7 +1055,7 @@ html {
   font-weight: 700;
   text-transform: uppercase;
   padding: 2px 6px;
-  background: var(--rust);
+  background: var(--money);
   color: #faf7f0;
 }
 
@@ -1083,7 +1085,7 @@ html {
 
 .ed-rate-col.is-featured {
   background: var(--paper);
-  box-shadow: inset 0 4px 0 var(--rust);
+  box-shadow: inset 0 4px 0 var(--money);
 }
 
 .ed-rate-top {
@@ -1114,7 +1116,7 @@ html {
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  background: var(--rust);
+  background: var(--money);
   color: #faf7f0;
   padding: 3px 6px;
   white-space: nowrap;
@@ -1239,7 +1241,7 @@ html {
   align-self: flex-start;
   font-size: 0.95rem;
   font-weight: 700;
-  color: var(--rust);
+  color: var(--money);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -1305,7 +1307,7 @@ html {
   transform: translateY(-50%);
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 1.3rem;
-  color: var(--rust);
+  color: var(--money);
 }
 
 .ed-faq-item[open] summary::after {
@@ -1413,7 +1415,7 @@ html {
 }
 
 .ed-footer-links a:hover {
-  color: var(--rust);
+  color: var(--money);
 }
 
 .ed-footer-legal {
@@ -1464,7 +1466,7 @@ html {
 
 .auth-interest {
   background: var(--paper);
-  border-left: 3px solid var(--rust);
+  border-left: 3px solid var(--money);
   padding: 12px 14px;
   margin-bottom: 20px;
   font-size: 0.94rem;
@@ -1505,7 +1507,7 @@ html {
 }
 
 .auth-card input:focus {
-  outline: 2px solid var(--rust);
+  outline: 2px solid var(--money);
   outline-offset: 1px;
 }
 
@@ -1523,8 +1525,8 @@ html {
 }
 
 .auth-card button[type="submit"]:hover {
-  background: var(--rust);
-  border-color: var(--rust);
+  background: var(--money);
+  border-color: var(--money);
   color: #faf7f0 !important;
 }
 
@@ -1542,7 +1544,7 @@ html {
 }
 
 .auth-card a {
-  color: var(--rust);
+  color: var(--money);
   font-weight: 700;
   text-underline-offset: 3px;
 }
@@ -1726,3 +1728,6 @@ html {
     box-shadow: 0 2px 8px rgba(17, 18, 16, 0.06);
   }
 }
+
+/* Money green on dark forest surfaces */
+.ed-manifesto .ed-section-index, .ed-section-index.is-light, .ed-accent-light, .ed-ver-step.is-active .ed-ver-detail-code, .ed-manifesto .ed-accent { color: var(--mint) !important; }
