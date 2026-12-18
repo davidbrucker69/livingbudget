@@ -1,0 +1,26 @@
+{
+  "name": "living-budget",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p packages/money && tsc -p packages/engine && tsc -p packages/db && tsc -p packages/ingest && tsc -p packages/connectors && tsc -p packages/core && tsc -p packages/mcp && tsc -p apps/web",
+    "copy-check": "node scripts/copy-check.mjs",
+    "check": "pnpm copy-check && pnpm typecheck && pnpm test",
+    "build:web": "pnpm --filter @livingbudget/web build",
+    "db:deploy": "pnpm --filter @livingbudget/db run setup",
+    "start:web": "pnpm --filter @livingbudget/web start",
+    "billing:setup": "pnpm --filter @livingbudget/connectors run billing-setup",
+    "e2e": "node e2e/free-tier.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "fast-check": "^3.23.2",
+    "playwright-core": "1.66.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

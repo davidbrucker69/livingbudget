@@ -22,3 +22,27 @@ pnpm typecheck
 pnpm copy-check  # fails on any patent wording except "Patent pending"
 pnpm check       # all three
 ```
+
+## Deploying on Railway
+
+One project with a Postgres (16 or newer) service and an app service from this repo. `railway.json` builds the web app, runs `pnpm db:deploy` before each deploy (migrations as the owner, then the app's own `lb_web` login in the `lb_app` role) and starts it. App service variables:
+
+- `DATABASE_OWNER_URL`: `${{Postgres.DATABASE_URL}}` (a reference; the owner connection)
+- `LB_APP_PASSWORD`: a random string of 24 characters or more (the `lb_web` login's password)
+- `CRON_SECRET`: a different random string of 32 characters or more
+
+The app connects as `lb_web`, so row level security always applies. Scheduled checkups: a cron job that sends `POST /api/cron/checkups` with `Authorization: Bearer <CRON_SECRET>` every 15 minutes.
+
+### Bank linking (Plaid) and billing (Stripe)
+
+Both stay off until their variables exist. Start with sandbox and test keys.
+
+- `LB_SEAL_KEY`: 32 random bytes as hex (64 characters). Seals bank access tokens; never change it once banks are linked.
+- `PLAID_CLIENT_ID`, `PLAID_SECRET`, `PLAID_ENV` (`sandbox` or `production`). Plaid sends webhooks to `/api/webhooks/plaid`.
+- `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. Run `pnpm billing:setup` once per Stripe account to make the products and prices (a live key needs `--live`). Add a webhook endpoint at `/api/webhooks/stripe` for `checkout.session.completed` and `customer.subscription.created`, `updated`, `deleted`, `paused` and `resumed`, and turn on the customer portal in Stripe.
+- `APP_URL`: the public address, `https://livingbudget.com`. Email links, Stripe returns and Plaid webhooks use it, and pages opened on any other host (the Railway address) move to it. `/api` answers on every host. Without it, the Railway domain is used.
+
+### Email (SendGrid)
+
+- `SENDGRID_API_KEY` (mail send permission only) and `MAIL_FROM`, an address on a domain verified in SendGrid. `MAIL_FROM_NAME` is optional.
+- Without them nothing is sent: password reset links and the scheduled checkup notice stay quiet.

@@ -1,0 +1,49 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm copy-check
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build:web
+      - name: Phase 1 acceptance in a browser
+        env:
+          DATABASE_OWNER_URL: postgres://postgres:postgres@localhost:5432/lb_e2e
+          LB_APP_PASSWORD: e2e-only-password-not-secret-123
+        run: |
+          psql postgres://postgres:postgres@localhost:5432/postgres -c "CREATE DATABASE lb_e2e"
+          pnpm db:deploy
+          (cd apps/web && npx next start -p 3100 > ../../web.log 2>&1 &)
+          for i in $(seq 1 30); do curl -sf http://localhost:3100/api/health && break; sleep 1; done
+          BASE_URL=http://localhost:3100 CHROME_PATH=$(which google-chrome) pnpm e2e
+      - name: Keep the failure screenshot
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failure
+          path: |
+            e2e-failure.png
+            web.log
+          if-no-files-found: ignore

@@ -1,0 +1,28 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+
+const SELF_FRAMED = new Set(["/", "/signup", "/signin", "/forgot", "/reset", "/privacy", "/terms"]);
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  // The landing page and the account pages bring their own header and footer.
+  if (SELF_FRAMED.has(pathname.replace(/\/+$/, "") || "/")) {
+    return <>{children}</>;
+  }
+  return (
+    <>
+      <header className="top">
+        <a className="brand" href="/">
+          Living Budget
+        </a>
+        <nav>
+          <a href="/app">My budgets</a>
+        </nav>
+      </header>
+      <main>{children}</main>
+      <footer>Living Budget. Patent pending.</footer>
+    </>
+  );
+}

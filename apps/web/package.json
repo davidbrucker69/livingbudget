@@ -1,0 +1,29 @@
+{
+  "name": "@livingbudget/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@livingbudget/connectors": "workspace:*",
+    "@livingbudget/core": "workspace:*",
+    "@livingbudget/db": "workspace:*",
+    "@livingbudget/engine": "workspace:*",
+    "@livingbudget/ingest": "workspace:*",
+    "@livingbudget/mcp": "workspace:*",
+    "@livingbudget/money": "workspace:*",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5"
+  }
+}

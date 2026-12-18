@@ -1,0 +1,93 @@
+// Phase 1 acceptance in a real browser against a running app (BASE_URL): a Free household
+// signs up, sets up, imports a file (twice: nothing is added the second time), runs the
+// checkup, accepts a suggestion and sees the new version, all without paying. Made up data.
+//
+//   BASE_URL=http://localhost:3100 node e2e/free-tier.mjs
+// Uses the Chrome at CHROME_PATH (default /usr/bin/google-chrome).
+
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+
+const base = (process.env.BASE_URL ?? "http://localhost:3100").replace(/\/$/, "");
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+const step = (s) => console.log(`- ${s}`);
+
+try {
+  await page.goto(`${base}/signup`);
+  await page.fill("input[name=name]", "Made Up");
+  await page.fill("input[name=email]", `e2e${Date.now()}@example.test`);
+  await page.fill("input[name=password]", "a long test password");
+  await page.click("button[type=submit]");
+  await page.waitForURL(/\/app$/);
+  await page.fill("input[name=name]", "Test Household");
+  await page.check("input[name=terms]");
+  await page.click("form.stack button[type=submit]");
+  await page.waitForURL(/\/app\/[0-9a-f-]+$/);
+  const tenantUrl = page.url();
+  step("signed up on Free and made a household");
+
+  await page.fill("input[name=name][placeholder=Checking]", "Checking");
+  await page.click("text=Add account");
+  await page.waitForSelector("text=Import a bank file");
+  for (const [n, k] of [["Salary", "income"], ["Rent", "fixed_bill"], ["Groceries", "variable"]]) {
+    await page.fill("input[placeholder=Groceries]", n);
+    await page.selectOption("select[name=kind]", k);
+    await page.click("text=Add category");
+    await page.waitForSelector(`td:text-is("${n}")`);
+  }
+  await page.fill("input[name=year]", "2026");
+  const labels = await page.$$eval("form.stack label", (ls) => ls.map((l) => l.textContent ?? ""));
+  const names = labels.filter((t) => t.includes("($ per month)")).map((t) => t.replace(" ($ per month)", "").trim());
+  const want = { Salary: "5,000.00", Rent: "1,500.00", Groceries: "800.00" };
+  const inputs = await page.$$("form.stack input[name^='plan:']");
+  for (let i = 0; i < inputs.length; i++) await inputs[i].fill(want[names[i]] ?? "");
+  await page.click("text=Start the budget");
+  await page.waitForURL(/budget\//);
+  const budgetUrl = page.url().split("?")[0];
+  step("set up accounts, categories and a 2026 budget");
+
+  const rows = ["Date,Description,Amount"];
+  for (const m of ["09", "10", "11"]) {
+    rows.push(`${m}/01/2026,ACME PAYROLL,5000.00`, `${m}/02/2026,Landlord LLC,-1500.00`, `${m}/05/2026,KROGER #123,-400.00`, `${m}/19/2026,KROGER #123,-530.00`);
+  }
+  const file = { name: "checking.csv", mimeType: "text/csv", buffer: Buffer.from(rows.join("\n")) };
+  const importOnce = async () => {
+    await page.goto(`${tenantUrl}/import`);
+    await page.setInputFiles("input[name=file]", file);
+    await page.click("button[type=submit]");
+    await page.waitForURL(/note=/);
+    return (await page.textContent(".note")) ?? "";
+  };
+  const first = await importOnce();
+  assert.match(first, /Added 12,/, `first import should add 12: ${first}`);
+  const again = await importOnce();
+  assert.match(again, /Added 0, already there 12,/, `second import should add nothing: ${again}`);
+  step("imported a file; the same file again added nothing");
+
+  await page.goto(`${budgetUrl}?month=2026-12`);
+  await page.click("text=Run a checkup now");
+  await page.waitForURL(/note=/);
+  const suggestions = await page.$$eval(".card strong", (s) => s.map((x) => x.textContent ?? ""));
+  assert.ok(suggestions.some((s) => /Groceries/.test(s)), `checkup should suggest Groceries: ${suggestions.join(" | ")}`);
+  step(`checkup suggested: ${suggestions.join(", ")}`);
+
+  const versionsBefore = await page.$$eval("td", (t) => t.filter((x) => /^Version \d+$/.test(x.textContent ?? "")).length);
+  await page.click("button[value=accept] >> nth=0");
+  await page.waitForURL(/note=/);
+  await page.goto(`${budgetUrl}?month=2026-12`);
+  const versionsAfter = await page.$$eval("td", (t) => t.filter((x) => /^Version \d+$/.test(x.textContent ?? "")).length);
+  assert.equal(versionsAfter, versionsBefore + 1, "accepting should add exactly one version");
+  step("accepted a suggestion; exactly one new version");
+
+  await page.goto(`${tenantUrl}/billing`);
+  assert.ok((await page.textContent("main"))?.includes("Free is free forever"), "billing page should show Free");
+  step("still on Free, nothing paid");
+  console.log("Free tier acceptance passed.");
+} catch (e) {
+  await page.screenshot({ path: "e2e-failure.png", fullPage: true }).catch(() => {});
+  console.error(e);
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+}
