@@ -18,7 +18,7 @@ const inter = Inter({
   display: "swap",
 });
 
-const TITLE = "Living Budget: A Budget That Keeps Itself Current";
+const TITLE = "Living Budget: Watch Your Money. Easily Track Your Budget.";
 const DESCRIPTION =
   "Living Budget compares your plan with what actually happened and proposes changes, each with the reason. You decide every one. Start free.";
 

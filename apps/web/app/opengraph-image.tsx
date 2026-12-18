@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "Living Budget: A budget that keeps itself current. Example data showing a Groceries proposal from $800.00 to $930.00.";
+  "Living Budget: Watch your money. Easily track your budget. Example data showing a Groceries proposal from $800.00 to $930.00.";
 export const size = {
   width: 1200,
   height: 630,
@@ -55,13 +55,16 @@ export default function OpenGraphImage() {
           </div>
           <div
             style={{
+              display: "flex",
+              flexDirection: "column",
               fontSize: 54,
               lineHeight: 1.1,
               fontWeight: 700,
               color: "#14201C",
             }}
           >
-            A budget that keeps itself current
+            <span>Watch your money.</span>
+            <span>Easily track your budget.</span>
           </div>
           <div style={{ fontSize: 22, lineHeight: 1.45, color: "#3A4742" }}>
             Compare your plan with what actually happened and approve every change yourself.

@@ -201,7 +201,7 @@ export default function Home() {
                 <p className="lp-eyebrow">
                   Budgeting software for households and small businesses
                 </p>
-                <h1>A budget that keeps itself current</h1>
+                <h1>Watch your money. Easily track your budget.</h1>
                 <p className="lp-hero-promise">
                   Living Budget compares your plan with what actually happened and proposes
                   changes, each with the reason. You accept, change, or decline every one.
