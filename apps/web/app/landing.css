@@ -85,7 +85,7 @@ html {
 }
 
 .ed-accent-light {
-  color: #f59c7e;
+  color: #6ce5a6;
 }
 
 /* Header */
@@ -652,7 +652,7 @@ html {
 }
 
 .ed-section-index.is-light {
-  color: #f59c7e;
+  color: #6ce5a6;
 }
 
 .ed-manifesto-grid {
@@ -706,7 +706,7 @@ html {
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 0.92rem;
   font-weight: 600;
-  color: #f59c7e;
+  color: #6ce5a6;
   padding-top: 2px;
 }
 
@@ -1372,7 +1372,7 @@ html {
 }
 
 .lp-root a.ed-close-signin:hover {
-  color: #f59c7e;
+  color: #6ce5a6;
 }
 
 /* Footer */
