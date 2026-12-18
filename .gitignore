@@ -6,3 +6,5 @@ dist/
 !.env.example
 coverage/
 .next/
+e2e-failure.png
+web.log
