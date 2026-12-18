@@ -50,6 +50,12 @@ html {
   margin: 0;
 }
 
+.lp-root main {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
 .lp-root a {
   color: inherit;
 }
@@ -161,13 +167,13 @@ html {
   white-space: nowrap;
 }
 
-.lp-btn-ink {
+.lp-root .lp-btn-ink {
   background: var(--ink);
   color: var(--paper-bright);
   border: 1px solid var(--ink);
 }
 
-.lp-btn-ink:hover {
+.lp-root .lp-btn-ink:hover {
   background: var(--rust);
   border-color: var(--rust);
   color: var(--paper-bright);
@@ -184,24 +190,24 @@ html {
   font-size: 0.98rem;
 }
 
-.lp-btn-outline {
+.lp-root .lp-btn-outline {
   background: transparent;
   color: var(--ink);
   border: 1px solid var(--ink);
 }
 
-.lp-btn-outline:hover {
+.lp-root .lp-btn-outline:hover {
   background: var(--ink);
   color: var(--paper-bright);
 }
 
-.lp-btn-cream {
+.lp-root .lp-btn-cream {
   background: var(--cream);
   color: var(--ink);
   border: 1px solid var(--cream);
 }
 
-.lp-btn-cream:hover {
+.lp-root .lp-btn-cream:hover {
   background: var(--rust);
   border-color: var(--rust);
   color: var(--paper-bright);
@@ -251,7 +257,7 @@ html {
 .ed-hero-title {
   font-family: var(--font-display), Georgia, serif;
   font-weight: 400;
-  font-size: clamp(3.15rem, 5.3vw, 4.85rem);
+  font-size: clamp(3rem, 4.5vw, 4.35rem);
   line-height: 0.98;
   letter-spacing: -0.02em;
   color: var(--ink);
@@ -436,6 +442,7 @@ html {
 }
 
 .ed-tag {
+  white-space: nowrap;
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 0.65rem;
   font-weight: 600;
@@ -1081,7 +1088,7 @@ html {
   font-size: 0.84rem;
   line-height: 1.45;
   color: var(--ink-soft);
-  min-height: 40px;
+  min-height: 58px;
 }
 
 .ed-rate-list {
@@ -1566,7 +1573,7 @@ html {
   }
 
   .ed-hero-title {
-    font-size: clamp(2.55rem, 10.2vw, 3.2rem);
+    font-size: clamp(2.25rem, 9.2vw, 2.85rem);
     margin-bottom: 16px;
   }
 
