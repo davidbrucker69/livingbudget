@@ -182,7 +182,7 @@ export default function Home() {
                 FAQ
               </a>
             </div>
-            <a href="/signin" className="lp-nav-signin">
+            <a href="/signin" className="lp-nav-signin is-always">
               Sign in
             </a>
             <a href="/signup" className="lp-btn-primary is-header">
@@ -201,16 +201,14 @@ export default function Home() {
                 <p className="lp-eyebrow">
                   Budgeting software for households and small businesses
                 </p>
-                <h1>Watch your money. Easily track your budget.</h1>
+                <h1>
+                  <span className="lp-h1-line">Watch your money.</span>{" "}
+                  <span className="lp-h1-line">Easily track your budget.</span>
+                </h1>
                 <p className="lp-hero-promise">
                   Living Budget compares your plan with what actually happened and proposes
                   changes, each with the reason. You accept, change, or decline every one.
                 </p>
-                <p className="lp-hero-entity">
-                  Living Budget is budgeting software at livingbudget.com for households and
-                  businesses. It works from your bank files, manual entries, or business books.
-                </p>
-
                 <div className="lp-hero-actions" data-hero-cta>
                   <a href="/signup" className="lp-btn-primary">
                     Start free

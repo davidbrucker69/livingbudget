@@ -149,7 +149,7 @@ export function PricingSection() {
             <h3>WordPress / WooCommerce plugin</h3>
             <p className="lp-wide-plan-price">
               Free plugin <span className="lp-tabular">$0.00</span>. Pro{" "}
-              <span className="lp-tabular">$99.00 / site / year</span>.
+              <span className="lp-tabular lp-nowrap">$99.00 / site / year</span>.
             </p>
             <p>
               Run Living Budget checkups from your WordPress site. The Pro plugin is included

@@ -3,9 +3,12 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+const SELF_FRAMED = new Set(["/", "/signup", "/signin", "/forgot", "/reset"]);
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  if (pathname === "/") {
+  // The landing page and the account pages bring their own header and footer.
+  if (SELF_FRAMED.has(pathname.replace(/\/+$/, "") || "/")) {
     return <>{children}</>;
   }
   return (

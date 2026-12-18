@@ -1,10 +1,11 @@
 import { forgotAction } from "../actions";
 import { ErrorNote } from "@/lib/error";
+import { AuthShell } from "../components/auth-shell";
 
 export default async function Forgot({ searchParams }: { searchParams: Promise<{ error?: string; sent?: string }> }) {
   const { error, sent } = await searchParams;
   return (
-    <>
+    <AuthShell page="forgot">
       <h1>Reset your password</h1>
       <ErrorNote error={error} />
       {sent ? (
@@ -18,9 +19,9 @@ export default async function Forgot({ searchParams }: { searchParams: Promise<{
           <button type="submit">Email me a link</button>
         </form>
       )}
-      <p>
+      <p className="auth-alt">
         <a href="/signin">Back to sign in</a>
       </p>
-    </>
+    </AuthShell>
   );
 }

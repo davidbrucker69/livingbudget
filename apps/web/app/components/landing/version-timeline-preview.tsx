@@ -10,6 +10,7 @@ export function VersionTimelinePreview() {
   const [showRefresh, setShowRefresh] = useState(false);
   const [selectedOption, setSelectedOption] = useState<RefreshOption>("later-date");
   const [announcement, setAnnouncement] = useState("");
+  const isBusiness = tab === "business";
 
   function switchTab(next: Tab) {
     setTab(next);
@@ -39,7 +40,9 @@ export function VersionTimelinePreview() {
                 <span className="lp-version-tag">Version 6</span>
                 <span className="lp-timeline-date">Nov 12</span>
               </div>
-              <p className="lp-timeline-text">Groceries set to $800.00</p>
+              <p className="lp-timeline-text">
+                {isBusiness ? "Shop overhead set to $2,400.00" : "Groceries set to $800.00"}
+              </p>
             </div>
           </li>
 
@@ -50,7 +53,9 @@ export function VersionTimelinePreview() {
                 <span className="lp-version-tag">Version 7</span>
                 <span className="lp-timeline-date">Dec 10</span>
               </div>
-              <p className="lp-timeline-text">Dining lowered to $380.00</p>
+              <p className="lp-timeline-text">
+                {isBusiness ? "Crew fuel lowered to $1,150.00" : "Dining lowered to $380.00"}
+              </p>
             </div>
           </li>
 
@@ -62,10 +67,14 @@ export function VersionTimelinePreview() {
                 <span className="lp-timeline-date">Today</span>
               </div>
               <p className="lp-timeline-text">
-                <strong>Groceries raised to $930.00</strong>
+                <strong>
+                  {isBusiness ? "Materials raised to $6,800.00" : "Groceries raised to $930.00"}
+                </strong>
               </p>
               <p className="lp-timeline-reason">
-                Reason: averaged $930.00 over 3 months.
+                {isBusiness
+                  ? "Reason: averaged $6,800.00 over 3 months of books."
+                  : "Reason: averaged $930.00 over 3 months."}
               </p>
             </div>
           </li>
