@@ -95,7 +95,7 @@ export function HeroCheckupPreview() {
               <span className="ed-diff">
                 <span className="ed-old">{fmt(BASE_GROCERIES)}</span>
                 <span className="ed-arrow" aria-hidden="true">
-                  -&gt;
+                  →
                 </span>
                 <span className="ed-new">{fmt(PROPOSED_GROCERIES)}</span>
               </span>

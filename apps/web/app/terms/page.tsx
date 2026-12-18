@@ -1,0 +1,98 @@
+import type { Metadata } from "next";
+import { LegalShell } from "../components/legal-shell";
+
+export const metadata: Metadata = {
+  title: "Terms of Service | Living Budget",
+  description: "Plain-English terms for using Living Budget at livingbudget.com.",
+  alternates: { canonical: "/terms" },
+};
+
+export default function TermsPage() {
+  return (
+    <LegalShell>
+      <p className="ed-kicker">
+        <span className="ed-kicker-sq" aria-hidden="true" />
+        Terms
+      </p>
+      <h1>Terms of Service</h1>
+      <p className="legal-updated">Last updated December 2026</p>
+      <p className="legal-lead">
+        These terms cover your use of Living Budget at livingbudget.com. By creating an account,
+        you agree to them.
+      </p>
+
+      <h2>Your account</h2>
+      <p>
+        You are responsible for keeping your password safe and for what happens in your account.
+        Give us accurate information, and tell us at{" "}
+        <a href="mailto:support@livingbudget.com">support@livingbudget.com</a> if you think someone
+        else has gotten into your account. You must be old enough to enter into a contract where
+        you live.
+      </p>
+
+      <h2>Plans and pricing</h2>
+      <ul>
+        <li>Free: $0.00, free forever.</li>
+        <li>Personal: $4.99/mo or $48.00/yr.</li>
+        <li>Business, single entity: $29.00/mo or $278.00/yr.</li>
+        <li>Business, multi-entity: $59.00/mo or $566.00/yr.</li>
+        <li>WordPress and WooCommerce plugin, Pro: $99.00 / site / year.</li>
+      </ul>
+      <p>
+        Paid plans are billed in advance for the billing period you choose and renew until you
+        cancel. If we change a price, we will tell you before the change applies to you.
+      </p>
+
+      <h2>Cancellation</h2>
+      <p>
+        You can cancel a paid plan at any time. Your paid features stay on until the end of the
+        period you already paid for, and then your account moves to the Free tier. You can also ask
+        us to delete your account and data, as explained in our <a href="/privacy">Privacy Policy</a>.
+      </p>
+
+      <h2>Acceptable use</h2>
+      <p>
+        Do not use Living Budget to break the law, to access someone else&apos;s account or data,
+        or to interfere with the service. Do not copy, resell, or reverse engineer the service
+        except where the law allows it.
+      </p>
+
+      <h2>Intellectual property</h2>
+      <p>
+        Living Budget and its software, design, and content belong to us.
+        Living Budget is patent pending. Your budgets and data stay yours. You give us permission to store and process them
+        only to provide the service to you, as described in our Privacy Policy.
+      </p>
+
+      <h2>Planning tool, not advice</h2>
+      <p>
+        Living Budget is budgeting software for planning. It is not tax, legal, accounting, or
+        investment advice. Check important decisions with a qualified professional.
+      </p>
+
+      <h2>Availability and changes</h2>
+      <p>
+        We work to keep Living Budget running and accurate, but the service is provided as is,
+        without guarantees that it will always be available or error free. We may add, change, or
+        remove features over time.
+      </p>
+
+      <h2>Limitation of liability</h2>
+      <p>
+        To the fullest extent the law allows, Living Budget is not liable for indirect, incidental,
+        or consequential losses, or for decisions you make based on your budget. Our total
+        liability for any claim is limited to the amount you paid us for Living Budget in the 12
+        months before the claim.
+      </p>
+
+      <h2>Changes to these terms</h2>
+      <p>If we change these terms, we will update the date at the top of this page.</p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about these terms? Email{" "}
+        <a href="mailto:support@livingbudget.com">support@livingbudget.com</a>.
+      </p>
+    </LegalShell>
+  );
+}

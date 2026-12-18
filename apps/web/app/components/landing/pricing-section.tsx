@@ -157,7 +157,7 @@ export function PricingSection() {
             Single Entity and Business Multi-Entity.
           </p>
           <a href="/signup?interest=plugin" className="ed-text-arrow">
-            Ask about the plugin -&gt;
+            Ask about the plugin →
           </a>
         </article>
 
@@ -171,7 +171,7 @@ export function PricingSection() {
             the B2B SaaS API.
           </p>
           <a href="/signup?interest=licensing" className="ed-text-arrow">
-            Ask about licensing -&gt;
+            Ask about licensing →
           </a>
         </article>
       </div>

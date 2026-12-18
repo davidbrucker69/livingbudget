@@ -37,7 +37,13 @@ export function AuthShell({
           <a href="/">Back to livingbudget.com</a>
         </p>
       </main>
-      <footer className="auth-footer">Living Budget. Patent pending.</footer>
+      <footer className="auth-footer">
+        <span>Living Budget. Patent pending.</span>
+        <nav className="auth-footer-links" aria-label="Legal">
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+        </nav>
+      </footer>
     </div>
   );
 }

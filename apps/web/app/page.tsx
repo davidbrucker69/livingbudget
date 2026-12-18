@@ -147,7 +147,7 @@ export default function HomePage() {
 
               <div className="ed-hero-actions">
                 <a href="/signup" className="lp-btn-ink is-lg">
-                  Start free -&gt;
+                  Start free →
                 </a>
                 <a href="#how-it-works" className="ed-hero-link">
                   See how it works
@@ -173,7 +173,7 @@ export default function HomePage() {
             <div className="ed-manifesto-grid">
               <div className="ed-manifesto-prose">
                 <h2 className="ed-manifesto-title">
-                  Static budgets are <span className="ed-accent-light">a lie.</span>
+                  Static budgets are <span className="ed-lie">a lie.</span>
                 </h2>
                 <p>
                   Every January, people build a tidy spreadsheet. By March, groceries are up $130,
@@ -290,7 +290,7 @@ export default function HomePage() {
             </div>
             <div className="ed-close-actions">
               <a href="/signup" className="lp-btn-cream is-lg">
-                Start free -&gt;
+                Start free →
               </a>
               <a href="/signin" className="ed-close-signin">
                 Sign in
@@ -312,6 +312,8 @@ export default function HomePage() {
             <a href="#faq">FAQ</a>
             <a href="/signin">Sign in</a>
             <a href="/signup">Start free</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
           </nav>
           <p className="ed-footer-legal">Patent pending.</p>
         </div>

@@ -1652,7 +1652,7 @@ html {
 
   .ed-hero-title {
     font-size: clamp(2.1rem, 8.6vw, 2.7rem);
-    margin-bottom: 16px;
+    margin-bottom: 20px;
   }
 
   .ed-hero-sub {
@@ -1731,3 +1731,131 @@ html {
 
 /* Money green on dark forest surfaces */
 .ed-manifesto .ed-section-index, .ed-section-index.is-light, .ed-accent-light, .ed-ver-step.is-active .ed-ver-detail-code, .ed-manifesto .ed-accent { color: var(--mint) !important; }
+
+
+/* Legal pages (/privacy, /terms) */
+.legal-main {
+  flex: 1;
+  padding: 48px 20px 64px;
+}
+
+.legal-doc {
+  max-width: 760px;
+  margin: 0 auto;
+  color: var(--ink-soft);
+  font-size: 1.06rem;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.legal-doc h1 {
+  font-size: clamp(2.2rem, 5vw, 3.1rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+
+.legal-doc .legal-updated {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin: 0 0 24px;
+}
+
+.legal-doc .legal-lead {
+  font-size: 1.16rem;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+
+.legal-doc h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin: 36px 0 10px;
+}
+
+.legal-doc p {
+  margin: 0 0 14px;
+}
+
+.legal-doc ul {
+  margin: 0 0 14px;
+  padding-left: 22px;
+}
+
+.legal-doc li {
+  margin: 0 0 8px;
+}
+
+.legal-doc li::marker {
+  color: var(--money);
+}
+
+.legal-doc strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.legal-doc a {
+  color: var(--money);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.legal-footer {
+  border-top: 1px solid var(--rule);
+}
+
+/* Footer links: 44px tap targets */
+.ed-footer-links {
+  gap: 4px 18px;
+}
+
+.ed-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+}
+
+.auth-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 18px;
+  padding: 10px 20px;
+}
+
+.auth-footer-links {
+  display: inline-flex;
+  gap: 18px;
+}
+
+.auth-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.auth-footer-links a:hover {
+  color: var(--money);
+}
+
+/* "a lie." stays plain white on the dark manifesto band */
+.ed-manifesto-title .ed-lie {
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .legal-main {
+    padding: 32px 18px 48px;
+  }
+}

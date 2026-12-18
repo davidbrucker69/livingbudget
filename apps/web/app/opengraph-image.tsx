@@ -152,7 +152,7 @@ export default function OpenGraphImage() {
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 24, fontWeight: 700 }}>
               <span style={{ color: "#66635B" }}>$800.00</span>
-              <span style={{ color: "#111210" }}>-&gt;</span>
+              <span style={{ color: "#111210" }}>→</span>
               <span style={{ color: "#1D6A4A" }}>$930.00</span>
             </div>
             <div style={{ fontSize: 15, color: "#3A3B36", lineHeight: 1.4 }}>
