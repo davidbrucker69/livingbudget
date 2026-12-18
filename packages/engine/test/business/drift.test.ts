@@ -68,3 +68,25 @@ describe('spec worked example: recent pace', () => {
     expect(v.suggestions.map((s) => s.toCents)).toEqual([3600000n]);
   });
 });
+
+describe('business drift is pure', () => {
+  it('returns identical findings for identical inputs and does not change its input', () => {
+    const settings = live(3);
+    const ranges = driftRanges(2027, '2027-04-10', settings)!;
+    const input = {
+      ranges,
+      live: settings,
+      ytd: books(3),
+      priorSame: { accounts: [], monthsWithPostings: 0 },
+      priorFull: { accounts: [], monthsWithPostings: 0 },
+      lookBack: books(3),
+      planSalesCents: 120000000n,
+      overheadLines: [{ id: 'rent', name: 'Office rent', plannedCents: 2800000n, accountIds: ['6100'] }],
+    };
+    const snapshot = structuredClone(input);
+    const a = driftFromBooks(input);
+    const b = driftFromBooks(input);
+    expect(b).toEqual(a);
+    expect(input).toEqual(snapshot);
+  });
+});

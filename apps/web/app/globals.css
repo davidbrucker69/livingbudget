@@ -27,3 +27,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .price { font-size: 1.5rem; font-weight: 700; }
 footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 24px; }
 @media (max-width: 600px) { th.hide, td.hide { display: none; } }
+fieldset { border: 1px solid var(--line); }
+legend { font-weight: 600; padding: 0 4px; }
+label.check { display: block; color: var(--ink); font-size: 1rem; margin: 6px 0; }
+label.check input { margin-right: 8px; }
+div.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.big { font-size: 1.4rem; font-weight: 700; }

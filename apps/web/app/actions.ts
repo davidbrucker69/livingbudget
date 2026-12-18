@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createTenant, finishPasswordReset, recordSignupInterest, requestPasswordReset, signIn, signOut, signUp } from "@livingbudget/core";
-import { messageOf, requireUser, SESSION_COOKIE, setSession, sql } from "@/lib/server";
+import { messageOf, requireUser, safeNext, SESSION_COOKIE, setSession, sql } from "@/lib/server";
 import { appUrl, mailer } from "@/lib/services";
 
 const back = (path: string, message: string) => redirect(`${path}?error=${encodeURIComponent(message)}`);
@@ -31,10 +31,11 @@ export async function signUpAction(f: FormData) {
 }
 
 export async function signInAction(f: FormData) {
+  const next = safeNext(text(f, "next"));
   const s = await signIn(sql(), text(f, "email"), text(f, "password"));
-  if (!s) back("/signin", "That email and password do not match.");
+  if (!s) redirect(`/signin?error=${encodeURIComponent("That email and password do not match.")}${next ? `&next=${encodeURIComponent(next)}` : ""}`);
   await setSession(s!.token);
-  redirect("/app");
+  redirect(next ?? "/app");
 }
 
 export async function forgotAction(f: FormData) {

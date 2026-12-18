@@ -28,3 +28,22 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build:web
+      - name: Phase 1 acceptance in a browser
+        env:
+          DATABASE_OWNER_URL: postgres://postgres:postgres@localhost:5432/lb_e2e
+          LB_APP_PASSWORD: e2e-only-password-not-secret-123
+        run: |
+          psql postgres://postgres:postgres@localhost:5432/postgres -c "CREATE DATABASE lb_e2e"
+          pnpm db:deploy
+          (cd apps/web && npx next start -p 3100 > ../../web.log 2>&1 &)
+          for i in $(seq 1 30); do curl -sf http://localhost:3100/api/health && break; sleep 1; done
+          BASE_URL=http://localhost:3100 CHROME_PATH=$(which google-chrome) pnpm e2e
+      - name: Keep the failure screenshot
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failure
+          path: |
+            e2e-failure.png
+            web.log
+          if-no-files-found: ignore
