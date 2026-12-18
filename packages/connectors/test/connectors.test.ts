@@ -102,6 +102,7 @@ describe("stripe", () => {
     expect(basePrice("business_paid", "year").amountCents).toBe(27800);
     expect(basePrice("business_multi", "month").amountCents).toBe(5900);
     expect(basePrice("business_multi", "year").amountCents).toBe(56600);
+    expect(basePrice("plugin_pro", "year").amountCents).toBe(9900);
     expect(extraPrice("month").amountCents).toBe(100);
     expect(extraPrice("year").amountCents).toBe(1200);
     expect(new Set(PRICES.map((p) => p.lookupKey)).size).toBe(PRICES.length);

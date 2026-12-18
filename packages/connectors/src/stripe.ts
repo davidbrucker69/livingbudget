@@ -4,12 +4,12 @@ import type { Fetch } from "./plaid.js";
 // Stripe Billing over its REST API with fetch (no SDK). Prices are found by lookup key, so no
 // price ids live in settings: `pnpm billing:setup` makes them once per Stripe account.
 
-export type PaidPlan = "personal_paid" | "business_paid" | "business_multi";
+export type PaidPlan = "personal_paid" | "business_paid" | "business_multi" | "plugin_pro";
 export type Interval = "month" | "year";
 
 export interface PriceSpec {
   lookupKey: string;
-  product: "personal" | "business" | "multi" | "extra_account";
+  product: "personal" | "business" | "multi" | "extra_account" | "plugin";
   plan: PaidPlan;
   interval: Interval;
   amountCents: number;
@@ -27,6 +27,8 @@ export const PRICES: readonly PriceSpec[] = [
   { lookupKey: "business_paid_annual", product: "business", plan: "business_paid", interval: "year", amountCents: 27800, extra: false },
   { lookupKey: "business_multi_monthly", product: "multi", plan: "business_multi", interval: "month", amountCents: 5900, extra: false },
   { lookupKey: "business_multi_annual", product: "multi", plan: "business_multi", interval: "year", amountCents: 56600, extra: false },
+  // The WordPress/WooCommerce Pro plugin: $99.00 per site per year, annual only; quantity = sites.
+  { lookupKey: "plugin_pro_annual", product: "plugin", plan: "plugin_pro", interval: "year", amountCents: 9900, extra: false },
 ];
 
 export const PRODUCT_NAMES: Record<PriceSpec["product"], string> = {
@@ -34,11 +36,13 @@ export const PRODUCT_NAMES: Record<PriceSpec["product"], string> = {
   business: "Living Budget Business",
   multi: "Living Budget Multi-Entity",
   extra_account: "Extra linked bank account",
+  plugin: "Living Budget for WordPress Pro",
 };
 
 /** Linked bank accounts included with Personal; each one past this is billed. */
 export const INCLUDED_LINKED_ACCOUNTS = 2;
 
+/** The base price of a plan. The Pro plugin is annual only, so it has no monthly price. */
 export function basePrice(plan: PaidPlan, interval: Interval): PriceSpec {
   return PRICES.find((p) => p.plan === plan && p.interval === interval && !p.extra)!;
 }
