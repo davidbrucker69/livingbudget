@@ -1,28 +1,67 @@
 import type { Metadata, Viewport } from "next";
+import { Inter, Poppins } from "next/font/google";
+import { AppShell } from "./components/app-shell";
 import "./globals.css";
+import "./landing.css";
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-poppins",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const TITLE = "Living Budget: A Budget That Keeps Itself Current";
+const DESCRIPTION =
+  "Living Budget compares your plan with what actually happened and proposes changes, each with the reason. You decide every one. Start free.";
 
 export const metadata: Metadata = {
-  title: "Living Budget",
-  description: "A budget that keeps itself current. Patent pending.",
+  metadataBase: new URL("https://livingbudget.com"),
+  title: TITLE,
+  description: DESCRIPTION,
   manifest: "/manifest.webmanifest",
+  alternates: {
+    canonical: "/",
+  },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon", type: "image/png" },
+    ],
+    shortcut: "/icon.svg",
+  },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "https://livingbudget.com/",
+    siteName: "Living Budget",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
 };
 
-export const viewport: Viewport = { themeColor: "#1f6f5c", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = {
+  themeColor: "#0F3D33",
+  width: "device-width",
+  initialScale: 1,
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${poppins.variable} ${inter.variable}`}>
       <body>
-        <header className="top">
-          <a className="brand" href="/">
-            Living Budget
-          </a>
-          <nav>
-            <a href="/app">My budgets</a>
-          </nav>
-        </header>
-        <main>{children}</main>
-        <footer>Living Budget. Patent pending.</footer>
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );
