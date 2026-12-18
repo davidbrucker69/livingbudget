@@ -28,15 +28,15 @@ export function HeroCheckupPreview() {
       : BASE_GROCERIES;
 
   const monthlyTotal = RENT + activeGroceries + UTILITIES;
-  const versionTag =
-    decision.kind === "accepted" || decision.kind === "custom" ? decision.version : "v3";
+  const versionLabel =
+    decision.kind === "accepted" || decision.kind === "custom" ? decision.version : "Version 3";
 
   function handleSaveCustom(e: React.FormEvent) {
     e.preventDefault();
     const parsed = Number(draft.replace(/[^0-9.]/g, ""));
     if (!Number.isFinite(parsed) || parsed <= 0) return;
     const rounded = Math.round(parsed * 100) / 100;
-    setDecision({ kind: "custom", amount: rounded, version: "v4" });
+    setDecision({ kind: "custom", amount: rounded, version: "Version 4" });
     setEditing(false);
   }
 
@@ -47,24 +47,26 @@ export function HeroCheckupPreview() {
   }
 
   return (
-    <div className="ed-ledger" aria-label="Interactive Living Budget checkup example">
+    <div className="ed-ledger" aria-label="Interactive Living Budget monthly checkup example">
       <div className="ed-ledger-head">
-        <div className="ed-ledger-title">
-          <span className="ed-live-dot" aria-hidden="true" />
-          <span>Monthly checkup</span>
+        <div className="ed-ledger-title-row">
+          <div className="ed-ledger-title">
+            <span className="ed-live-dot" aria-hidden="true" />
+            <span>Try a live example: a monthly checkup</span>
+          </div>
+          <span className="ed-ver-badge">{versionLabel}</span>
         </div>
-        <div className="ed-ledger-meta">
-          <span>EXAMPLE</span>
-          <span className="ed-sep" aria-hidden="true">/</span>
-          <span className="ed-ver-badge">{versionTag.toUpperCase()}</span>
-        </div>
+        <p className="ed-ledger-intro">
+          Groceries ran $130.00 over plan for three months. See how Living Budget proposes an
+          update and lets you decide.
+        </p>
       </div>
 
-      <div className="ed-ledger-rows" role="table" aria-label="Monthly budget lines">
+      <div className="ed-ledger-rows" role="table" aria-label="Example monthly budget lines">
         <div className="ed-ledger-row is-locked" role="row">
           <div className="ed-row-left" role="cell">
             <span className="ed-row-name">Rent</span>
-            <span className="ed-tag is-lock">LOCKED</span>
+            <span className="ed-tag is-lock">Fixed bill</span>
           </div>
           <div className="ed-row-num" role="cell">
             {fmt(RENT)}
@@ -81,10 +83,12 @@ export function HeroCheckupPreview() {
         >
           <div className="ed-row-left" role="cell">
             <span className="ed-row-name">Groceries</span>
-            {decision.kind === "pending" && <span className="ed-tag is-drift">DRIFT +$130.00</span>}
-            {decision.kind === "accepted" && <span className="ed-tag is-ok">ACCEPTED</span>}
-            {decision.kind === "custom" && <span className="ed-tag is-ok">YOUR AMOUNT</span>}
-            {decision.kind === "declined" && <span className="ed-tag is-muted">DECLINED</span>}
+            {decision.kind === "pending" && (
+              <span className="ed-tag is-drift">Over by $130.00/mo</span>
+            )}
+            {decision.kind === "accepted" && <span className="ed-tag is-ok">Updated</span>}
+            {decision.kind === "custom" && <span className="ed-tag is-ok">Your amount</span>}
+            {decision.kind === "declined" && <span className="ed-tag is-muted">Declined</span>}
           </div>
           <div className="ed-row-num" role="cell">
             {decision.kind === "pending" ? (
@@ -106,7 +110,7 @@ export function HeroCheckupPreview() {
         <div className="ed-ledger-row" role="row">
           <div className="ed-row-left" role="cell">
             <span className="ed-row-name">Utilities</span>
-            <span className="ed-tag is-muted">ON TRACK</span>
+            <span className="ed-tag is-muted">On track</span>
           </div>
           <div className="ed-row-num" role="cell">
             {fmt(UTILITIES)}
@@ -125,8 +129,8 @@ export function HeroCheckupPreview() {
 
       <div className="ed-proposal-box" aria-live="polite">
         <p className="ed-proposal-why">
-          <strong>Why:</strong> Groceries averaged {fmt(PROPOSED_GROCERIES)} a month over the last
-          3 months (+16.3% over your {fmt(BASE_GROCERIES)} plan).
+          <strong>Why we proposed this:</strong> Groceries averaged {fmt(PROPOSED_GROCERIES)} a
+          month over the last 3 months (+16.3% over your {fmt(BASE_GROCERIES)} plan).
         </p>
 
         {decision.kind === "pending" && !editing && (
@@ -135,7 +139,7 @@ export function HeroCheckupPreview() {
               type="button"
               className="ed-btn-accept"
               onClick={() =>
-                setDecision({ kind: "accepted", amount: PROPOSED_GROCERIES, version: "v4" })
+                setDecision({ kind: "accepted", amount: PROPOSED_GROCERIES, version: "Version 4" })
               }
             >
               Accept {fmt(PROPOSED_GROCERIES)}
@@ -160,7 +164,7 @@ export function HeroCheckupPreview() {
         {editing && (
           <form className="ed-custom-form" onSubmit={handleSaveCustom}>
             <label className="ed-custom-label">
-              <span>Your monthly amount ($)</span>
+              <span>Enter your monthly groceries amount ($)</span>
               <input
                 type="text"
                 inputMode="decimal"
@@ -171,7 +175,7 @@ export function HeroCheckupPreview() {
             </label>
             <div className="ed-custom-btns">
               <button type="submit" className="ed-btn-accept">
-                Save
+                Save my amount
               </button>
               <button
                 type="button"
@@ -187,8 +191,8 @@ export function HeroCheckupPreview() {
         {decision.kind === "accepted" && (
           <div className="ed-status-bar is-ok">
             <span>
-              <strong>Version 4 saved.</strong> Groceries set to {fmt(decision.amount)}. Rent stays
-              locked at {fmt(RENT)}.
+              <strong>Version 4 saved.</strong> Groceries is now {fmt(decision.amount)}. Rent stays
+              fixed at {fmt(RENT)}.
             </span>
             <button type="button" className="ed-reset-link" onClick={handleReset}>
               Reset

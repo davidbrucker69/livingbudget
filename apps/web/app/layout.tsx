@@ -1,34 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { AppShell } from "./components/app-shell";
 import "./globals.css";
 import "./landing.css";
 
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  variable: "--font-display",
-  display: "swap",
-});
-
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["500", "600", "700", "800"],
   variable: "--font-sans",
-  display: "swap",
-});
-
-const ibmPlexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-mono",
   display: "swap",
 });
 
 const TITLE = "Living Budget: Watch Your Money. Easily Track Your Budget.";
 const DESCRIPTION =
-  "Static budgets break the first month real life shows up. Living Budget compares your plan against actual spending, proposes the fix with the math, and waits for your call.";
+  "Static budgets break the first month real life shows up. Living Budget compares your plan against actual spending, proposes the update with the math, and waits for your call.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://livingbudget.com"),
@@ -67,10 +52,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${instrumentSerif.variable} ${plusJakarta.variable} ${ibmPlexMono.variable}`}
-    >
+    <html lang="en" className={plusJakarta.variable}>
       <body>
         <AppShell>{children}</AppShell>
       </body>

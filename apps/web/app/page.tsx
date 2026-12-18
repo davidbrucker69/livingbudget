@@ -10,7 +10,7 @@ const RULES = [
   },
   {
     num: "02",
-    title: "Locked bills stay untouchable",
+    title: "Fixed bills stay untouchable",
     body: "Mark rent, loans, insurance, or savings transfers as locked. No proposal can touch them, and no category can drop below them.",
   },
   {
@@ -40,7 +40,7 @@ const FAQS = [
   },
   {
     q: "Can I see what my budget looked like six months ago?",
-    a: "Yes. Every accepted change creates a new dated version (v1, v2, v3). Earlier versions stay saved, and past months are always compared against the version that was live then.",
+    a: "Yes. Every accepted change creates a new dated version (Version 1, Version 2, Version 3). Earlier versions stay saved, and past months are always compared against the version that was live then.",
   },
   {
     q: "How do I get my transactions in?",
@@ -135,7 +135,7 @@ export default function HomePage() {
 
               <h1 className="ed-hero-title">
                 <span className="ed-hero-line">
-                  Watch <em>your money.</em>
+                  Watch <span className="ed-accent">your money.</span>
                 </span>
                 <span className="ed-hero-line">Easily track your budget.</span>
               </h1>
@@ -165,15 +165,15 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ACT II: FOUNDER MANIFESTO (DARK FOREST CONTRAST) */}
+        {/* ACT II: WHY STATIC BUDGETS FAIL */}
         <section className="ed-manifesto" id="manifesto">
           <div className="ed-wrap">
-            <p className="ed-section-index is-light">01 / THE PROBLEM WITH STATIC BUDGETS</p>
+            <p className="ed-section-index is-light">Why static budgets fail</p>
 
             <div className="ed-manifesto-grid">
               <div className="ed-manifesto-prose">
                 <h2 className="ed-manifesto-title">
-                  Static budgets are <em>a lie.</em>
+                  Static budgets are <span className="ed-accent-light">a lie.</span>
                 </h2>
                 <p>
                   Every January, people build a tidy spreadsheet. By March, groceries are up $130,
@@ -209,13 +209,13 @@ export default function HomePage() {
         <section className="ed-section" id="how-it-works">
           <div className="ed-wrap">
             <div className="ed-section-head">
-              <p className="ed-section-index">02 / HOW IT WORKS</p>
+              <p className="ed-section-index">How a living budget works in 3 steps</p>
               <h2 className="ed-section-title">Three steps. One honest paper trail.</h2>
             </div>
 
             <div className="ed-steps-grid">
               <article className="ed-step">
-                <span className="ed-step-num">STEP 01</span>
+                <span className="ed-step-num">Step 1</span>
                 <h3>Bring your numbers</h3>
                 <p>
                   Enter transactions by hand, upload CSV, Excel, OFX, QFX, or QIF files (up to 12
@@ -223,7 +223,7 @@ export default function HomePage() {
                 </p>
               </article>
               <article className="ed-step">
-                <span className="ed-step-num">STEP 02</span>
+                <span className="ed-step-num">Step 2</span>
                 <h3>Review what drifted</h3>
                 <p>
                   Our rules engine checks actuals against your plan and surfaces only the categories
@@ -231,11 +231,11 @@ export default function HomePage() {
                 </p>
               </article>
               <article className="ed-step">
-                <span className="ed-step-num">STEP 03</span>
+                <span className="ed-step-num">Step 3</span>
                 <h3>Stamp the new version</h3>
                 <p>
-                  Click Accept, type your own figure, or Decline. Accepted updates become v2, v3,
-                  v4 so you never lose what your budget looked like before.
+                  Click Accept, type your own figure, or Decline. Accepted updates become Version 2,
+                  Version 3, and beyond so you never lose what your budget looked like before.
                 </p>
               </article>
             </div>
@@ -244,11 +244,11 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ACT IV: RATE CARD PRICING */}
+        {/* ACT IV: SIMPLE PRICING */}
         <section className="ed-section is-tinted" id="pricing">
           <div className="ed-wrap">
             <div className="ed-section-head">
-              <p className="ed-section-index">03 / PRICING</p>
+              <p className="ed-section-index">Simple pricing</p>
               <h2 className="ed-section-title">Simple numbers. No gotchas.</h2>
             </div>
 
@@ -256,11 +256,11 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ACT V: BLUNT FAQ */}
+        {/* ACT V: COMMON QUESTIONS */}
         <section className="ed-section" id="faq">
           <div className="ed-wrap ed-faq-grid">
             <div className="ed-faq-intro">
-              <p className="ed-section-index">04 / STRAIGHT ANSWERS</p>
+              <p className="ed-section-index">Common questions</p>
               <h2 className="ed-section-title">Questions people actually ask.</h2>
               <p className="ed-faq-sub">
                 Plain answers about how proposals work, what stays locked, and how your numbers are

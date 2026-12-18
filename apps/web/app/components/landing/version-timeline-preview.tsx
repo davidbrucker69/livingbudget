@@ -19,13 +19,13 @@ const DATA: Record<Mode, VersionItem[]> = {
   personal: [
     {
       id: "p-v1",
-      version: "v1",
+      version: "Version 1",
       date: "Jan 1",
       label: "Starting plan",
       summary: "Baseline household budget built from 12 months of bank imports.",
-      note: "Rent is marked locked. It can never be changed by a checkup proposal.",
+      note: "Rent is marked as a fixed bill. No checkup proposal can ever change it.",
       rows: [
-        { name: "Rent", status: "LOCKED", amount: "$1,850.00" },
+        { name: "Rent", status: "Fixed bill", amount: "$1,850.00" },
         { name: "Groceries", amount: "$800.00" },
         { name: "Car maintenance", amount: "$120.00" },
         { name: "Utilities", amount: "$215.00" },
@@ -34,14 +34,14 @@ const DATA: Record<Mode, VersionItem[]> = {
     },
     {
       id: "p-v2",
-      version: "v2",
+      version: "Version 2",
       date: "Mar 14",
       label: "Groceries adjusted",
       summary: "Accepted proposal after 3-month grocery average climbed to $930.00.",
-      note: "January and February stay measured against v1. March forward uses v2.",
+      note: "January and February stay measured against Version 1. March forward uses Version 2.",
       rows: [
-        { name: "Rent", status: "LOCKED", amount: "$1,850.00" },
-        { name: "Groceries", status: "UPDATED", amount: "$930.00", delta: "+$130.00" },
+        { name: "Rent", status: "Fixed bill", amount: "$1,850.00" },
+        { name: "Groceries", status: "Updated", amount: "$930.00", delta: "+$130.00" },
         { name: "Car maintenance", amount: "$120.00" },
         { name: "Utilities", amount: "$215.00" },
       ],
@@ -49,15 +49,15 @@ const DATA: Record<Mode, VersionItem[]> = {
     },
     {
       id: "p-v3",
-      version: "v3",
+      version: "Version 3",
       date: "Jun 2",
       label: "Car fund raised",
       summary: "Custom amount saved after two repair bills pushed the 6-month average up.",
       note: "Every change carries the date, the trigger, and your exact approval.",
       rows: [
-        { name: "Rent", status: "LOCKED", amount: "$1,850.00" },
+        { name: "Rent", status: "Fixed bill", amount: "$1,850.00" },
         { name: "Groceries", amount: "$930.00" },
-        { name: "Car maintenance", status: "CUSTOM", amount: "$185.00", delta: "+$65.00" },
+        { name: "Car maintenance", status: "Your amount", amount: "$185.00", delta: "+$65.00" },
         { name: "Utilities", amount: "$215.00" },
       ],
       total: "$3,180.00",
@@ -66,13 +66,13 @@ const DATA: Record<Mode, VersionItem[]> = {
   business: [
     {
       id: "b-v1",
-      version: "v1",
+      version: "Version 1",
       date: "Jan 1",
       label: "Operating baseline",
       summary: "Annual operating plan built from 12 months of ledger history.",
       note: "Shop overhead is locked to lease and insurance commitments.",
       rows: [
-        { name: "Shop overhead", status: "LOCKED", amount: "$4,200.00" },
+        { name: "Shop overhead", status: "Fixed bill", amount: "$4,200.00" },
         { name: "Crew fuel", amount: "$1,850.00" },
         { name: "Materials", amount: "$6,400.00" },
         { name: "Equipment reserve", amount: "$950.00" },
@@ -81,14 +81,14 @@ const DATA: Record<Mode, VersionItem[]> = {
     },
     {
       id: "b-v2",
-      version: "v2",
+      version: "Version 2",
       date: "Apr 6",
       label: "Fuel rate updated",
       summary: "Diesel and route expansion moved 90-day crew fuel to $2,240.00/mo.",
       note: "Estimates already sent stay as they were. New estimates can use updated rates.",
       rows: [
-        { name: "Shop overhead", status: "LOCKED", amount: "$4,200.00" },
-        { name: "Crew fuel", status: "UPDATED", amount: "$2,240.00", delta: "+$390.00" },
+        { name: "Shop overhead", status: "Fixed bill", amount: "$4,200.00" },
+        { name: "Crew fuel", status: "Updated", amount: "$2,240.00", delta: "+$390.00" },
         { name: "Materials", amount: "$6,400.00" },
         { name: "Equipment reserve", amount: "$950.00" },
       ],
@@ -96,15 +96,15 @@ const DATA: Record<Mode, VersionItem[]> = {
     },
     {
       id: "b-v3",
-      version: "v3",
+      version: "Version 3",
       date: "Jul 19",
       label: "Supplier increase",
       summary: "Materials raised to $7,150.00 after supplier price hikes crossed threshold.",
       note: "Full audit trail kept by version so job-costing never loses historical rates.",
       rows: [
-        { name: "Shop overhead", status: "LOCKED", amount: "$4,200.00" },
+        { name: "Shop overhead", status: "Fixed bill", amount: "$4,200.00" },
         { name: "Crew fuel", amount: "$2,240.00" },
-        { name: "Materials", status: "UPDATED", amount: "$7,150.00", delta: "+$750.00" },
+        { name: "Materials", status: "Updated", amount: "$7,150.00", delta: "+$750.00" },
         { name: "Equipment reserve", amount: "$950.00" },
       ],
       total: "$14,540.00",
@@ -125,88 +125,96 @@ export function VersionTimelinePreview() {
   }
 
   return (
-    <div className="ed-ver-widget">
-      <div className="ed-ver-topbar">
-        <div className="ed-mode-switch" role="tablist" aria-label="Budget example type">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "personal"}
-            className={mode === "personal" ? "ed-mode-btn is-active" : "ed-mode-btn"}
-            onClick={() => switchMode("personal")}
-          >
-            Personal
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "business"}
-            className={mode === "business" ? "ed-mode-btn is-active" : "ed-mode-btn"}
-            onClick={() => switchMode("business")}
-          >
-            Business
-          </button>
-        </div>
-        <span className="ed-ver-hint">Select a version to inspect the paper trail</span>
+    <div className="ed-ver-wrap">
+      <div className="ed-ver-intro-block">
+        <h3>See how your budget updates over time</h3>
+        <p>
+          Pick Personal or Business below, then click any dated version to see how Living Budget
+          updates one line at a time while keeping earlier versions saved.
+        </p>
       </div>
 
-      <div className="ed-ver-grid">
-        <div className="ed-ver-list" role="list" aria-label="Dated budget versions">
-          {versions.map((v, i) => (
+      <div className="ed-ver-widget">
+        <div className="ed-ver-topbar">
+          <div className="ed-mode-switch" role="tablist" aria-label="Budget example type">
             <button
-              key={v.id}
               type="button"
-              className={i === index ? "ed-ver-step is-active" : "ed-ver-step"}
-              onClick={() => setIndex(i)}
-              aria-current={i === index ? "true" : undefined}
+              role="tab"
+              aria-selected={mode === "personal"}
+              className={mode === "personal" ? "ed-mode-btn is-active" : "ed-mode-btn"}
+              onClick={() => switchMode("personal")}
             >
-              <span className="ed-ver-step-code">
-                {v.version} · {v.date}
-              </span>
-              <span className="ed-ver-step-title">{v.label}</span>
-              <span className="ed-ver-step-total">{v.total}/mo</span>
+              Personal
             </button>
-          ))}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "business"}
+              className={mode === "business" ? "ed-mode-btn is-active" : "ed-mode-btn"}
+              onClick={() => switchMode("business")}
+            >
+              Business
+            </button>
+          </div>
+          <span className="ed-ver-hint">Click any version to compare changes</span>
         </div>
 
-        <div className="ed-ver-detail" aria-live="polite">
-          <div className="ed-ver-detail-head">
-            <span className="ed-ver-detail-code">
-              {current.version.toUpperCase()} / {current.date.toUpperCase()}
-            </span>
-            <span className="ed-ver-detail-total">{current.total} / mo</span>
-          </div>
-          <p className="ed-ver-summary">{current.summary}</p>
-
-          <div className="ed-ver-table">
-            {current.rows.map((row) => (
-              <div
-                key={row.name}
-                className={row.delta ? "ed-ver-row is-changed" : "ed-ver-row"}
+        <div className="ed-ver-grid">
+          <div className="ed-ver-list" role="list" aria-label="Dated budget versions">
+            {versions.map((v, i) => (
+              <button
+                key={v.id}
+                type="button"
+                className={i === index ? "ed-ver-step is-active" : "ed-ver-step"}
+                onClick={() => setIndex(i)}
+                aria-current={i === index ? "true" : undefined}
               >
-                <span className="ed-ver-row-name">
-                  {row.name}
-                  {row.status ? (
-                    <span
-                      className={
-                        row.status === "LOCKED"
-                          ? "ed-tag is-lock"
-                          : "ed-tag is-ok"
-                      }
-                    >
-                      {row.status}
-                    </span>
-                  ) : null}
+                <span className="ed-ver-step-code">
+                  {v.version} · {v.date}
                 </span>
-                <span className="ed-ver-row-val">
-                  {row.delta ? <span className="ed-delta">{row.delta}</span> : null}
-                  <span>{row.amount}</span>
-                </span>
-              </div>
+                <span className="ed-ver-step-title">{v.label}</span>
+                <span className="ed-ver-step-total">{v.total}/mo</span>
+              </button>
             ))}
           </div>
 
-          <p className="ed-ver-note">{current.note}</p>
+          <div className="ed-ver-detail" aria-live="polite">
+            <div className="ed-ver-detail-head">
+              <span className="ed-ver-detail-code">
+                {current.version} · {current.date}
+              </span>
+              <span className="ed-ver-detail-total">{current.total} / mo</span>
+            </div>
+            <p className="ed-ver-summary">{current.summary}</p>
+
+            <div className="ed-ver-table">
+              {current.rows.map((row) => (
+                <div
+                  key={row.name}
+                  className={row.delta ? "ed-ver-row is-changed" : "ed-ver-row"}
+                >
+                  <span className="ed-ver-row-name">
+                    {row.name}
+                    {row.status ? (
+                      <span
+                        className={
+                          row.status === "Fixed bill" ? "ed-tag is-lock" : "ed-tag is-ok"
+                        }
+                      >
+                        {row.status}
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="ed-ver-row-val">
+                    {row.delta ? <span className="ed-delta">{row.delta}</span> : null}
+                    <span>{row.amount}</span>
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <p className="ed-ver-note">{current.note}</p>
+          </div>
         </div>
       </div>
     </div>
