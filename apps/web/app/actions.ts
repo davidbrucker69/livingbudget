@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createTenant, finishPasswordReset, requestPasswordReset, signIn, signOut, signUp } from "@livingbudget/core";
+import { createTenant, finishPasswordReset, recordSignupInterest, requestPasswordReset, signIn, signOut, signUp } from "@livingbudget/core";
 import { messageOf, requireUser, SESSION_COOKIE, setSession, sql } from "@/lib/server";
 import { appUrl, mailer } from "@/lib/services";
 
@@ -20,6 +20,12 @@ export async function signUpAction(f: FormData) {
   }
   const s = await signIn(sql(), email, password);
   if (!s) back("/signin", "That email already has an account. Sign in instead.");
+  try {
+    // "Tell me when it is ready" from the plugin and licensing cells on the landing page.
+    await recordSignupInterest(sql(), s!.userId, text(f, "interest"));
+  } catch (e) {
+    console.error("signup interest not saved", { error: (e as Error).message });
+  }
   await setSession(s!.token);
   redirect("/app");
 }

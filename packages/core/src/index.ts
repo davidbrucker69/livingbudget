@@ -13,3 +13,4 @@ export * from "./schedule.js";
 export * from "./bank.js";
 export * from "./billing.js";
 export * from "./email.js";
+export * from "./settings.js";

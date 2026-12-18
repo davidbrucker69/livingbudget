@@ -21,7 +21,7 @@ const RULES = [
   {
     num: "04",
     title: "Dated versions, clean history",
-    body: "Every accepted update stamps a new dated version. Past months stay measured against the budget in force then, and sent business estimates stay intact.",
+    body: "Every accepted update stamps a new dated version. Past months stay measured against the budget in force then.",
   },
 ];
 
@@ -32,7 +32,7 @@ const FAQS = [
   },
   {
     q: "Does AI set or change the dollar amounts?",
-    a: "No. Every amount comes from the deterministic rules engine or your own edit. AI may write a plain-English summary, and any summary with an unverified figure is discarded before you ever see it.",
+    a: "No. Every amount comes from the deterministic rules engine or your own edit. Each proposal shows the rule and the math behind it in plain words.",
   },
   {
     q: "What happens to fixed bills like rent, trucks, or loans?",
@@ -48,7 +48,7 @@ const FAQS = [
   },
   {
     q: "For businesses, does a budget update mess up estimates I already sent?",
-    a: "No. Sent estimates stay tied to their original numbers. New estimates can pull your updated overhead, fuel, and material rates whenever you are ready.",
+    a: "Estimates are coming soon and are not in Living Budget yet. When they arrive, sent estimates will stay tied to their original numbers, and new estimates can pull your updated rates when you are ready.",
   },
 ];
 
@@ -56,8 +56,23 @@ const JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "Organization",
+      "@id": "https://livingbudget.com/#organization",
+      name: "Living Budget",
+      url: "https://livingbudget.com",
+      logo: "https://livingbudget.com/icon.svg",
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://livingbudget.com/#website",
+      name: "Living Budget",
+      url: "https://livingbudget.com",
+      publisher: { "@id": "https://livingbudget.com/#organization" },
+    },
+    {
       "@type": "SoftwareApplication",
       name: "Living Budget",
+      publisher: { "@id": "https://livingbudget.com/#organization" },
       applicationCategory: "FinanceApplication",
       operatingSystem: "Web",
       url: "https://livingbudget.com",
@@ -165,6 +180,22 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* ANSWER FIRST: WHAT IS LIVING BUDGET */}
+        <section className="ed-section ed-answer" id="what-is-living-budget">
+          <div className="ed-wrap">
+            <div className="ed-section-head">
+              <h2 className="ed-section-title">What is Living Budget?</h2>
+            </div>
+            <p className="ed-answer-lead">
+              Living Budget is a budgeting app for households and small businesses that keeps your
+              budget up to date as real life changes. It compares what you planned with what you
+              actually spent, proposes an update with the math behind it, and changes nothing until
+              you accept. Every accepted change is saved as a new version, so your history stays
+              intact. The Free plan costs $0.00 forever; paid plans start at $4.99 a month.
+            </p>
+          </div>
+        </section>
+
         {/* ACT II: WHY STATIC BUDGETS FAIL */}
         <section className="ed-manifesto" id="manifesto">
           <div className="ed-wrap">
@@ -176,7 +207,7 @@ export default function HomePage() {
                   Static budgets are <span className="ed-lie">a lie.</span>
                 </h2>
                 <p>
-                  Every January, people build a tidy spreadsheet. By March, groceries are up $130,
+                  Every January, people build a tidy spreadsheet. By March, groceries are up $130.00,
                   a truck needs tires, a client pays 30 days late, or you hire another hand. The
                   spreadsheet turns red, makes you feel behind, and gets abandoned.
                 </p>

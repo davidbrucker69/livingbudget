@@ -66,8 +66,8 @@ export default function PrivacyPage() {
         Figures from your budgets may contribute to anonymous, aggregated totals, such as typical
         spending patterns across many users. These totals are not tied to your name or email, and
         they are never shown to anyone in a way that identifies you. Anonymous aggregates start on.
-        You can turn them off at any time in your account settings. Free accounts include usage
-        measurement.
+        An owner or co-owner can turn them off at any time under Account settings in each budget.
+        Free accounts include usage measurement.
       </p>
 
       <h2>We do not sell your personal data</h2>
