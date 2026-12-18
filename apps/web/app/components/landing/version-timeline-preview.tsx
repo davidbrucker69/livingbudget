@@ -2,199 +2,211 @@
 
 import { useState } from "react";
 
-type Tab = "personal" | "business";
-type RefreshOption = "later-date" | "higher-monthly" | "lower-target";
+type Mode = "personal" | "business";
+
+interface VersionItem {
+  id: string;
+  version: string;
+  date: string;
+  label: string;
+  summary: string;
+  note: string;
+  rows: { name: string; status?: string; amount: string; delta?: string }[];
+  total: string;
+}
+
+const DATA: Record<Mode, VersionItem[]> = {
+  personal: [
+    {
+      id: "p-v1",
+      version: "v1",
+      date: "Jan 1",
+      label: "Starting plan",
+      summary: "Baseline household budget built from 12 months of bank imports.",
+      note: "Rent is marked locked. It can never be changed by a checkup proposal.",
+      rows: [
+        { name: "Rent", status: "LOCKED", amount: "$1,850.00" },
+        { name: "Groceries", amount: "$800.00" },
+        { name: "Car maintenance", amount: "$120.00" },
+        { name: "Utilities", amount: "$215.00" },
+      ],
+      total: "$2,985.00",
+    },
+    {
+      id: "p-v2",
+      version: "v2",
+      date: "Mar 14",
+      label: "Groceries adjusted",
+      summary: "Accepted proposal after 3-month grocery average climbed to $930.00.",
+      note: "January and February stay measured against v1. March forward uses v2.",
+      rows: [
+        { name: "Rent", status: "LOCKED", amount: "$1,850.00" },
+        { name: "Groceries", status: "UPDATED", amount: "$930.00", delta: "+$130.00" },
+        { name: "Car maintenance", amount: "$120.00" },
+        { name: "Utilities", amount: "$215.00" },
+      ],
+      total: "$3,115.00",
+    },
+    {
+      id: "p-v3",
+      version: "v3",
+      date: "Jun 2",
+      label: "Car fund raised",
+      summary: "Custom amount saved after two repair bills pushed the 6-month average up.",
+      note: "Every change carries the date, the trigger, and your exact approval.",
+      rows: [
+        { name: "Rent", status: "LOCKED", amount: "$1,850.00" },
+        { name: "Groceries", amount: "$930.00" },
+        { name: "Car maintenance", status: "CUSTOM", amount: "$185.00", delta: "+$65.00" },
+        { name: "Utilities", amount: "$215.00" },
+      ],
+      total: "$3,180.00",
+    },
+  ],
+  business: [
+    {
+      id: "b-v1",
+      version: "v1",
+      date: "Jan 1",
+      label: "Operating baseline",
+      summary: "Annual operating plan built from 12 months of ledger history.",
+      note: "Shop overhead is locked to lease and insurance commitments.",
+      rows: [
+        { name: "Shop overhead", status: "LOCKED", amount: "$4,200.00" },
+        { name: "Crew fuel", amount: "$1,850.00" },
+        { name: "Materials", amount: "$6,400.00" },
+        { name: "Equipment reserve", amount: "$950.00" },
+      ],
+      total: "$13,400.00",
+    },
+    {
+      id: "b-v2",
+      version: "v2",
+      date: "Apr 6",
+      label: "Fuel rate updated",
+      summary: "Diesel and route expansion moved 90-day crew fuel to $2,240.00/mo.",
+      note: "Estimates already sent stay as they were. New estimates can use updated rates.",
+      rows: [
+        { name: "Shop overhead", status: "LOCKED", amount: "$4,200.00" },
+        { name: "Crew fuel", status: "UPDATED", amount: "$2,240.00", delta: "+$390.00" },
+        { name: "Materials", amount: "$6,400.00" },
+        { name: "Equipment reserve", amount: "$950.00" },
+      ],
+      total: "$13,790.00",
+    },
+    {
+      id: "b-v3",
+      version: "v3",
+      date: "Jul 19",
+      label: "Supplier increase",
+      summary: "Materials raised to $7,150.00 after supplier price hikes crossed threshold.",
+      note: "Full audit trail kept by version so job-costing never loses historical rates.",
+      rows: [
+        { name: "Shop overhead", status: "LOCKED", amount: "$4,200.00" },
+        { name: "Crew fuel", amount: "$2,240.00" },
+        { name: "Materials", status: "UPDATED", amount: "$7,150.00", delta: "+$750.00" },
+        { name: "Equipment reserve", amount: "$950.00" },
+      ],
+      total: "$14,540.00",
+    },
+  ],
+};
 
 export function VersionTimelinePreview() {
-  const [tab, setTab] = useState<Tab>("personal");
-  const [showRefresh, setShowRefresh] = useState(false);
-  const [selectedOption, setSelectedOption] = useState<RefreshOption>("later-date");
-  const [announcement, setAnnouncement] = useState("");
-  const isBusiness = tab === "business";
+  const [mode, setMode] = useState<Mode>("personal");
+  const [index, setIndex] = useState(1);
 
-  function switchTab(next: Tab) {
-    setTab(next);
-    setAnnouncement(
-      next === "personal"
-        ? "Showing Personal version timeline effects."
-        : "Showing Business version timeline effects."
-    );
+  const versions = DATA[mode];
+  const current = versions[index] ?? versions[0]!;
+
+  function switchMode(next: Mode) {
+    setMode(next);
+    setIndex(1);
   }
 
   return (
-    <div
-      className="lp-versions-grid"
-      aria-label="Example data: dated version history and downstream effects"
-    >
-      <div className="lp-preview-card lp-timeline-card">
-        <div className="lp-preview-head">
-          <div className="lp-preview-title">Dated versions</div>
-          <span className="lp-example-label">Example data</span>
-        </div>
-
-        <ol className="lp-timeline">
-          <li className="lp-timeline-item">
-            <div className="lp-timeline-dot" aria-hidden="true" />
-            <div className="lp-timeline-body">
-              <div className="lp-timeline-meta">
-                <span className="lp-version-tag">Version 6</span>
-                <span className="lp-timeline-date">Nov 12</span>
-              </div>
-              <p className="lp-timeline-text">
-                {isBusiness ? "Shop overhead set to $2,400.00" : "Groceries set to $800.00"}
-              </p>
-            </div>
-          </li>
-
-          <li className="lp-timeline-item">
-            <div className="lp-timeline-dot" aria-hidden="true" />
-            <div className="lp-timeline-body">
-              <div className="lp-timeline-meta">
-                <span className="lp-version-tag">Version 7</span>
-                <span className="lp-timeline-date">Dec 10</span>
-              </div>
-              <p className="lp-timeline-text">
-                {isBusiness ? "Crew fuel lowered to $1,150.00" : "Dining lowered to $380.00"}
-              </p>
-            </div>
-          </li>
-
-          <li className="lp-timeline-item is-current">
-            <div className="lp-timeline-dot is-current" aria-hidden="true" />
-            <div className="lp-timeline-body">
-              <div className="lp-timeline-meta">
-                <span className="lp-version-tag is-current">Version 8</span>
-                <span className="lp-timeline-date">Today</span>
-              </div>
-              <p className="lp-timeline-text">
-                <strong>
-                  {isBusiness ? "Materials raised to $6,800.00" : "Groceries raised to $930.00"}
-                </strong>
-              </p>
-              <p className="lp-timeline-reason">
-                {isBusiness
-                  ? "Reason: averaged $6,800.00 over 3 months of books."
-                  : "Reason: averaged $930.00 over 3 months."}
-              </p>
-            </div>
-          </li>
-        </ol>
-      </div>
-
-      <div className="lp-preview-card lp-effects-card">
-        <div className="lp-preview-head">
-          <div className="lp-preview-title">What changes next</div>
-          <span className="lp-example-label">Example data</span>
-        </div>
-
-        <div className="lp-segmented" role="tablist" aria-label="Downstream effects view">
+    <div className="ed-ver-widget">
+      <div className="ed-ver-topbar">
+        <div className="ed-mode-switch" role="tablist" aria-label="Budget example type">
           <button
             type="button"
             role="tab"
-            aria-selected={tab === "personal"}
-            className={`lp-seg-btn${tab === "personal" ? " is-active" : ""}`}
-            onClick={() => switchTab("personal")}
+            aria-selected={mode === "personal"}
+            className={mode === "personal" ? "ed-mode-btn is-active" : "ed-mode-btn"}
+            onClick={() => switchMode("personal")}
           >
             Personal
           </button>
           <button
             type="button"
             role="tab"
-            aria-selected={tab === "business"}
-            className={`lp-seg-btn${tab === "business" ? " is-active" : ""}`}
-            onClick={() => switchTab("business")}
+            aria-selected={mode === "business"}
+            className={mode === "business" ? "ed-mode-btn is-active" : "ed-mode-btn"}
+            onClick={() => switchMode("business")}
           >
             Business
           </button>
         </div>
+        <span className="ed-ver-hint">Select a version to inspect the paper trail</span>
+      </div>
 
-        {tab === "personal" ? (
-          <div className="lp-effect-body" role="tabpanel">
-            <p className="lp-effect-copy">
-              Future months use Version 8. Locked bills are copied unchanged. Saved plans built
-              on Version 7 are marked out of date, and you choose whether to refresh them.
-            </p>
+      <div className="ed-ver-grid">
+        <div className="ed-ver-list" role="list" aria-label="Dated budget versions">
+          {versions.map((v, i) => (
+            <button
+              key={v.id}
+              type="button"
+              className={i === index ? "ed-ver-step is-active" : "ed-ver-step"}
+              onClick={() => setIndex(i)}
+              aria-current={i === index ? "true" : undefined}
+            >
+              <span className="ed-ver-step-code">
+                {v.version} · {v.date}
+              </span>
+              <span className="ed-ver-step-title">{v.label}</span>
+              <span className="ed-ver-step-total">{v.total}/mo</span>
+            </button>
+          ))}
+        </div>
 
-            <div className="lp-goal-card">
-              <div className="lp-goal-head">
-                <div>
-                  <div className="lp-goal-name">Vacation plan</div>
-                  <div className="lp-goal-target">Target: $3,000.00 by July 31</div>
-                </div>
-                <span className="lp-outdated-chip">Built on Version 7</span>
-              </div>
+        <div className="ed-ver-detail" aria-live="polite">
+          <div className="ed-ver-detail-head">
+            <span className="ed-ver-detail-code">
+              {current.version.toUpperCase()} / {current.date.toUpperCase()}
+            </span>
+            <span className="ed-ver-detail-total">{current.total} / mo</span>
+          </div>
+          <p className="ed-ver-summary">{current.summary}</p>
 
-              <button
-                type="button"
-                className="lp-btn-choice"
-                aria-expanded={showRefresh}
-                onClick={() => setShowRefresh((v) => !v)}
+          <div className="ed-ver-table">
+            {current.rows.map((row) => (
+              <div
+                key={row.name}
+                className={row.delta ? "ed-ver-row is-changed" : "ed-ver-row"}
               >
-                {showRefresh ? "Hide refresh choices" : "See refresh choices"}
-              </button>
-
-              {showRefresh && (
-                <div className="lp-refresh-options">
-                  <p className="lp-refresh-prompt">Choose how to update this plan for Version 8:</p>
-                  <div className="lp-refresh-radios" role="radiogroup" aria-label="Refresh options">
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={selectedOption === "later-date"}
-                      className={`lp-refresh-opt${selectedOption === "later-date" ? " is-selected" : ""}`}
-                      onClick={() => setSelectedOption("later-date")}
+                <span className="ed-ver-row-name">
+                  {row.name}
+                  {row.status ? (
+                    <span
+                      className={
+                        row.status === "LOCKED"
+                          ? "ed-tag is-lock"
+                          : "ed-tag is-ok"
+                      }
                     >
-                      Keep $3,000.00 target with a later date
-                    </button>
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={selectedOption === "higher-monthly"}
-                      className={`lp-refresh-opt${selectedOption === "higher-monthly" ? " is-selected" : ""}`}
-                      onClick={() => setSelectedOption("higher-monthly")}
-                    >
-                      Use a higher monthly amount from another category
-                    </button>
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={selectedOption === "lower-target"}
-                      className={`lp-refresh-opt${selectedOption === "lower-target" ? " is-selected" : ""}`}
-                      onClick={() => setSelectedOption("lower-target")}
-                    >
-                      Keep July 31 with a lower target amount
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
+                      {row.status}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="ed-ver-row-val">
+                  {row.delta ? <span className="ed-delta">{row.delta}</span> : null}
+                  <span>{row.amount}</span>
+                </span>
+              </div>
+            ))}
           </div>
-        ) : (
-          <div className="lp-effect-body" role="tabpanel">
-            <p className="lp-effect-copy">
-              New estimates use the updated rates. Estimates you already sent stay as they were.
-              Draft estimates are marked out of date.
-            </p>
 
-            <ul className="lp-biz-effects">
-              <li>
-                <span className="lp-biz-status is-new">New estimates</span>
-                <span>Use Version 8 labor rates, overhead shares, and item prices.</span>
-              </li>
-              <li>
-                <span className="lp-biz-status is-locked">Sent estimates</span>
-                <span>Stay locked with the exact rates on the day you sent them.</span>
-              </li>
-              <li>
-                <span className="lp-biz-status is-draft">Draft estimates</span>
-                <span>Marked out of date so you can refresh them when you choose.</span>
-              </li>
-            </ul>
-          </div>
-        )}
-
-        <div className="lp-sr-only" aria-live="polite">
-          {announcement}
+          <p className="ed-ver-note">{current.note}</p>
         </div>
       </div>
     </div>

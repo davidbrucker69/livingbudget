@@ -1,26 +1,34 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Poppins } from "next/font/google";
+import { IBM_Plex_Mono, Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
 import { AppShell } from "./components/app-shell";
 import "./globals.css";
 import "./landing.css";
 
-const poppins = Poppins({
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-poppins",
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-display",
   display: "swap",
 });
 
-const inter = Inter({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-mono",
   display: "swap",
 });
 
 const TITLE = "Living Budget: Watch Your Money. Easily Track Your Budget.";
 const DESCRIPTION =
-  "Living Budget compares your plan with what actually happened and proposes changes, each with the reason. You decide every one. Start free.";
+  "Static budgets break the first month real life shows up. Living Budget compares your plan against actual spending, proposes the fix with the math, and waits for your call.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://livingbudget.com"),
@@ -52,14 +60,17 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0F3D33",
+  themeColor: "#0E2922",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${poppins.variable} ${inter.variable}`}>
+    <html
+      lang="en"
+      className={`${instrumentSerif.variable} ${plusJakarta.variable} ${ibmPlexMono.variable}`}
+    >
       <body>
         <AppShell>{children}</AppShell>
       </body>

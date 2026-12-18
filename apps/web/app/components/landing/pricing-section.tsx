@@ -2,138 +2,138 @@
 
 import { useState } from "react";
 
-type Billing = "monthly" | "annual";
-
 interface Plan {
+  id: string;
   name: string;
-  badge?: string;
-  highlight?: boolean;
-  primaryCta?: boolean;
-  monthlyPrice: string;
+  tag?: string;
+  monthly: string;
+  yearly: string;
   monthlyPeriod: string;
-  annualPrice: string;
-  annualPeriod: string;
-  features: string[];
+  yearlyPeriod: string;
+  subline: string;
+  bullets: string[];
+  featured?: boolean;
 }
 
 const PLANS: Plan[] = [
   {
+    id: "free",
     name: "Free",
-    primaryCta: true,
-    monthlyPrice: "$0.00",
+    monthly: "$0.00",
+    yearly: "$0.00",
     monthlyPeriod: "/ forever",
-    annualPrice: "$0.00",
-    annualPeriod: "/ forever",
-    features: [
-      "Set up your budget by hand",
-      "Import bank files (CSV, Excel, OFX, QFX, QIF)",
-      "Checkups on demand",
-      "Dated versions of every change",
-      "Locked commitments",
+    yearlyPeriod: "/ forever",
+    subline: "No card needed. Start with a CSV or manual entries.",
+    bullets: [
+      "Manual entry + CSV, Excel, OFX, QFX, QIF imports",
+      "Deterministic drift checkups with clear math",
+      "Locked bills and full dated version history",
     ],
   },
   {
+    id: "personal",
     name: "Personal",
-    monthlyPrice: "$4.99",
+    tag: "MOST COMMON",
+    monthly: "$4.99",
+    yearly: "$48.00",
     monthlyPeriod: "/ month",
-    annualPrice: "$48.00",
-    annualPeriod: "/ year",
-    features: [
+    yearlyPeriod: "/ year",
+    subline: "2 linked bank or card accounts included. +$1.00/mo per extra account.",
+    bullets: [
       "Everything in Free",
-      "2 linked bank or card accounts included",
-      "+$1.00 / month per extra account",
-      "Scheduled checkups",
-      "Plain-English explanations",
-      "Decline memory",
+      "Automatic bank and card sync (2 accounts included)",
+      "Household drift alerts before small leaks compound",
     ],
+    featured: true,
   },
   {
+    id: "business-single",
     name: "Business Single Entity",
-    badge: "For one business",
-    highlight: true,
-    monthlyPrice: "$29.00",
+    monthly: "$29.00",
+    yearly: "$278.00",
     monthlyPeriod: "/ month",
-    annualPrice: "$278.00",
-    annualPeriod: "/ year",
-    features: [
-      "Everything in Personal",
-      "Business budget from your books",
-      "Living checkup of sales and overhead",
-      "Updated rates for new estimates",
-      "WP/Woo Pro plugin included",
+    yearlyPeriod: "/ year",
+    subline: "One operating company. Includes WP & Woo Pro plugin free.",
+    bullets: [
+      "12-month ledger import or guided business setup",
+      "Protect sent estimates while updating new job rates",
+      "WordPress & WooCommerce Pro plugin included free",
     ],
   },
   {
+    id: "business-multi",
     name: "Business Multi-Entity",
-    monthlyPrice: "$59.00",
+    monthly: "$59.00",
+    yearly: "$566.00",
     monthlyPeriod: "/ month",
-    annualPrice: "$566.00",
-    annualPeriod: "/ year",
-    features: [
-      "Everything in Business Single Entity",
-      "More than one company",
-      "Shared costs split across companies",
-      "WP/Woo Pro plugin included",
+    yearlyPeriod: "/ year",
+    subline: "Multiple entities or divisions. Includes WP & Woo Pro plugin free.",
+    bullets: [
+      "Separate living budgets per entity or division",
+      "Consolidated oversight without mixing books",
+      "WordPress & WooCommerce Pro plugin included free",
     ],
   },
 ];
 
 export function PricingSection() {
-  const [billing, setBilling] = useState<Billing>("monthly");
+  const [billing, setBilling] = useState<"monthly" | "yearly">("monthly");
 
   return (
-    <div className="lp-pricing-wrap">
-      <div className="lp-billing-toggle-wrap">
-        <div className="lp-billing-toggle" role="group" aria-label="Billing period">
+    <div className="ed-pricing-wrap">
+      <div className="ed-pricing-controls">
+        <div className="ed-billing-toggle" role="group" aria-label="Billing period">
           <button
             type="button"
-            aria-pressed={billing === "monthly"}
-            className={`lp-toggle-btn${billing === "monthly" ? " is-active" : ""}`}
+            className={billing === "monthly" ? "ed-bill-btn is-active" : "ed-bill-btn"}
             onClick={() => setBilling("monthly")}
+            aria-pressed={billing === "monthly"}
           >
             Monthly
           </button>
           <button
             type="button"
-            aria-pressed={billing === "annual"}
-            className={`lp-toggle-btn${billing === "annual" ? " is-active" : ""}`}
-            onClick={() => setBilling("annual")}
+            className={billing === "yearly" ? "ed-bill-btn is-active" : "ed-bill-btn"}
+            onClick={() => setBilling("yearly")}
+            aria-pressed={billing === "yearly"}
           >
-            Annual
+            Yearly <span className="ed-save-tag">Save 20%</span>
           </button>
         </div>
-        <span className="lp-billing-note">Annual costs less</span>
+        <p className="ed-pricing-note">Exact two-decimal pricing. Cancel anytime.</p>
       </div>
 
-      <div className="lp-plans-grid" data-pricing-cta>
+      <div className="ed-rate-grid">
         {PLANS.map((plan) => {
-          const price = billing === "monthly" ? plan.monthlyPrice : plan.annualPrice;
-          const period = billing === "monthly" ? plan.monthlyPeriod : plan.annualPeriod;
+          const price = billing === "monthly" ? plan.monthly : plan.yearly;
+          const period = billing === "monthly" ? plan.monthlyPeriod : plan.yearlyPeriod;
           return (
             <article
-              key={plan.name}
-              className={`lp-plan-card${plan.highlight ? " is-highlighted" : ""}`}
+              key={plan.id}
+              className={plan.featured ? "ed-rate-col is-featured" : "ed-rate-col"}
             >
-              <div className="lp-plan-head">
-                <h3>{plan.name}</h3>
-                {plan.badge && <span className="lp-plan-chip">{plan.badge}</span>}
+              <div className="ed-rate-top">
+                <div className="ed-rate-name-row">
+                  <h3>{plan.name}</h3>
+                  {plan.tag ? <span className="ed-rate-badge">{plan.tag}</span> : null}
+                </div>
+                <div className="ed-rate-price-row">
+                  <span className="ed-rate-price">{price}</span>
+                  <span className="ed-rate-period">{period}</span>
+                </div>
+                <p className="ed-rate-sub">{plan.subline}</p>
               </div>
 
-              <div className="lp-plan-price-row">
-                <span className="lp-plan-price">{price}</span>
-                <span className="lp-plan-period">{period}</span>
-              </div>
-
-              <ul className="lp-plan-features">
-                {plan.features.map((feat) => (
-                  <li key={feat}>{feat}</li>
+              <ul className="ed-rate-list">
+                {plan.bullets.map((b) => (
+                  <li key={b}>{b}</li>
                 ))}
               </ul>
 
-              <div className="lp-plan-cta">
+              <div className="ed-rate-cta">
                 <a
                   href="/signup"
-                  className={plan.primaryCta ? "lp-btn-primary is-full" : "lp-btn-secondary is-full"}
+                  className={plan.featured ? "lp-btn-ink is-full" : "lp-btn-outline is-full"}
                 >
                   Start free
                 </a>
@@ -143,43 +143,40 @@ export function PricingSection() {
         })}
       </div>
 
-      <div className="lp-wide-plans-grid">
-        <article className="lp-wide-plan-card" id="plugin">
-          <div className="lp-wide-plan-body">
-            <h3>WordPress / WooCommerce plugin</h3>
-            <p className="lp-wide-plan-price">
-              Free plugin <span className="lp-tabular">$0.00</span>. Pro{" "}
-              <span className="lp-tabular lp-nowrap">$99.00 / site / year</span>.
-            </p>
-            <p>
-              Run Living Budget checkups from your WordPress site. The Pro plugin is included
-              with Business Single Entity and Business Multi-Entity.
+      <div className="ed-ext-grid">
+        <article className="ed-ext-cell" id="plugin">
+          <div className="ed-ext-head">
+            <h3>WordPress &amp; WooCommerce Plugin</h3>
+            <p className="ed-ext-price">
+              Free <span className="ed-mono">$0.00</span> · Pro{" "}
+              <span className="ed-mono ed-nowrap">$99.00 / site / year</span>
             </p>
           </div>
-          <div className="lp-wide-plan-action">
-            <a href="/signup?interest=plugin" className="lp-text-link">
-              Ask about the plugin
-            </a>
-          </div>
+          <p className="ed-ext-body">
+            Run Living Budget checkups right inside WordPress. Pro is included free with Business
+            Single Entity and Business Multi-Entity.
+          </p>
+          <a href="/signup?interest=plugin" className="ed-text-arrow">
+            Ask about the plugin -&gt;
+          </a>
         </article>
 
-        <article className="lp-wide-plan-card" id="licensing">
-          <div className="lp-wide-plan-body">
+        <article className="ed-ext-cell" id="licensing">
+          <div className="ed-ext-head">
             <h3>B2B SaaS Licensing</h3>
-            <p className="lp-wide-plan-price">Custom / Licensing</p>
-            <p>
-              License the Living Budget engine for your own software through the B2B SaaS API.
-            </p>
+            <p className="ed-ext-price">Custom / Licensing</p>
           </div>
-          <div className="lp-wide-plan-action">
-            <a href="/signup?interest=licensing" className="lp-text-link">
-              Ask about licensing
-            </a>
-          </div>
+          <p className="ed-ext-body">
+            License the deterministic Living Budget engine for your own software platform through
+            the B2B SaaS API.
+          </p>
+          <a href="/signup?interest=licensing" className="ed-text-arrow">
+            Ask about licensing -&gt;
+          </a>
         </article>
       </div>
 
-      <p className="lp-pricing-footnote">
+      <p className="ed-footnote">
         Free stays free. Usage is measured, and your figures join anonymous totals unless you turn
         that off.
       </p>

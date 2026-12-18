@@ -6,8 +6,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Budget",
     start_url: "/app",
     display: "standalone",
-    background_color: "#f7f8fa",
-    theme_color: "#1f6f5c",
+    background_color: "#F5F0E6",
+    theme_color: "#0E2922",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }
