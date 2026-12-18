@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import { resetAction } from "../actions";
 import { ErrorNote } from "@/lib/error";
 import { AuthShell } from "../components/auth-shell";
+
+export const metadata: Metadata = {
+  title: "Set a new password | Living Budget",
+  description: "Set a new Living Budget password.",
+  alternates: { canonical: "/reset" },
+  robots: { index: false, follow: false },
+};
 
 export default async function Reset({ searchParams }: { searchParams: Promise<{ t?: string; error?: string }> }) {
   const { t, error } = await searchParams;

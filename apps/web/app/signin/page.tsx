@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import { signInAction } from "../actions";
 import { ErrorNote } from "@/lib/error";
 import { AuthShell } from "../components/auth-shell";
 import { safeNext } from "@/lib/server";
+
+export const metadata: Metadata = {
+  title: "Sign in | Living Budget",
+  description: "Sign in to Living Budget.",
+  alternates: { canonical: "/signin" },
+};
 
 export default async function SignIn({ searchParams }: { searchParams: Promise<{ error?: string; reset?: string; next?: string }> }) {
   const { error, reset, next } = await searchParams;
