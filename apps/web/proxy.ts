@@ -15,7 +15,11 @@ export function proxy(req: NextRequest) {
     return NextResponse.next();
   }
   const host = (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "").split(",")[0]!.trim().toLowerCase();
-  if (!host || host === want.host.toLowerCase()) return NextResponse.next();
+  // A plain http visit to the public address moves to https. The edge normally does this
+  // first; this covers a request that reaches the app with x-forwarded-proto http.
+  const proto = (req.headers.get("x-forwarded-proto") ?? "").split(",")[0]!.trim().toLowerCase();
+  const insecure = proto === "http" && want.protocol === "https:";
+  if (!host || (host === want.host.toLowerCase() && !insecure)) return NextResponse.next();
   const to = new URL(req.nextUrl.pathname + req.nextUrl.search, want);
   return NextResponse.redirect(to, 308);
 }

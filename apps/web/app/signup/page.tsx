@@ -1,15 +1,22 @@
+import type { Metadata } from "next";
 import { signUpAction } from "../actions";
 import { ErrorNote } from "@/lib/error";
 import { AuthShell } from "../components/auth-shell";
 
+export const metadata: Metadata = {
+  title: "Start free | Living Budget",
+  description: "Create a free Living Budget account. Free is free forever: $0.00, no card needed.",
+  alternates: { canonical: "/signup" },
+};
+
 const INTERESTS: Record<string, { title: string; body: string }> = {
   plugin: {
-    title: "WordPress & WooCommerce plugin inquiry",
-    body: "Create your free account to get started and we'll follow up on plugin access.",
+    title: "WordPress & WooCommerce plugin: coming soon",
+    body: "The plugin is not available yet. Create a free account and we will email you when it is ready.",
   },
   licensing: {
-    title: "B2B SaaS licensing inquiry",
-    body: "Create your account and we'll reach out about licensing the Living Budget engine.",
+    title: "B2B licensing: coming soon",
+    body: "Licensing is not available yet. Create a free account and we will email you when it is ready.",
   },
 };
 
@@ -19,7 +26,8 @@ export default async function SignUp({
   searchParams: Promise<{ error?: string; interest?: string }>;
 }) {
   const { error, interest } = await searchParams;
-  const inquiry = interest ? INTERESTS[interest.toLowerCase()] : undefined;
+  const key = interest?.toLowerCase();
+  const inquiry = key ? INTERESTS[key] : undefined;
   return (
     <AuthShell page="signup">
       {inquiry ? (
@@ -32,6 +40,7 @@ export default async function SignUp({
       <p className="auth-sub">Watch your money. Easily track your budget.</p>
       <ErrorNote error={error} />
       <form className="stack" action={signUpAction}>
+        {inquiry ? <input type="hidden" name="interest" value={key} /> : null}
         <label>
           Your name
           <input name="name" autoComplete="name" maxLength={120} />

@@ -1,0 +1,57 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { withTenant, type Tx } from "@livingbudget/db";
+import { testDatabase, type TestDb } from "@livingbudget/db/testing";
+import { callerIn, createTenant, dataSharing, recordSignupInterest, setDataSharing, signUp } from "../src/index.js";
+
+// The anonymous totals switch (owners and co-owners only, audited) and the "tell me when it
+// is ready" interests from the landing page. Made up data.
+
+let db: TestDb;
+let owner: string, viewer: string, home: string;
+
+beforeAll(async () => {
+  db = await testDatabase();
+  owner = (await signUp(db.app, { email: "settings@example.test", name: "Pat", password: "a long test password" }))!;
+  viewer = (await signUp(db.app, { email: "settings-viewer@example.test", name: null, password: "a long test password" }))!;
+  home = await createTenant(db.app, owner, { mode: "personal", name: "Home", acceptTerms: true });
+  await db.owner`INSERT INTO user_tenant_memberships (user_id, tenant_id, role) VALUES (${viewer}, ${home}, 'viewer')`;
+}, 60_000);
+
+afterAll(async () => {
+  await db?.close();
+});
+
+const as = <T>(userId: string, fn: (tx: Tx) => Promise<T>) => withTenant(db.app, { userId, tenantId: home }, fn);
+
+describe("anonymous totals switch", () => {
+  it("starts on, and an owner turns it off and on with an audit row each time", async () => {
+    expect((await as(owner, (tx) => dataSharing(tx))).anonymousAggregates).toBe(true);
+    await as(owner, async (tx) => setDataSharing(tx, await callerIn(tx, owner, home), false));
+    expect((await as(owner, (tx) => dataSharing(tx))).anonymousAggregates).toBe(false);
+    await as(owner, async (tx) => setDataSharing(tx, await callerIn(tx, owner, home), false));
+    await as(owner, async (tx) => setDataSharing(tx, await callerIn(tx, owner, home), true));
+    const rows = await db.owner`SELECT after FROM audit_log WHERE tenant_id = ${home} AND action = 'settings.data_sharing' ORDER BY id`;
+    expect(rows.map((r) => (r.after as { anonymousAggregates: boolean }).anonymousAggregates)).toEqual([false, true]);
+  });
+
+  it("a viewer cannot change it", async () => {
+    await expect(as(viewer, async (tx) => setDataSharing(tx, await callerIn(tx, viewer, home), false))).rejects.toThrow(/owner/);
+    expect((await as(owner, (tx) => dataSharing(tx))).anonymousAggregates).toBe(true);
+  });
+});
+
+describe("signup interests", () => {
+  it("keeps plugin and licensing once each and ignores anything else", async () => {
+    await recordSignupInterest(db.app, owner, "plugin");
+    await recordSignupInterest(db.app, owner, "PLUGIN");
+    await recordSignupInterest(db.app, owner, "licensing");
+    await recordSignupInterest(db.app, owner, "<script>");
+    await recordSignupInterest(db.app, owner, "");
+    const rows = await db.owner`SELECT interest FROM signup_interests WHERE user_id = ${owner} ORDER BY interest`;
+    expect(rows.map((r) => r.interest)).toEqual(["licensing", "plugin"]);
+  });
+
+  it("the app role cannot read the list directly", async () => {
+    await expect(db.app`SELECT * FROM signup_interests`).rejects.toThrow();
+  });
+});

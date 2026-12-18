@@ -53,11 +53,11 @@ const PLANS: Plan[] = [
     yearly: "$278.00",
     monthlyPeriod: "/ month",
     yearlyPeriod: "/ year",
-    subline: "One operating company. Includes WP & Woo Pro plugin free.",
+    subline: "One operating company. The WordPress Pro plugin is included when it launches.",
     bullets: [
       "12-month ledger import or guided business setup",
-      "Protect sent estimates while updating new job rates",
-      "WordPress & WooCommerce Pro plugin included free",
+      "Living checkup of sales and overhead against your books",
+      "WordPress & WooCommerce Pro plugin, coming soon",
     ],
   },
   {
@@ -67,11 +67,11 @@ const PLANS: Plan[] = [
     yearly: "$566.00",
     monthlyPeriod: "/ month",
     yearlyPeriod: "/ year",
-    subline: "Multiple entities or divisions. Includes WP & Woo Pro plugin free.",
+    subline: "Multiple entities or divisions. The WordPress Pro plugin is included when it launches.",
     bullets: [
       "Separate living budgets per entity or division",
       "Consolidated oversight without mixing books",
-      "WordPress & WooCommerce Pro plugin included free",
+      "WordPress & WooCommerce Pro plugin, coming soon",
     ],
   },
 ];
@@ -121,6 +121,11 @@ export function PricingSection() {
                   <span className="ed-rate-price">{price}</span>
                   <span className="ed-rate-period">{period}</span>
                 </div>
+                {plan.monthly !== plan.yearly ? (
+                  <p className="ed-rate-alt">
+                    {billing === "monthly" ? `or ${plan.yearly} / year` : `or ${plan.monthly} / month`}
+                  </p>
+                ) : null}
                 <p className="ed-rate-sub">{plan.subline}</p>
               </div>
 
@@ -146,35 +151,64 @@ export function PricingSection() {
       <div className="ed-ext-grid">
         <article className="ed-ext-cell" id="plugin">
           <div className="ed-ext-head">
-            <h3>WordPress &amp; WooCommerce Plugin</h3>
+            <h3>
+              WordPress &amp; WooCommerce Plugin <span className="ed-rate-badge">Coming soon</span>
+            </h3>
             <p className="ed-ext-price">
               Free <span className="ed-mono">$0.00</span> · Pro{" "}
               <span className="ed-mono ed-nowrap">$99.00 / site / year</span>
             </p>
           </div>
           <p className="ed-ext-body">
-            Run Living Budget checkups right inside WordPress. Pro is included free with Business
-            Single Entity and Business Multi-Entity.
+            Run Living Budget checkups right inside WordPress. Not available yet. When it launches,
+            Pro is included free with Business Single Entity and Business Multi-Entity.
           </p>
           <a href="/signup?interest=plugin" className="ed-text-arrow">
-            Ask about the plugin →
+            Tell me when it is ready →
           </a>
         </article>
 
         <article className="ed-ext-cell" id="licensing">
           <div className="ed-ext-head">
-            <h3>B2B SaaS Licensing</h3>
+            <h3>
+              B2B SaaS Licensing <span className="ed-rate-badge">Coming soon</span>
+            </h3>
             <p className="ed-ext-price">Custom / Licensing</p>
           </div>
           <p className="ed-ext-body">
             License the deterministic Living Budget engine for your own software platform through
-            the B2B SaaS API.
+            the B2B SaaS API. Not available yet.
           </p>
           <a href="/signup?interest=licensing" className="ed-text-arrow">
-            Ask about licensing →
+            Tell me when it is ready →
           </a>
         </article>
       </div>
+
+      <table className="ed-price-table">
+        <caption>Every plan and price, in US dollars</caption>
+        <thead>
+          <tr>
+            <th scope="col">Plan</th>
+            <th scope="col">Monthly</th>
+            <th scope="col">Yearly</th>
+          </tr>
+        </thead>
+        <tbody>
+          {PLANS.map((plan) => (
+            <tr key={plan.id}>
+              <th scope="row">{plan.name}</th>
+              <td>{plan.id === "free" ? "$0.00, forever" : `${plan.monthly} / month`}</td>
+              <td>{plan.id === "free" ? "$0.00, forever" : `${plan.yearly} / year`}</td>
+            </tr>
+          ))}
+          <tr>
+            <th scope="row">Extra linked account (Personal)</th>
+            <td>$1.00 / month</td>
+            <td>$12.00 / year</td>
+          </tr>
+        </tbody>
+      </table>
 
       <p className="ed-footnote">
         Free stays free. Usage is measured, and your figures join anonymous totals unless you turn

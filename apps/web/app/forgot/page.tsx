@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import { forgotAction } from "../actions";
 import { ErrorNote } from "@/lib/error";
 import { AuthShell } from "../components/auth-shell";
+
+export const metadata: Metadata = {
+  title: "Reset your password | Living Budget",
+  description: "Ask for a link to set a new Living Budget password.",
+  alternates: { canonical: "/forgot" },
+  robots: { index: false, follow: false },
+};
 
 export default async function Forgot({ searchParams }: { searchParams: Promise<{ error?: string; sent?: string }> }) {
   const { error, sent } = await searchParams;
