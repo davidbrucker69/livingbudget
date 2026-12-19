@@ -22,6 +22,9 @@ export function SignUpForm({
   // remount the inputs with the values the visitor typed (returned in state).
   const [attempt, setAttempt] = useState(0);
   const [seen, setSeen] = useState(state);
+  // The password lives only in this browser. The server never returns it, and
+  // React's form reset after an action does not clear a controlled input.
+  const [password, setPassword] = useState("");
   if (seen !== state) {
     setSeen(state);
     setAttempt((n) => n + 1);
@@ -59,7 +62,8 @@ export function SignUpForm({
             autoComplete="new-password"
             minLength={10}
             required
-            defaultValue={v?.password ?? ""}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
           />
         </label>
         <label>

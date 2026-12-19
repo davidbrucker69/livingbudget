@@ -9,14 +9,8 @@ import { appUrl, mailer, stripe } from "@/lib/services";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "");
 
-export interface SignUpValues {
-  name: string;
-  email: string;
-  password: string;
-  postalCode: string;
-  workspace: string;
-  terms: boolean;
-}
+export type { SignUpValues } from "@/lib/signup-values";
+import { signupValues as keptSignupValues, type SignUpValues } from "@/lib/signup-values";
 
 export interface SignUpState {
   error?: string;
@@ -24,18 +18,11 @@ export interface SignUpState {
 }
 
 function signupValues(f: FormData): SignUpValues {
-  return {
-    name: text(f, "name"),
-    email: text(f, "email"),
-    password: text(f, "password"),
-    postalCode: text(f, "postalCode"),
-    workspace: text(f, "workspace"),
-    terms: f.get("terms") === "on",
-  };
+  return keptSignupValues((k) => f.get(k));
 }
 
 function signupBack(f: FormData, message: string): SignUpState {
-  // Return the error with what the visitor typed, so the form is not cleared.
+  // Return the error with what the visitor typed (never the password), so the form is not cleared.
   return { error: message, values: signupValues(f) };
 }
 
