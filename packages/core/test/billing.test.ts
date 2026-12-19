@@ -84,7 +84,8 @@ describe("billing", () => {
     });
     expect(String((s.params.custom_text as { submit: { message: string } }).submit.message)).toContain("$48.00");
     expect(String((s.params.custom_text as { submit: { message: string } }).submit.message)).toContain("30");
-    expect(String(s.params.success_url)).toBe(`${APP}/app/${home}/billing?checkout=done`);
+    expect(String(s.params.success_url)).toBe(`${APP}/app/${home}?welcome=1`);
+    expect(String(s.params.cancel_url)).toBe(`${APP}/app/${home}/billing?checkout=canceled`);
     await startCheckout(db.app, { userId: owner, tenantId: home }, S(), { plan: "personal_paid", interval: "month", appUrl: APP });
     expect(stripe.calls.filter((c) => c.path === "/v1/customers").length).toBe(1);
     // Nothing changes until Stripe says so.

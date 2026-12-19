@@ -96,7 +96,9 @@ export async function startCheckout(
   const items: { price: string; quantity: number }[] = [{ price: await stripe.priceId(basePrice(input.plan, input.interval).lookupKey), quantity: sites }];
   const extra = input.plan === "personal_paid" ? extraAccountsFor(pre.linked) : 0;
   if (extra > 0) items.push({ price: await stripe.priceId(extraPrice(input.interval).lookupKey), quantity: extra });
-  const back = `${input.appUrl.replace(/\/$/, "")}/app/${who.tenantId}/${input.returnPath === "wordpress" ? "wordpress" : "billing"}`;
+  const root = `${input.appUrl.replace(/\/$/, "")}/app/${who.tenantId}`;
+  const wordpress = input.returnPath === "wordpress";
+  const back = `${root}/${wordpress ? "wordpress" : "billing"}`;
   const session = await stripe.request<{ url: string }>("POST", "/v1/checkout/sessions", {
     mode: "subscription",
     customer,
@@ -110,7 +112,8 @@ export async function startCheckout(
     },
     custom_text: { submit: { message: checkoutSubmitMessage(input.plan, input.interval) } },
     allow_promotion_codes: ALLOW_PROMOTION_CODES,
-    success_url: `${back}?checkout=done`,
+    // WordPress Pro checkout returns to the WordPress page. Plan checkout lands in the budget workspace.
+    success_url: wordpress ? `${back}?checkout=done` : `${root}?welcome=1`,
     cancel_url: `${back}?checkout=canceled`,
   });
   await withTenant(sql, who, async (tx) => track(tx, { tenantId: who.tenantId, userId: who.userId }, "billing.checkout_started", { plan: input.plan }));

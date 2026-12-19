@@ -67,13 +67,18 @@ export default async function BillingPage({ params, searchParams }: { params: Pr
             {state.extraAccounts ? `, ${state.extraAccounts} past the 2 included` : ""}
           </div>
         ) : null}
-        {state.hasCustomer && state.canBill && ready ? (
-          <form action={manageBilling.bind(null, tenant)} style={{ marginTop: 10 }}>
-            <button type="submit" className="plain">
-              Manage billing
-            </button>
-          </form>
-        ) : null}
+        <div className="billing-actions">
+          <a className="btn-open-budget" href={`/app/${tenant}`}>
+            Open my budget
+          </a>
+          {state.hasCustomer && state.canBill && ready ? (
+            <form action={manageBilling.bind(null, tenant)}>
+              <button type="submit" className="plain">
+                Manage billing
+              </button>
+            </form>
+          ) : null}
+        </div>
       </div>
 
       {!paid && state.canBill ? (

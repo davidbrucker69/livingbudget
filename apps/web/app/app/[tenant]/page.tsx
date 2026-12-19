@@ -1,5 +1,6 @@
 import { addAccount, addBudget, addCategory } from "./actions";
 import { BusinessHome } from "./business-home";
+import { WelcomeBanner } from "./welcome-banner";
 import { ErrorNote } from "@/lib/error";
 import { inTenant } from "@/lib/server";
 
@@ -12,9 +13,9 @@ const KIND_LABEL: Record<string, string> = {
   goal: "Goal",
 };
 
-export default async function Household({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ error?: string }> }) {
+export default async function Household({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ error?: string; welcome?: string }> }) {
   const { tenant } = await params;
-  const { error } = await searchParams;
+  const { error, welcome } = await searchParams;
   const data = await inTenant(tenant, async (tx, c) => ({
     caller: c,
     t: (await tx`SELECT name, mode, timezone FROM tenants`)[0]!,
@@ -27,6 +28,7 @@ export default async function Household({ params, searchParams }: { params: Prom
   if (data.t.mode === "business") {
     return (
       <>
+        {welcome === "1" ? <WelcomeBanner tenant={tenant} plan={data.caller.plan} /> : null}
         <h1>{data.t.name as string}</h1>
         <ErrorNote error={error} />
         <p className="muted">
@@ -39,6 +41,7 @@ export default async function Household({ params, searchParams }: { params: Prom
   const year = new Date().getFullYear();
   return (
     <>
+      {welcome === "1" ? <WelcomeBanner tenant={tenant} plan={data.caller.plan} /> : null}
       <h1>{data.t.name as string}</h1>
       <ErrorNote error={error} />
       <p className="muted">
