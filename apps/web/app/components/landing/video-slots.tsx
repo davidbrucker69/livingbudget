@@ -1,56 +1,38 @@
-import { LANDING_VIDEOS } from "@/lib/offer";
+import { SNIPPETS, type Audience, type LandingVideo, BUSINESS_DEMO, PERSONAL_DEMO } from "@/lib/videos";
 
-function VideoFrame({
-  src,
-  poster,
-  title,
-  caption,
-  kind,
-}: {
-  src: string;
-  poster?: string;
-  title: string;
-  caption: string;
-  kind: "main" | "snippet";
-}) {
+function VideoFrame({ video, kind }: { video: LandingVideo; kind: "main" | "snippet" }) {
   return (
-    <figure className={kind === "main" ? "ed-video is-main" : "ed-video is-snippet"}>
-      {src ? (
-        <video controls playsInline preload="metadata" poster={poster || undefined} aria-label={title}>
-          <source src={src} />
-        </video>
-      ) : (
-        <div className="ed-video-placeholder" role="img" aria-label={`${title}. Video coming soon.`}>
-          <span className="ed-video-play" aria-hidden="true" />
-          <span className="ed-video-placeholder-label">Video slot</span>
-        </div>
-      )}
+    <figure className={kind === "main" ? "ed-video is-main" : "ed-video is-snippet"} id={video.id}>
+      <video controls playsInline preload="metadata" poster={video.poster} aria-label={video.title}>
+        <source src={video.src} type="video/mp4" />
+      </video>
       <figcaption>
-        <strong>{title}</strong>
-        <span>{caption}</span>
+        <strong>{video.title}</strong>
+        <span>{video.caption}</span>
       </figcaption>
+      <details className="ed-video-transcript">
+        <summary>Read the transcript</summary>
+        <p>{video.transcript}</p>
+      </details>
     </figure>
   );
 }
 
-export function VideoSlots() {
+export function VideoSlots({ audience }: { audience: Audience }) {
+  const demo = audience === "business" ? BUSINESS_DEMO : PERSONAL_DEMO;
   return (
     <section className="ed-section ed-videos" id="videos">
       <div className="ed-wrap">
         <div className="ed-section-head">
           <p className="ed-section-index">See it in action</p>
-          <h2 className="ed-section-title">Watch the checkup, then the short cuts.</h2>
+          <h2 className="ed-section-title">
+            {audience === "business" ? "Watch the business checkup." : "Watch the household checkup."}
+          </h2>
         </div>
-        <VideoFrame
-          src={LANDING_VIDEOS.main.src}
-          poster={LANDING_VIDEOS.main.poster}
-          title={LANDING_VIDEOS.main.title}
-          caption={LANDING_VIDEOS.main.caption}
-          kind="main"
-        />
+        <VideoFrame video={demo} kind="main" />
         <div className="ed-snippet-strip" aria-label="Short snippet videos">
-          {LANDING_VIDEOS.snippets.map((clip) => (
-            <VideoFrame key={clip.title} src={clip.src} title={clip.title} caption={clip.caption} kind="snippet" />
+          {SNIPPETS.map((clip) => (
+            <VideoFrame key={clip.id} video={clip} kind="snippet" />
           ))}
         </div>
       </div>

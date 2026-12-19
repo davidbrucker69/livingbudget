@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { TRIAL_CTA } from "@/lib/offer";
 
-export function StickyMobileCta() {
+export function StickyMobileCta({ href }: { href: string }) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -20,7 +20,7 @@ export function StickyMobileCta() {
   if (!visible) return null;
   return (
     <div className="ed-sticky-cta" role="region" aria-label="Start a trial">
-      <a href="/signup" className="lp-btn-ink is-full">
+      <a href={href} className="lp-btn-ink is-full">
         {TRIAL_CTA}
       </a>
     </div>

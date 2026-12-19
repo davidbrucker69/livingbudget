@@ -106,21 +106,4 @@ export function signupHref(plan?: PublicPlanId | null, billing?: PublicBilling |
   return s ? `/signup?${s}` : "/signup";
 }
 
-/**
- * Landing videos. Leave src empty until David drops in the approved files.
- * Empty src shows a polished placeholder in the same slot.
- */
-export const LANDING_VIDEOS = {
-  main: {
-    src: "",
-    poster: "",
-    title: "See a monthly checkup in about a minute",
-    caption: "Main demo, 60 to 90 seconds.",
-  },
-  snippets: [
-    { src: "", title: "Accept a proposed update", caption: "15 to 30 seconds." },
-    { src: "", title: "Keep a fixed bill locked", caption: "15 to 30 seconds." },
-    { src: "", title: "Open an earlier version", caption: "15 to 30 seconds." },
-    { src: "", title: "Start a business checkup", caption: "15 to 30 seconds." },
-  ],
-} as const;
+export { BUSINESS_DEMO, PERSONAL_DEMO, SNIPPETS, videosFor, type Audience, type LandingVideo } from "./videos";

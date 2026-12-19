@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-const SELF_FRAMED = new Set(["/", "/signup", "/signin", "/forgot", "/reset", "/privacy", "/terms"]);
+const SELF_FRAMED = new Set(["/", "/personal", "/business", "/signup", "/signin", "/forgot", "/reset", "/privacy", "/terms"]);
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();

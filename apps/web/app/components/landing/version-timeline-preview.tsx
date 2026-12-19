@@ -112,8 +112,8 @@ const DATA: Record<Mode, VersionItem[]> = {
   ],
 };
 
-export function VersionTimelinePreview() {
-  const [mode, setMode] = useState<Mode>("personal");
+export function VersionTimelinePreview({ lockedMode }: { lockedMode?: Mode }) {
+  const [mode, setMode] = useState<Mode>(lockedMode ?? "personal");
   const [index, setIndex] = useState(1);
 
   const versions = DATA[mode];
@@ -129,32 +129,38 @@ export function VersionTimelinePreview() {
       <div className="ed-ver-intro-block">
         <h3>See how your budget updates over time</h3>
         <p>
-          Pick Personal or Business, then click a dated version to see one line change while earlier versions stay saved.
+          {lockedMode
+            ? "Click a dated version to see one line change while earlier versions stay saved."
+            : "Pick Personal or Business, then click a dated version to see one line change while earlier versions stay saved."}
         </p>
       </div>
 
       <div className="ed-ver-widget">
         <div className="ed-ver-topbar">
-          <div className="ed-mode-switch" role="tablist" aria-label="Budget example type">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "personal"}
-              className={mode === "personal" ? "ed-mode-btn is-active" : "ed-mode-btn"}
-              onClick={() => switchMode("personal")}
-            >
-              Personal
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "business"}
-              className={mode === "business" ? "ed-mode-btn is-active" : "ed-mode-btn"}
-              onClick={() => switchMode("business")}
-            >
-              Business
-            </button>
-          </div>
+          {lockedMode ? (
+            <span className="ed-ver-hint">{lockedMode === "business" ? "Business versions" : "Personal versions"}</span>
+          ) : (
+            <div className="ed-mode-switch" role="tablist" aria-label="Budget example type">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "personal"}
+                className={mode === "personal" ? "ed-mode-btn is-active" : "ed-mode-btn"}
+                onClick={() => switchMode("personal")}
+              >
+                Personal
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "business"}
+                className={mode === "business" ? "ed-mode-btn is-active" : "ed-mode-btn"}
+                onClick={() => switchMode("business")}
+              >
+                Business
+              </button>
+            </div>
+          )}
           <span className="ed-ver-hint">Click any version to compare changes</span>
         </div>
 
