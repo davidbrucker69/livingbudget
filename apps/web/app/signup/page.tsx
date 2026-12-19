@@ -10,6 +10,7 @@ import {
   publicBilling,
   publicPlan,
   signupHref,
+  yearlySavingsCents,
   trialRenewalSentence,
   type PublicBilling,
 } from "@/lib/offer";
@@ -63,11 +64,19 @@ export default async function SignUp({
             {TRIAL_PERIOD_DAYS}-day free trial. A card is required. You will not be charged today. {trialRenewalSentence(plan, billing)}
           </p>
           <p className="auth-plan-switch">
-            <a href={signupHref(plan.id, billing === "monthly" ? "yearly" : "monthly")}>
-              Switch to {billing === "monthly" ? "yearly" : "monthly"} billing
-            </a>
-            {" · "}
-            <a href="/signup">Choose a different plan</a>
+            <span className="auth-plan-switch-line">
+              <a href={signupHref(plan.id, billing === "monthly" ? "yearly" : "monthly")}>
+                Switch to {billing === "monthly" ? "yearly" : "monthly"} billing
+              </a>
+              {billing === "monthly" ? (
+                <span className="auth-plan-switch-save">
+                  Save ${(yearlySavingsCents(plan) / 100).toFixed(2)} by going yearly
+                </span>
+              ) : null}
+            </span>
+            <span className="auth-plan-switch-line">
+              <a href="/signup">Choose a different plan</a>
+            </span>
           </p>
         </div>
       ) : waitlistOnly ? null : (

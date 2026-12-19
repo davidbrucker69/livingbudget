@@ -2241,6 +2241,22 @@ html {
   font-size: 15px;
 }
 
+.auth-plan-switch-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.auth-plan-switch-line + .auth-plan-switch-line {
+  margin-top: 4px;
+}
+
+.auth-plan-switch-save {
+  font-weight: 700;
+  color: var(--money);
+}
+
 .auth-plan-grid {
   display: grid;
   gap: 10px;
