@@ -2,6 +2,7 @@ import { withTenant, type Sql, type Tx } from "@livingbudget/db";
 import {
   accountTypeOf,
   INCLUDED_LINKED_ACCOUNTS,
+  isCardPaymentIn,
   PlaidError,
   plaidAmountCents,
   pullChanges,
@@ -142,7 +143,7 @@ export async function syncConnection(sql: Sql, tenantId: string, connectionId: s
       WHERE id = ${connectionId} AND sync_cursor IS NOT DISTINCT FROM ${pre.cursor} RETURNING id`;
     if (!claim.length) return;
 
-    const accts = await tx`SELECT id, provider_account_id, sync_on, active FROM accounts WHERE connection_id = ${connectionId}`;
+    const accts = await tx`SELECT id, provider_account_id, sync_on, active, type FROM accounts WHERE connection_id = ${connectionId}`;
     const byPlaid = new Map(accts.map((a) => [a.provider_account_id as string, a]));
     const rules = (await tx`SELECT category_id, payee_contains, amount_min_cents, amount_max_cents, account_id
         FROM categorization_rules WHERE active ORDER BY position, id`).map((r) => ({
@@ -163,10 +164,13 @@ export async function syncConnection(sql: Sql, tenantId: string, connectionId: s
         continue;
       }
       const cat = categorize({ payee: row.payee, amountCents: row.cents, accountId: a.id as string, fileCategory: null }, rules, cats);
+      // A payment received on a card is not income, even when the account that paid it is not
+      // linked. It is left out of the budget now and can still pair with the paying side later.
+      const cardPayment = isCardPaymentIn(t, a.type as string);
       const ins = await tx`INSERT INTO transactions (tenant_id, account_id, posted_date, amount_cents, payee, normalized_payee, category_id,
-          source, source_ref, fingerprint)
+          source, source_ref, fingerprint, transfer, unpaired_card_payment)
         VALUES (${tenantId}, ${a.id as string}, ${row.date}, ${row.cents}, ${row.payee}, ${normalizePayee(row.payee)}, ${cat.categoryId},
-          'plaid', ${t.transaction_id}, ${`plaid:${t.transaction_id}`})
+          'plaid', ${t.transaction_id}, ${`plaid:${t.transaction_id}`}, ${cardPayment}, ${cardPayment})
         ON CONFLICT (tenant_id, fingerprint) DO NOTHING RETURNING id`;
       if (ins.length) {
         out.added += 1;
@@ -194,9 +198,9 @@ export async function syncConnection(sql: Sql, tenantId: string, connectionId: s
     if (dates.length) {
       dates.sort();
       const cand = await tx`SELECT id, account_id, to_char(posted_date, 'YYYY-MM-DD') AS d, amount_cents FROM transactions
-        WHERE NOT transfer AND posted_date BETWEEN (${dates[0]!}::date - 3) AND (${dates[dates.length - 1]!}::date + 3)`;
+        WHERE (NOT transfer OR unpaired_card_payment) AND posted_date BETWEEN (${dates[0]!}::date - 3) AND (${dates[dates.length - 1]!}::date + 3)`;
       const ids = detectTransfers(cand.map((t) => ({ id: t.id as string, accountId: t.account_id as string, postedDate: t.d as string, amountCents: t.amount_cents as bigint })));
-      if (ids.size) await tx`UPDATE transactions SET transfer = true WHERE id IN ${tx([...ids])}`;
+      if (ids.size) await tx`UPDATE transactions SET transfer = true, unpaired_card_payment = false WHERE id IN ${tx([...ids])}`;
     }
     await audit(tx, c, "bank.sync", { type: "connection", id: connectionId }, null, { added: out.added, updated: out.updated, removed: out.removed });
   });

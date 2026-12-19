@@ -124,10 +124,10 @@ export async function confirmImport(tx: Tx, c: Caller, input: ConfirmImport) {
   if (lines.length) {
     const dates = lines.map((l) => l.postedDate).sort();
     const cand = await tx`SELECT id, account_id, to_char(posted_date, 'YYYY-MM-DD') AS d, amount_cents FROM transactions
-      WHERE NOT transfer AND posted_date BETWEEN (${dates[0]!}::date - 3) AND (${dates[dates.length - 1]!}::date + 3)`;
+      WHERE (NOT transfer OR unpaired_card_payment) AND posted_date BETWEEN (${dates[0]!}::date - 3) AND (${dates[dates.length - 1]!}::date + 3)`;
     const ids = detectTransfers(cand.map((t) => ({ id: t.id as string, accountId: t.account_id as string, postedDate: t.d as string, amountCents: t.amount_cents as bigint })));
     if (ids.size) {
-      const r = await tx`UPDATE transactions SET transfer = true WHERE id IN ${tx([...ids])}`;
+      const r = await tx`UPDATE transactions SET transfer = true, unpaired_card_payment = false WHERE id IN ${tx([...ids])}`;
       transfers = r.count;
     }
   }

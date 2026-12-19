@@ -154,6 +154,35 @@ describe("bank linking", () => {
     expect(rows[0]!.amount_cents).toBe(260000n);
   });
 
+  it("keeps a card payment out of the budget even before the paying side arrives", async () => {
+    const pfc = (primary: string, detailed: string) => ({ personal_finance_category: { primary, detailed } });
+    plaid.pages = [
+      {
+        added: [
+          { ...tx("p1", "pa-cc", -120, "2027-01-07", "Payment Thank You"), ...pfc("LOAN_PAYMENTS", "LOAN_PAYMENTS_CREDIT_CARD_PAYMENT") },
+          { ...tx("p2", "pa-cc", -15, "2027-01-07", "Shoe Store"), ...pfc("GENERAL_MERCHANDISE", "GENERAL_MERCHANDISE_SHOES") },
+        ],
+        modified: [],
+        removed: [],
+        next_cursor: "c2a",
+        has_more: false,
+      },
+    ];
+    await syncConnection(db.app, paid, connectionId, deps);
+    const row = async (ref: string) => (await db.owner`SELECT transfer, unpaired_card_payment FROM transactions WHERE tenant_id = ${paid} AND source_ref = ${ref}`)[0]!;
+    expect(await row("p1")).toMatchObject({ transfer: true, unpaired_card_payment: true });
+    // A refund keeps its merchant's category in Plaid and still counts.
+    expect(await row("p2")).toMatchObject({ transfer: false, unpaired_card_payment: false });
+
+    // The checking side comes a day later and pairs with it, so neither side counts.
+    plaid.pages = [
+      { added: [{ ...tx("p3", "pa-chk", 120, "2027-01-08", "Card Autopay"), ...pfc("LOAN_PAYMENTS", "LOAN_PAYMENTS_CREDIT_CARD_PAYMENT") }], modified: [], removed: [], next_cursor: "c2b", has_more: false },
+    ];
+    await syncConnection(db.app, paid, connectionId, deps);
+    expect(await row("p3")).toMatchObject({ transfer: true, unpaired_card_payment: false });
+    expect(await row("p1")).toMatchObject({ transfer: true, unpaired_card_payment: false });
+  });
+
   it("skips accounts the person turned off and counts only the rest", async () => {
     const [sav] = await db.owner`SELECT id FROM accounts WHERE tenant_id = ${paid} AND provider_account_id = 'pa-sav'`;
     await withTenant(db.app, { tenantId: paid, userId: owner }, async (t) => {
@@ -211,7 +240,7 @@ describe("bank linking", () => {
     const [cn] = await db.owner`SELECT status, sealed_token FROM connections WHERE id = ${connectionId}`;
     expect(cn).toMatchObject({ status: "removed", sealed_token: null });
     const [n] = await db.owner`SELECT count(*)::int AS n FROM transactions WHERE tenant_id = ${paid}`;
-    expect(n!.n).toBe(4);
+    expect(n!.n).toBe(7);
     await withTenant(db.app, { tenantId: paid, userId: owner }, async (t) => expect(await linkedAccountCount(t)).toBe(0));
   });
 });
