@@ -1,16 +1,29 @@
 import { myTenants } from "@livingbudget/core";
+import { publicBilling, publicPlan } from "@livingbudget/connectors";
 import { createTenantAction, signOutAction } from "../actions";
 import { ErrorNote } from "@/lib/error";
 import { requireUser, sql } from "@/lib/server";
 
-export default async function MyBudgets({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function MyBudgets({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; plan?: string; billing?: string }>;
+}) {
   const { userId } = await requireUser();
-  const { error } = await searchParams;
+  const q = await searchParams;
   const tenants = await myTenants(sql(), userId);
+  const plan = publicPlan(q.plan);
+  const billing = publicBilling(q.billing);
+  const defaultMode = plan?.mode ?? "personal";
   return (
     <>
       <h1>My budgets</h1>
-      <ErrorNote error={error} />
+      <ErrorNote error={q.error} />
+      {plan && billing ? (
+        <p className="note">
+          Chosen plan: {plan.name}, {billing}. After you start this {plan.mode === "business" ? "business" : "household"}, checkout opens for the 30-day trial.
+        </p>
+      ) : null}
       {tenants.length === 0 ? <p className="muted">Nothing here yet. Start a household or a business below.</p> : null}
       {tenants.map((t) => (
         <div className="card" key={t.tenantId}>
@@ -19,13 +32,15 @@ export default async function MyBudgets({ searchParams }: { searchParams: Promis
       ))}
       <h2>Start a new one</h2>
       <form className="stack" action={createTenantAction}>
+        {plan ? <input type="hidden" name="plan" value={plan.id} /> : null}
+        {billing ? <input type="hidden" name="billing" value={billing} /> : null}
         <label>
           Name
-          <input name="name" required maxLength={120} placeholder="Our household" />
+          <input name="name" required maxLength={120} placeholder={defaultMode === "business" ? "Our shop" : "Our household"} />
         </label>
         <label>
           Kind
-          <select name="mode" defaultValue="personal">
+          <select name="mode" defaultValue={defaultMode}>
             <option value="personal">Household</option>
             <option value="business">Business</option>
           </select>

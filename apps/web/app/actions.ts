@@ -2,32 +2,81 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createTenant, finishPasswordReset, recordSignupInterest, requestPasswordReset, signIn, signOut, signUp } from "@livingbudget/core";
+import { createTenant, finishPasswordReset, myTenants, recordSignupInterest, requestPasswordReset, signIn, signOut, signUp, startCheckout } from "@livingbudget/core";
+import { intervalOf, publicBilling, publicPlan } from "@livingbudget/connectors";
+import { signupHref } from "@/lib/offer";
 import { messageOf, requireUser, safeNext, SESSION_COOKIE, setSession, sql } from "@/lib/server";
-import { appUrl, mailer } from "@/lib/services";
+import { appUrl, mailer, stripe } from "@/lib/services";
 
-const back = (path: string, message: string) => redirect(`${path}?error=${encodeURIComponent(message)}`);
 const text = (f: FormData, k: string) => String(f.get(k) ?? "");
+
+function signupBack(f: FormData, message: string): never {
+  const plan = publicPlan(text(f, "plan"));
+  const billing = publicBilling(text(f, "billing"));
+  const interest = text(f, "interest");
+  const path = signupHref(plan?.id, billing);
+  const q = new URLSearchParams();
+  if (interest) q.set("interest", interest);
+  q.set("error", message);
+  const join = path.includes("?") ? "&" : "?";
+  redirect(`${path}${join}${q.toString()}`);
+}
 
 export async function signUpAction(f: FormData) {
   const email = text(f, "email");
   const password = text(f, "password");
+  const plan = publicPlan(text(f, "plan"));
+  const billing = publicBilling(text(f, "billing")) ?? "monthly";
+  const interest = text(f, "interest");
   try {
     // A taken email gets the same answer as a new one; the sign in below then decides.
     await signUp(sql(), { email, name: text(f, "name") || null, password });
   } catch (e) {
-    back("/signup", messageOf(e));
+    signupBack(f, messageOf(e));
   }
   const s = await signIn(sql(), email, password);
-  if (!s) back("/signin", "That email already has an account. Sign in instead.");
+  if (!s) redirect(`/signin?error=${encodeURIComponent("That email already has an account. Sign in instead.")}`);
   try {
-    // "Tell me when it is ready" from the plugin and licensing cells on the landing page.
-    await recordSignupInterest(sql(), s!.userId, text(f, "interest"));
+    // "Tell me when it is ready" from the plugin and licensing waitlist.
+    await recordSignupInterest(sql(), s.userId, interest);
   } catch (e) {
     console.error("signup interest not saved", { error: (e as Error).message });
   }
-  await setSession(s!.token);
-  redirect("/app");
+  await setSession(s.token);
+
+  if (!plan) redirect("/app");
+
+  if (f.get("terms") !== "on") signupBack(f, "Agree to the Terms of Service and Privacy Policy to continue.");
+
+  let tenantId = "";
+  try {
+    const existing = await myTenants(sql(), s.userId);
+    const match = existing.find((t) => t.mode === plan.mode);
+    tenantId =
+      match?.tenantId ??
+      (await createTenant(sql(), s.userId, {
+        mode: plan.mode,
+        name: text(f, "workspace") || (plan.mode === "business" ? "My business" : "My household"),
+        timezone: "America/Chicago",
+        acceptTerms: true,
+      }));
+  } catch (e) {
+    signupBack(f, messageOf(e));
+  }
+
+  const stripeClient = stripe();
+  if (!stripeClient) redirect(`/app/${tenantId}/billing?plan=${plan.id}&billing=${billing}`);
+  let url = "";
+  try {
+    url = await startCheckout(sql(), { userId: s.userId, tenantId }, stripeClient, {
+      plan: plan.paidPlan,
+      interval: intervalOf(billing),
+      appUrl: appUrl(),
+    });
+  } catch (e) {
+    redirect(`/app/${tenantId}/billing?error=${encodeURIComponent(messageOf(e))}&plan=${plan.id}&billing=${billing}`);
+  }
+  redirect(url);
 }
 
 export async function signInAction(f: FormData) {
@@ -56,7 +105,7 @@ export async function resetAction(f: FormData) {
   } catch (e) {
     redirect(`/reset?t=${encodeURIComponent(token)}&error=${encodeURIComponent(messageOf(e))}`);
   }
-  if (!ok) back("/forgot", "That link has ended or was already used. Ask for a new one.");
+  if (!ok) redirect(`/forgot?error=${encodeURIComponent("That link has ended or was already used. Ask for a new one.")}`);
   redirect("/signin?reset=1");
 }
 
@@ -78,7 +127,25 @@ export async function createTenantAction(f: FormData) {
       acceptTerms: f.get("terms") === "on",
     });
   } catch (e) {
-    back("/app", messageOf(e));
+    redirect(`/app?error=${encodeURIComponent(messageOf(e))}`);
+  }
+  const plan = publicPlan(text(f, "plan"));
+  const billing = publicBilling(text(f, "billing"));
+  if (plan && billing && plan.mode === (text(f, "mode") === "business" ? "business" : "personal")) {
+    const stripeClient = stripe();
+    if (stripeClient) {
+      try {
+        const url = await startCheckout(sql(), { userId, tenantId: id }, stripeClient, {
+          plan: plan.paidPlan,
+          interval: intervalOf(billing),
+          appUrl: appUrl(),
+        });
+        redirect(url);
+      } catch (e) {
+        redirect(`/app/${id}/billing?error=${encodeURIComponent(messageOf(e))}&plan=${plan.id}&billing=${billing}`);
+      }
+    }
+    redirect(`/app/${id}/billing?plan=${plan.id}&billing=${billing}`);
   }
   redirect(`/app/${id}`);
 }

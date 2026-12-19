@@ -11,9 +11,9 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const TITLE = "Living Budget: Watch Your Money. Easily Track Your Budget.";
+const TITLE = "Living Budget: A budget that updates itself, with your OK.";
 const DESCRIPTION =
-  "Static budgets break the first month real life shows up. Living Budget compares your plan against actual spending, proposes the update with the math, and waits for your call.";
+  "Living Budget compares your plan against actual spending, proposes the update with the math, and waits for your call. Patent pending.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://livingbudget.com"),

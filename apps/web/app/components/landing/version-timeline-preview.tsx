@@ -26,26 +26,26 @@ const DATA: Record<Mode, VersionItem[]> = {
       note: "Rent is marked as a fixed bill. No checkup proposal can ever change it.",
       rows: [
         { name: "Rent", status: "Fixed bill", amount: "$1,850.00" },
-        { name: "Groceries", amount: "$800.00" },
+        { name: "Dining out", amount: "$240.00" },
         { name: "Car maintenance", amount: "$120.00" },
         { name: "Utilities", amount: "$215.00" },
       ],
-      total: "$2,985.00",
+      total: "$2,425.00",
     },
     {
       id: "p-v2",
       version: "Version 2",
       date: "Mar 14",
-      label: "Groceries adjusted",
-      summary: "Accepted proposal after 3-month grocery average climbed to $930.00.",
+      label: "Dining out adjusted",
+      summary: "Accepted proposal after the 3-month dining average climbed to $310.00.",
       note: "January and February stay measured against Version 1. March forward uses Version 2.",
       rows: [
         { name: "Rent", status: "Fixed bill", amount: "$1,850.00" },
-        { name: "Groceries", status: "Updated", amount: "$930.00", delta: "+$130.00" },
+        { name: "Dining out", status: "Updated", amount: "$310.00", delta: "+$70.00" },
         { name: "Car maintenance", amount: "$120.00" },
         { name: "Utilities", amount: "$215.00" },
       ],
-      total: "$3,115.00",
+      total: "$2,495.00",
     },
     {
       id: "p-v3",
@@ -56,11 +56,11 @@ const DATA: Record<Mode, VersionItem[]> = {
       note: "Every change carries the date, the trigger, and your exact approval.",
       rows: [
         { name: "Rent", status: "Fixed bill", amount: "$1,850.00" },
-        { name: "Groceries", amount: "$930.00" },
+        { name: "Dining out", amount: "$310.00" },
         { name: "Car maintenance", status: "Your amount", amount: "$185.00", delta: "+$65.00" },
         { name: "Utilities", amount: "$215.00" },
       ],
-      total: "$3,180.00",
+      total: "$2,560.00",
     },
   ],
   business: [
@@ -85,7 +85,7 @@ const DATA: Record<Mode, VersionItem[]> = {
       date: "Apr 6",
       label: "Fuel rate updated",
       summary: "Diesel and route expansion moved 90-day crew fuel to $2,240.00/mo.",
-      note: "Estimates already sent stay as they were. New estimates can use updated rates.",
+      note: "Earlier versions stay saved, so you can still see the rates that were live then.",
       rows: [
         { name: "Shop overhead", status: "Fixed bill", amount: "$4,200.00" },
         { name: "Crew fuel", status: "Updated", amount: "$2,240.00", delta: "+$390.00" },
@@ -129,8 +129,7 @@ export function VersionTimelinePreview() {
       <div className="ed-ver-intro-block">
         <h3>See how your budget updates over time</h3>
         <p>
-          Pick Personal or Business below, then click any dated version to see how Living Budget
-          updates one line at a time while keeping earlier versions saved.
+          Pick Personal or Business, then click a dated version to see one line change while earlier versions stay saved.
         </p>
       </div>
 

@@ -32,22 +32,25 @@ export default function TermsPage() {
 
       <h2>Plans and pricing</h2>
       <ul>
-        <li>Free: $0.00, free forever.</li>
-        <li>Personal: $4.99/mo or $48.00/yr.</li>
-        <li>Business, single entity: $29.00/mo or $278.00/yr.</li>
-        <li>Business, multi-entity: $59.00/mo or $566.00/yr.</li>
-        <li>WordPress and WooCommerce plugin, Pro: $99.00 / site / year.</li>
+        <li>Personal: $4.99 / month or $48.00 / year. 2 linked bank or card accounts included. Each extra account is +$1.00 / month or +$12.00 / year.</li>
+        <li>Business, single entity: $29.00 / month or $278.00 / year.</li>
+        <li>Business, multi-entity: $59.00 / month or $566.00 / year.</li>
+        <li>WordPress and WooCommerce plugin, Pro: $99.00 / site / year, when it launches.</li>
       </ul>
       <p>
-        Paid plans are billed in advance for the billing period you choose and renew until you
-        cancel. If we change a price, we will tell you before the change applies to you.
+        Every new paid plan starts with a 30-day free trial. Checkout saves a card up front. You
+        are not charged during the trial. After 30 days the plan renews at the monthly or yearly
+        price you picked unless you cancel. Paid plans are billed in advance for the billing
+        period you choose and renew until you cancel. If we change a price, we will tell you
+        before the change applies to you.
       </p>
 
       <h2>Cancellation</h2>
       <p>
-        You can cancel a paid plan at any time. Your paid features stay on until the end of the
-        period you already paid for, and then your account moves to the Free tier. You can also ask
-        us to delete your account and data, as explained in our <a href="/privacy">Privacy Policy</a>.
+        You can cancel at any time from Plan and billing, including during the 30-day trial. If
+        you cancel during the trial, you are not charged. If you cancel after a paid period has
+        started, paid features stay on until the end of the period you already paid for. You can
+        also ask us to delete your account and data, as explained in our <a href="/privacy">Privacy Policy</a>.
       </p>
 
       <h2>Acceptable use</h2>

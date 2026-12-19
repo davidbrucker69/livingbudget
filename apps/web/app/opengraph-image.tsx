@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "Living Budget: Watch your money. Easily track your budget. Example ledger showing a Groceries proposal from $800.00 to $930.00.";
+  "Living Budget: A budget that updates itself, with your OK. Example ledger showing a Groceries proposal from $800.00 to $930.00.";
 export const size = {
   width: 1200,
   height: 630,
@@ -66,8 +66,8 @@ export default function OpenGraphImage() {
               letterSpacing: "-0.03em",
             }}
           >
-            <span>Watch your money.</span>
-            <span>Easily track your budget.</span>
+            <span>A budget that updates itself,</span>
+            <span>with your OK.</span>
           </div>
 
           <div style={{ fontSize: 21, lineHeight: 1.45, color: "#3A3B36" }}>

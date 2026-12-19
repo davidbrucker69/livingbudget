@@ -39,8 +39,8 @@ export default function PrivacyPage() {
           they can be compared against your plan.
         </li>
         <li>
-          <strong>Billing.</strong> If you pick a paid plan, our payment processor handles your
-          card details. We keep your plan, billing status, and invoices, not your full card number.
+          <strong>Billing.</strong> Paid plans start with a 30-day trial. Our payment processor
+          handles your card details. We keep your plan, billing status, and invoices, not your full card number.
         </li>
         <li>
           <strong>Basic usage measurement.</strong> Which features are used and when, such as
@@ -67,7 +67,7 @@ export default function PrivacyPage() {
         spending patterns across many users. These totals are not tied to your name or email, and
         they are never shown to anyone in a way that identifies you. Anonymous aggregates start on.
         An owner or co-owner can turn them off at any time under Account settings in each budget.
-        Free accounts include usage measurement.
+        Usage measurement stays on for every account.
       </p>
 
       <h2>We do not sell your personal data</h2>

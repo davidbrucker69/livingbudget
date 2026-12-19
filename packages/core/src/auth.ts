@@ -64,7 +64,7 @@ export async function signOut(sql: Sql, userId: string, token: string): Promise<
 }
 
 /** The terms version an owner agrees to at sign up. Change it the day changed terms go live. */
-export const TERMS_VERSION = "2026-12-17";
+export const TERMS_VERSION = "2026-12-19";
 
 /**
  * A new tenant with its first owner, a Free plan, the terms agreement and the data sharing

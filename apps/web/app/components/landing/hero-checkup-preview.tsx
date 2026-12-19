@@ -20,7 +20,7 @@ const PROPOSED_GROCERIES = 930;
 export function HeroCheckupPreview() {
   const [decision, setDecision] = useState<Decision>({ kind: "pending" });
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState("880.00");
+  const [draft, setDraft] = useState("930.00");
 
   const activeGroceries =
     decision.kind === "accepted" || decision.kind === "custom"
@@ -43,7 +43,7 @@ export function HeroCheckupPreview() {
   function handleReset() {
     setDecision({ kind: "pending" });
     setEditing(false);
-    setDraft("880.00");
+    setDraft("930.00");
   }
 
   return (

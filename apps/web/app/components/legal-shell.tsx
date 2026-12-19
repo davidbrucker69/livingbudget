@@ -20,7 +20,7 @@ export function LegalShell({ children }: { children: ReactNode }) {
               Sign in
             </a>
             <a href="/signup" className="lp-btn-ink is-header">
-              Start free
+              Start 30-day free trial
             </a>
           </nav>
         </div>
@@ -39,7 +39,7 @@ export function LegalShell({ children }: { children: ReactNode }) {
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
             <a href="/signin">Sign in</a>
-            <a href="/signup">Start free</a>
+            <a href="/signup">Start 30-day free trial</a>
           </nav>
           <p className="ed-footer-legal">Patent pending.</p>
         </div>
