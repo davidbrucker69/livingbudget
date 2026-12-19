@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createTenant, finishPasswordReset, myTenants, recordSignupInterest, requestPasswordReset, requirePostalCode, signIn, signOut, signUp, startCheckout } from "@livingbudget/core";
+import { createTenant, finishPasswordReset, myTenants, notifyNewSignup, recordSignupInterest, requestPasswordReset, requirePostalCode, signIn, signOut, signUp, startCheckout } from "@livingbudget/core";
 import { intervalOf, publicBilling, publicPlan } from "@livingbudget/connectors";
 import { messageOf, requireUser, safeNext, SESSION_COOKIE, setSession, sql } from "@/lib/server";
 import { appUrl, mailer, stripe } from "@/lib/services";
@@ -33,13 +33,30 @@ export async function signUpAction(_prev: SignUpState, f: FormData): Promise<Sig
   const billing = publicBilling(text(f, "billing")) ?? "monthly";
   const interest = text(f, "interest");
   let postalCode = "";
+  let createdId: string | null = null;
   try {
     postalCode = requirePostalCode(text(f, "postalCode"));
     // A taken email gets the same answer as a new one; the sign in below then decides.
-    await signUp(sql(), { email, name: text(f, "name") || null, password, postalCode, requirePostalCode: true });
+    // Only a new login gets an id back, so only a new login sends the signup emails.
+    createdId = await signUp(sql(), { email, name: text(f, "name") || null, password, postalCode, requirePostalCode: true });
   } catch (e) {
     return signupBack(f, messageOf(e));
   }
+  if (createdId) {
+    // Best effort: never blocks or fails signup.
+    await notifyNewSignup(sql(), mailer(), {
+      userId: createdId,
+      email: email.trim(),
+      name: text(f, "name") || null,
+      postalCode,
+      plan: plan?.paidPlan ?? null,
+      interval: plan ? intervalOf(billing) : null,
+      mode: plan?.mode ?? null,
+      // With a plan and Stripe on, signup goes on to Checkout; the welcome email waits for the trial to start.
+      goesToCheckout: Boolean(plan && f.get("terms") === "on" && stripe()),
+    });
+  }
+
   const s = await signIn(sql(), email, password);
   if (!s) redirect(`/signin?error=${encodeURIComponent("That email already has an account. Sign in instead.")}`);
   try {

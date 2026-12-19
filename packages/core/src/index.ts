@@ -16,3 +16,4 @@ export * from "./email.js";
 export * from "./assistant.js";
 export * from "./settings.js";
 export * from "./plugin.js";
+export * from "./signup-mail.js";
