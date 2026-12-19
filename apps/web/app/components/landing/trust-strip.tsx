@@ -1,4 +1,5 @@
 import type { Audience } from "@/lib/videos";
+import { WerksLinkText } from "./werks-link-text";
 
 function ShieldIcon() {
   return (
@@ -47,7 +48,7 @@ export function TrustStrip({ audience }: { audience: Audience }) {
             <h3>Who is behind it</h3>
             <p>
               {audience === "business"
-                ? "Living Budget is built by the team behind Werks For You. It was founded and invented by David W. Brucker, P.E., of Kansas City, an owner who runs one."
+                ? <WerksLinkText text="Living Budget is built by the team behind Werks For You. It was founded and invented by David W. Brucker, P.E., of Kansas City, an owner who runs one." />
                 : "Living Budget was founded and invented by David W. Brucker, P.E., of Kansas City, a business owner who wanted a budget that keeps up with real life."}
             </p>
             <p>

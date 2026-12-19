@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { VideoShareButton } from "@/app/components/landing/video-share-button";
+import { WerksLinkText } from "@/app/components/landing/werks-link-text";
 import { TRIAL_CTA } from "@/lib/offer";
 import {
   ALL_VIDEOS,
@@ -114,7 +115,9 @@ export default async function WatchPage({ params }: WatchParams) {
           <div className="ed-wrap watch-wrap">
             <p className="ed-section-index">Living Budget video</p>
             <h1 className="watch-title">{video.title}</h1>
-            <p className="watch-lead">{video.caption}</p>
+            <p className="watch-lead">
+              <WerksLinkText text={video.caption} />
+            </p>
 
             <figure className="watch-player" id={video.id}>
               <video controls playsInline preload="metadata" poster={video.poster} aria-label={video.title}>
@@ -144,7 +147,9 @@ export default async function WatchPage({ params }: WatchParams) {
           <div className="ed-wrap watch-wrap">
             <div className="watch-card">
               <h2 className="watch-card-title">Transcript</h2>
-              <p className="watch-transcript">{video.transcript}</p>
+              <p className="watch-transcript">
+                <WerksLinkText text={video.transcript} />
+              </p>
             </div>
           </div>
         </section>
@@ -155,13 +160,19 @@ export default async function WatchPage({ params }: WatchParams) {
             <ul className="watch-more">
               {others.map((other) => (
                 <li key={other.slug} className="watch-more-item">
-                  <a href={"/watch/" + other.slug} className="watch-more-link">
-                    <img src={other.poster} alt="" width={320} height={180} loading="lazy" />
+                  <div className="watch-more-link">
+                    <a href={"/watch/" + other.slug} className="watch-more-media" tabIndex={-1} aria-hidden="true">
+                      <img src={other.poster} alt="" width={320} height={180} loading="lazy" />
+                    </a>
                     <span className="watch-more-text">
-                      <strong>{other.title}</strong>
-                      <span>{other.caption}</span>
+                      <a href={"/watch/" + other.slug} className="watch-more-title">
+                        <strong>{other.title}</strong>
+                      </a>
+                      <span>
+                        <WerksLinkText text={other.caption} />
+                      </span>
                     </span>
-                  </a>
+                  </div>
                 </li>
               ))}
             </ul>

@@ -6,6 +6,7 @@ import { VersionTimelinePreview } from "./version-timeline-preview";
 import { VideoSlots } from "./video-slots";
 import { AudienceSwitch } from "./audience-switch";
 import { WerksCallout } from "./werks-callout";
+import { WerksLinkText } from "./werks-link-text";
 import { TrustStrip } from "./trust-strip";
 import { TRIAL_CARD_NOTE, TRIAL_CTA, TRIAL_PERIOD_DAYS, signupHref } from "@/lib/offer";
 import { videosFor, type Audience } from "@/lib/videos";
@@ -318,7 +319,9 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
               {faqs.map((item) => (
                 <details key={item.q} className="ed-faq-item">
                   <summary>{item.q}</summary>
-                  <p>{item.a}</p>
+                  <p>
+                    <WerksLinkText text={item.a} />
+                  </p>
                 </details>
               ))}
             </div>

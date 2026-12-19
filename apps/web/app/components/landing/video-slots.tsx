@@ -1,5 +1,6 @@
 import { SNIPPETS, type Audience, type LandingVideo, BUSINESS_DEMO, PERSONAL_DEMO } from "@/lib/videos";
 import { VideoShareButton } from "./video-share-button";
+import { WerksLinkText } from "./werks-link-text";
 
 function VideoFrame({ video, kind }: { video: LandingVideo; kind: "main" | "snippet" }) {
   return (
@@ -10,7 +11,9 @@ function VideoFrame({ video, kind }: { video: LandingVideo; kind: "main" | "snip
       <figcaption>
         <span className="ed-video-caption-text">
           <strong>{video.title}</strong>
-          <span>{video.caption}</span>
+          <span>
+            <WerksLinkText text={video.caption} />
+          </span>
         </span>
         <span className="ed-video-actions">
           <VideoShareButton slug={video.slug} title={video.title} />
@@ -21,7 +24,9 @@ function VideoFrame({ video, kind }: { video: LandingVideo; kind: "main" | "snip
       </figcaption>
       <details className="ed-video-transcript">
         <summary>Read the transcript</summary>
-        <p>{video.transcript}</p>
+        <p>
+          <WerksLinkText text={video.transcript} />
+        </p>
       </details>
     </figure>
   );

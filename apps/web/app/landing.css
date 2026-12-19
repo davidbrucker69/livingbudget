@@ -3917,3 +3917,28 @@ html {
 .lp-root a.watch-cta:hover {
   color: #ffffff;
 }
+
+/* Werks For You prose links: emerald, underlined, same size as the surrounding text */
+.ed-werks-link {
+  color: #0f5132;
+  font-weight: 600;
+  font-size: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.ed-werks-link:hover,
+.ed-werks-link:focus-visible {
+  color: #0c4128;
+  text-decoration-thickness: 2px;
+}
+.watch-more-media {
+  display: block;
+}
+.watch-more-title {
+  color: inherit;
+  text-decoration: none;
+}
+.watch-more-title:hover strong {
+  text-decoration: underline;
+}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { TRIAL_CTA, TRIAL_PERIOD_DAYS } from "@/lib/offer";
+import { WerksLinkText } from "@/app/components/landing/werks-link-text";
 
 const TITLE = "About Living Budget: David W. Brucker, P.E., founder and inventor";
 const DESCRIPTION =
@@ -227,8 +228,7 @@ export default function AboutPage() {
                   budget current as sales, fuel, materials, and costs change through the year.
                 </p>
                 <p>
-                  Living Budget for Business is also included free inside Werks For You, which runs estimates,
-                  jobs, scheduling, invoicing, payments, payroll, and books for your business.
+                  <WerksLinkText text="Living Budget for Business is also included free inside Werks For You, which runs estimates, jobs, scheduling, invoicing, payments, payroll, and books for your business." />
                 </p>
                 <p>
                   <a className="about-link" href="/business">
