@@ -27,6 +27,10 @@ const FAQS = [
     a: `Every paid plan starts with ${TRIAL_PERIOD_DAYS} days free. Checkout saves a card up front. After ${TRIAL_PERIOD_DAYS} days the plan renews at the monthly or yearly price you picked unless you cancel. Cancel anytime from Plan and billing.`,
   },
   {
+    q: "Do I need to download or install anything?",
+    a: "No. Living Budget is a web app. It runs in any phone or computer browser at livingbudget.com, with nothing to download or install. The optional WordPress and WooCommerce plugin is separate, and only for WordPress sites.",
+  },
+  {
     q: "How do I get my transactions in?",
     a: "Type them by hand, import CSV, Excel, OFX, QFX, or QIF files with up to 12 months of history, or link bank and card accounts on Personal and Business plans.",
   },
@@ -141,6 +145,10 @@ export default function HomePage() {
                 Living Budget watches what you actually spend, proposes the update with the math,
                 and waits for your call.
               </p>
+              <p className="ed-hero-webapp">
+                Living Budget is a web app. Open livingbudget.com in any phone or computer browser.
+                Nothing to download or install.
+              </p>
 
               <div className="ed-hero-actions">
                 <a href="/signup" className="lp-btn-ink is-lg">
@@ -172,10 +180,13 @@ export default function HomePage() {
               <h2 className="ed-section-title">A living budget for real months.</h2>
             </div>
             <p className="ed-answer-lead">
-              Living Budget is a budgeting app for households and small businesses. It compares
-              what you planned with what you actually spent, proposes an update with the math, and
-              changes nothing until you accept. Fixed bills stay locked. Every accepted change is
-              saved as a dated version. Paid plans start with a {TRIAL_PERIOD_DAYS}-day free trial.
+              Living Budget is a web app for households and small businesses. It runs in any phone
+              or computer browser at livingbudget.com, with nothing to download or install. The
+              optional WordPress and WooCommerce plugin is separate, for WordPress sites. Living
+              Budget compares what you planned with what you actually spent, proposes an update
+              with the math, and changes nothing until you accept. Fixed bills stay locked. Every
+              accepted change is saved as a dated version. Paid plans start with a {TRIAL_PERIOD_DAYS}-day
+              free trial.
             </p>
           </div>
         </section>

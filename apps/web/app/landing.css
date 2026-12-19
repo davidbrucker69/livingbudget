@@ -293,7 +293,16 @@ html {
   line-height: 1.6;
   color: var(--ink-soft);
   max-width: 48ch;
-  margin-bottom: 28px;
+  margin-bottom: 12px;
+}
+
+.ed-hero-webapp {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+  max-width: 48ch;
+  margin-bottom: 22px;
 }
 
 .ed-hero-actions {
@@ -1791,7 +1800,12 @@ html {
 
   .ed-hero-sub {
     font-size: 1rem;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
+  }
+
+  .ed-hero-webapp {
+    font-size: 0.92rem;
+    margin-bottom: 10px;
   }
 
   .ed-hero-actions {
