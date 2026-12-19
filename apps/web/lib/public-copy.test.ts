@@ -45,7 +45,7 @@ describe("public Business copy", () => {
     const signup = readFileSync("apps/web/app/signup/page.tsx", "utf8");
     expect(signup).toContain('name="postalCode"');
     expect(signup).toContain("required");
-    expect(signup).toContain("Used only for anonymous regional spending totals.");
+    expect(signup).not.toContain("Used only for anonymous regional spending totals.");
     expect(signup).not.toContain("Optional. Used only for anonymous regional spending totals.");
     expect(privacy).toContain("Anonymous aggregate totals and benchmarks");
     expect(privacy).toContain("We may use, publish, share, license, or sell these");

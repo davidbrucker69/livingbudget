@@ -129,7 +129,6 @@ export default async function SignUp({
             ZIP code
             <input name="postalCode" autoComplete="postal-code" maxLength={16} placeholder="66062" required />
           </label>
-          <p className="auth-fine">Used only for anonymous regional spending totals.</p>
           {plan ? (
             <>
               <label>
