@@ -37,13 +37,6 @@ export function PricingSection({ audience }: { audience: Audience }) {
             Yearly <span className="ed-save-tag">Save 20%</span>
           </button>
         </div>
-        <div className={billing === "yearly" ? "ed-save-callouts is-annual" : "ed-save-callouts"}>
-          {plans.map((plan) => (
-            <p key={plan.id} className="ed-save-callout">
-              {yearlySavingsLabel(plan)}
-            </p>
-          ))}
-        </div>
         <p className="ed-pricing-note">
           {TRIAL_PERIOD_DAYS}-day free trial. Card required. Then the plan renews at the price shown unless you cancel.
         </p>
@@ -57,10 +50,17 @@ export function PricingSection({ audience }: { audience: Audience }) {
             billing === "monthly"
               ? `or $${(plan.yearlyCents / 100).toFixed(2)} / year`
               : `or $${(plan.monthlyCents / 100).toFixed(2)} / month`;
+          const split = plans.length === 1;
           return (
             <article
               key={plan.id}
-              className={plan.featured ? "ed-rate-col is-featured" : "ed-rate-col"}
+              className={[
+                "ed-rate-col",
+                plan.featured ? "is-featured" : "",
+                split ? "is-split" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
             >
               <div className="ed-rate-top">
                 <div className="ed-rate-name-row">

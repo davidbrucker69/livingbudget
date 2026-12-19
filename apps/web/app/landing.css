@@ -1078,13 +1078,6 @@ html {
   color: var(--ink-soft);
 }
 
-.ed-save-callouts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-}
-
-.ed-save-callout,
 .ed-rate-save {
   margin: 0;
   font-size: 16px;
@@ -1093,7 +1086,6 @@ html {
   color: var(--money);
 }
 
-.ed-save-callouts.is-annual .ed-save-callout,
 .ed-rate-save.is-annual {
   display: inline-flex;
   width: fit-content;
@@ -2425,7 +2417,44 @@ html {
 }
 
 .ed-rate-grid.is-one {
-  grid-template-columns: minmax(0, 420px);
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 880px;
+}
+
+.ed-rate-col.is-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-areas:
+    "top list"
+    "cta list";
+  column-gap: 28px;
+  align-items: start;
+  border-right: none;
+}
+
+.ed-rate-col.is-split .ed-rate-top {
+  grid-area: top;
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.ed-rate-col.is-split .ed-rate-list {
+  grid-area: list;
+  margin-bottom: 0;
+  padding: 8px 0 0 28px;
+  border-left: 1px solid var(--rule);
+  align-self: stretch;
+  justify-content: center;
+}
+
+.ed-rate-col.is-split .ed-rate-cta {
+  grid-area: cta;
+  margin-top: 20px;
+}
+
+.ed-rate-col.is-split .ed-rate-sub {
+  min-height: 0;
 }
 
 .ed-rate-grid.is-two {
@@ -2515,5 +2544,21 @@ html {
   .ed-rate-grid.is-one,
   .ed-rate-grid.is-two {
     grid-template-columns: minmax(0, 1fr);
+    max-width: none;
+  }
+
+  .ed-rate-col.is-split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "top"
+      "list"
+      "cta";
+  }
+
+  .ed-rate-col.is-split .ed-rate-list {
+    padding: 16px 0 0;
+    border-left: none;
+    border-top: 1px solid var(--rule);
+    margin-top: 16px;
   }
 }
