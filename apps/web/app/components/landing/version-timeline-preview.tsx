@@ -112,6 +112,15 @@ const DATA: Record<Mode, VersionItem[]> = {
   ],
 };
 
+function LockIcon() {
+  return (
+    <svg className="ed-tag-lock-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false">
+      <rect x="3" y="7" width="10" height="7" rx="1.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function VersionTimelinePreview({ lockedMode }: { lockedMode?: Mode }) {
   const [mode, setMode] = useState<Mode>(lockedMode ?? "personal");
   const [index, setIndex] = useState(1);
@@ -206,6 +215,7 @@ export function VersionTimelinePreview({ lockedMode }: { lockedMode?: Mode }) {
                           row.status === "Fixed bill" ? "ed-tag is-lock" : "ed-tag is-ok"
                         }
                       >
+                        {row.status === "Fixed bill" ? <LockIcon /> : null}
                         {row.status}
                       </span>
                     ) : null}
