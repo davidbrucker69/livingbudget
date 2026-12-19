@@ -1,0 +1,17 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "living-budget/budget",
+  "title": "Living Budget",
+  "category": "widgets",
+  "icon": "chart-area",
+  "description": "Your Living Budget and its open suggestions. Only signed in users you allow in the plugin settings can see it.",
+  "keywords": ["budget", "living budget", "checkup"],
+  "textdomain": "living-budget",
+  "attributes": {
+    "title": { "type": "string", "default": "" }
+  },
+  "supports": { "html": false, "align": ["wide", "full"] },
+  "editorScript": "file:./index.js",
+  "style": "lbwp-widget"
+}

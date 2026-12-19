@@ -18,7 +18,7 @@ export function BusinessHome({ tenant, budgets, entities }: { tenant: string; bu
             <a href={`/app/${tenant}/books`}>Load your books (profit and loss by month)</a> ·{" "}
           </>
         ) : null}
-        <a href={`/app/${tenant}/billing`}>Plan and billing</a> · <a href={`/app/${tenant}/assistants`}>Connected assistants</a> · <a href={`/app/${tenant}/settings`}>Account settings</a>
+        <a href={`/app/${tenant}/billing`}>Plan and billing</a> · <a href={`/app/${tenant}/assistants`}>Connected assistants</a> · <a href={`/app/${tenant}/wordpress`}>WordPress</a> · <a href={`/app/${tenant}/settings`}>Account settings</a>
       </p>
       <h2>Start a plan</h2>
       <form className="stack" action={addBusinessBudget.bind(null, tenant)}>
