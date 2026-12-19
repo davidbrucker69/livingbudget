@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createTenant, finishPasswordReset, myTenants, recordSignupInterest, requestPasswordReset, signIn, signOut, signUp, startCheckout } from "@livingbudget/core";
+import { createTenant, finishPasswordReset, myTenants, recordSignupInterest, requestPasswordReset, requirePostalCode, signIn, signOut, signUp, startCheckout } from "@livingbudget/core";
 import { intervalOf, publicBilling, publicPlan } from "@livingbudget/connectors";
 import { signupHref } from "@/lib/offer";
 import { messageOf, requireUser, safeNext, SESSION_COOKIE, setSession, sql } from "@/lib/server";
@@ -28,9 +28,11 @@ export async function signUpAction(f: FormData) {
   const plan = publicPlan(text(f, "plan"));
   const billing = publicBilling(text(f, "billing")) ?? "monthly";
   const interest = text(f, "interest");
+  let postalCode = "";
   try {
+    postalCode = requirePostalCode(text(f, "postalCode"));
     // A taken email gets the same answer as a new one; the sign in below then decides.
-    await signUp(sql(), { email, name: text(f, "name") || null, password, postalCode: text(f, "postalCode") });
+    await signUp(sql(), { email, name: text(f, "name") || null, password, postalCode, requirePostalCode: true });
   } catch (e) {
     signupBack(f, messageOf(e));
   }
@@ -59,7 +61,7 @@ export async function signUpAction(f: FormData) {
         name: text(f, "workspace") || (plan.mode === "business" ? "My business" : "My household"),
         timezone: "America/Chicago",
         acceptTerms: true,
-        postalCode: text(f, "postalCode"),
+        postalCode,
       }));
   } catch (e) {
     signupBack(f, messageOf(e));

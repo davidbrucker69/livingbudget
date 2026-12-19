@@ -41,7 +41,12 @@ describe("public Business copy", () => {
   it("keeps the approved Privacy and Terms wording for ZIP codes and anonymized benchmarks", () => {
     const privacy = readFileSync("apps/web/app/privacy/page.tsx", "utf8");
     const terms = readFileSync("apps/web/app/terms/page.tsx", "utf8");
-    expect(privacy).toContain("Your email address, your name and ZIP or postal code if you give them, and your");
+    expect(privacy).toContain("Your email address, your ZIP or postal code, your name if you give it, and your");
+    const signup = readFileSync("apps/web/app/signup/page.tsx", "utf8");
+    expect(signup).toContain('name="postalCode"');
+    expect(signup).toContain("required");
+    expect(signup).toContain("Used only for anonymous regional spending totals.");
+    expect(signup).not.toContain("Optional. Used only for anonymous regional spending totals.");
     expect(privacy).toContain("Anonymous aggregate totals and benchmarks");
     expect(privacy).toContain("We may use, publish, share, license, or sell these");
     expect(privacy).toContain("The anonymized,");

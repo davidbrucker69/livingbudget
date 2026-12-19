@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { withTenant, type Tx } from "@livingbudget/db";
 import { testDatabase, type TestDb } from "@livingbudget/db/testing";
-import { callerIn, createTenant, dataSharing, recordSignupInterest, setDataSharing, setPostalCode, signUp, tenantPostalCode } from "../src/index.js";
+import { callerIn, createTenant, dataSharing, recordSignupInterest, requirePostalCode, setDataSharing, setPostalCode, signUp, tenantPostalCode } from "../src/index.js";
 
 // The anonymous totals switch (owners and co-owners only, audited) and the "tell me when it
 // is ready" interests from the landing page. Made up data.
@@ -46,6 +46,15 @@ describe("optional postal code", () => {
     const blank = await createTenant(db.app, owner, { mode: "business", name: "Shop", acceptTerms: true, postalCode: "   " });
     const stored = await withTenant(db.app, { userId: owner, tenantId: blank }, (tx) => tenantPostalCode(tx));
     expect(stored).toBeNull();
+  });
+
+  it("requires a non-empty ZIP for a new web signup", async () => {
+    expect(() => requirePostalCode("")).toThrow(/ZIP or postal code/);
+    expect(() => requirePostalCode("   ")).toThrow(/ZIP or postal code/);
+    expect(requirePostalCode(" 66062 ")).toBe("66062");
+    await expect(signUp(db.app, { email: "needs-zip@example.test", name: null, password: "a long test password", postalCode: "", requirePostalCode: true })).rejects.toThrow(/ZIP or postal code/);
+    const id = await signUp(db.app, { email: "has-zip@example.test", name: null, password: "a long test password", postalCode: "66062", requirePostalCode: true });
+    expect(id).toBeTruthy();
   });
 
   it("lets an owner update it with an audit row, and refuses a viewer or a long value", async () => {

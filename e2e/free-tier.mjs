@@ -18,6 +18,7 @@ try {
   await page.fill("input[name=name]", "Made Up");
   await page.fill("input[name=email]", `e2e${Date.now()}@example.test`);
   await page.fill("input[name=password]", "a long test password");
+  await page.fill("input[name=postalCode]", "66062");
   await page.fill("input[name=workspace]", "Test Household");
   await page.check("input[name=terms]");
   await page.click("button[type=submit]");

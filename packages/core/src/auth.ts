@@ -29,8 +29,9 @@ export async function verifyPassword(password: string, stored: string | null): P
 export const tokenHash = (token: string) => createHash("sha256").update(token).digest("hex");
 
 /** Sign up. Returns the new login id, or null when the email is taken; the caller answers the same either way. */
-export async function signUp(sql: Sql, input: { email: string; name: string | null; password: string; postalCode?: string | null }): Promise<string | null> {
-  postalCodeOf(input.postalCode);
+export async function signUp(sql: Sql, input: { email: string; name: string | null; password: string; postalCode?: string | null; requirePostalCode?: boolean }): Promise<string | null> {
+  if (input.requirePostalCode) requirePostalCode(input.postalCode);
+  else postalCodeOf(input.postalCode);
   const hash = await hashPassword(input.password);
   const [row] = await sql`SELECT lb_sign_up(${input.email.trim()}, ${input.name}, ${hash}) AS id`;
   return (row?.id as string | null) ?? null;
@@ -96,5 +97,12 @@ export function postalCodeOf(raw: string | null | undefined): string | null {
   const value = (raw ?? "").trim();
   if (!value) return null;
   if (value.length > 16) throw badInput("Use a ZIP or postal code of 16 characters or fewer.");
+  return value;
+}
+
+/** New web signups must give a ZIP or postal code. */
+export function requirePostalCode(raw: string | null | undefined): string {
+  const value = postalCodeOf(raw);
+  if (!value) throw badInput("Enter your ZIP or postal code.");
   return value;
 }

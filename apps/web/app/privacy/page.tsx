@@ -25,7 +25,7 @@ export default function PrivacyPage() {
       <h2>What we collect</h2>
       <ul>
         <li>
-          <strong>Your account.</strong> Your email address, your name and ZIP or postal code if you give them, and your
+          <strong>Your account.</strong> Your email address, your ZIP or postal code, your name if you give it, and your
           password, which we store only as a secure hash.
         </li>
         <li>
