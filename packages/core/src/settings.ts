@@ -1,5 +1,6 @@
 import type { Sql, Tx } from "@livingbudget/db";
 import type { Caller } from "./access.js";
+import { postalCodeOf } from "./auth.js";
 import { audit } from "./audit.js";
 import { forbidden } from "./errors.js";
 
@@ -26,6 +27,23 @@ export async function dataSharing(tx: Tx): Promise<{ anonymousAggregates: boolea
 }
 
 export const canChangeDataSharing = (c: Caller) => c.role === "owner" || c.role === "co_owner";
+
+/** The tenant ZIP or postal code, or null when none is saved. */
+export async function tenantPostalCode(tx: Tx): Promise<string | null> {
+  const [r] = await tx`SELECT postal_code FROM tenants`;
+  const value = (r?.postal_code as string | null | undefined) ?? null;
+  return value && value.trim() ? value : null;
+}
+
+/** Owners and co-owners can save an optional ZIP or postal code. Each change is in the audit log. */
+export async function setPostalCode(tx: Tx, c: Caller, raw: string | null | undefined): Promise<void> {
+  if (!canChangeDataSharing(c)) throw forbidden("Only an owner or co-owner can change this.");
+  const next = postalCodeOf(raw);
+  const before = await tenantPostalCode(tx);
+  if (before === next) return;
+  await tx`UPDATE tenants SET postal_code = ${next}`;
+  await audit(tx, c, "settings.postal_code", { type: "tenant", id: c.tenantId }, { postalCode: before }, { postalCode: next });
+}
 
 /** The owner's switch for anonymous totals. Each change is in the audit log. */
 export async function setDataSharing(tx: Tx, c: Caller, on: boolean): Promise<void> {

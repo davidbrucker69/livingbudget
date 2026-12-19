@@ -76,6 +76,14 @@ describe("billing", () => {
     const s = stripe.calls.find((c) => c.path === "/v1/checkout/sessions")!;
     expect(s.params.line_items).toEqual([{ price: "price_personal_paid_annual", quantity: 1 }]);
     expect(s.params.client_reference_id).toBe(home);
+    expect(s.params.payment_method_collection).toBe("always");
+    expect(s.params.allow_promotion_codes).toBe(false);
+    expect(s.params.subscription_data).toMatchObject({
+      metadata: { tenant_id: home },
+      trial_period_days: 30,
+    });
+    expect(String((s.params.custom_text as { submit: { message: string } }).submit.message)).toContain("$48.00");
+    expect(String((s.params.custom_text as { submit: { message: string } }).submit.message)).toContain("30");
     expect(String(s.params.success_url)).toBe(`${APP}/app/${home}/billing?checkout=done`);
     await startCheckout(db.app, { userId: owner, tenantId: home }, S(), { plan: "personal_paid", interval: "month", appUrl: APP });
     expect(stripe.calls.filter((c) => c.path === "/v1/customers").length).toBe(1);

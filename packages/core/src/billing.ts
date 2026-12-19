@@ -1,5 +1,16 @@
 import { withTenant, type Sql, type Tx } from "@livingbudget/db";
-import { basePrice, extraPrice, priceByLookup, type Interval, type PaidPlan, type Stripe } from "@livingbudget/connectors";
+import {
+  ALLOW_PROMOTION_CODES,
+  TRIAL_COLLECT_PAYMENT_METHOD,
+  TRIAL_PERIOD_DAYS,
+  basePrice,
+  checkoutSubmitMessage,
+  extraPrice,
+  priceByLookup,
+  type Interval,
+  type PaidPlan,
+  type Stripe,
+} from "@livingbudget/connectors";
 import { callerIn, type Caller } from "./access.js";
 import { audit, track } from "./audit.js";
 import { extraAccountsFor, linkedAccountCount } from "./bank.js";
@@ -91,8 +102,14 @@ export async function startCheckout(
     customer,
     client_reference_id: who.tenantId,
     line_items: items,
-    subscription_data: { metadata: { tenant_id: who.tenantId } },
-    allow_promotion_codes: true,
+    payment_method_collection: TRIAL_COLLECT_PAYMENT_METHOD ? "always" : "if_required",
+    subscription_data: {
+      metadata: { tenant_id: who.tenantId },
+      trial_period_days: TRIAL_PERIOD_DAYS,
+      trial_settings: { end_behavior: { missing_payment_method: "cancel" } },
+    },
+    custom_text: { submit: { message: checkoutSubmitMessage(input.plan, input.interval) } },
+    allow_promotion_codes: ALLOW_PROMOTION_CODES,
     success_url: `${back}?checkout=done`,
     cancel_url: `${back}?checkout=canceled`,
   });

@@ -1,5 +1,5 @@
 import { billingState } from "@livingbudget/core";
-import { basePrice, extraPrice, type PaidPlan } from "@livingbudget/connectors";
+import { TRIAL_PERIOD_DAYS, basePrice, extraPrice, publicBilling, publicPlan, type PaidPlan } from "@livingbudget/connectors";
 import { choosePlan, manageBilling } from "../money-actions";
 import { ErrorNote } from "@/lib/error";
 import { usd } from "@/lib/money";
@@ -14,7 +14,7 @@ const PLAN_NAME: Record<string, string> = {
 };
 
 const OFFER: Record<string, { plan: PaidPlan; points: string[] }[]> = {
-  personal: [{ plan: "personal_paid", points: ["Linked bank accounts, 2 included", "Scheduled checkups", "Shared household members"] }],
+  personal: [{ plan: "personal_paid", points: ["Automatic bank and card sync (coming soon; 2 accounts included)", "Scheduled checkups", "Shared household members"] }],
   business: [
     { plan: "business_paid", points: ["Business budget from your books", "Living checkup of sales and overhead", "Scheduled checkups"] },
     { plan: "business_multi", points: ["Everything in Business", "More than one company"] },
@@ -23,9 +23,11 @@ const OFFER: Record<string, { plan: PaidPlan; points: string[] }[]> = {
 
 const STATUS: Record<string, string> = { active: "Active", past_due: "Payment past due", paused: "Paused", canceled: "Ended" };
 
-export default async function BillingPage({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ error?: string; checkout?: string }> }) {
+export default async function BillingPage({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ error?: string; checkout?: string; plan?: string; billing?: string }> }) {
   const { tenant } = await params;
   const q = await searchParams;
+  const chosen = publicPlan(q.plan);
+  const chosenBilling = publicBilling(q.billing);
   const { state, mode } = await inTenant(tenant, async (tx, c) => {
     const [t] = await tx`SELECT mode FROM tenants`;
     return { state: await billingState(tx, c), mode: t!.mode as string };
@@ -36,7 +38,14 @@ export default async function BillingPage({ params, searchParams }: { params: Pr
     <>
       <h1>Plan and billing</h1>
       <ErrorNote error={q.error} />
-      {q.checkout === "done" ? <p className="note">Thank you. Your plan turns on as soon as the payment is confirmed, usually within a minute.</p> : null}
+      {q.checkout === "done" ? <p className="note">Thank you. Your {TRIAL_PERIOD_DAYS}-day trial turns on as soon as checkout is confirmed, usually within a minute.</p> : null}
+      {q.checkout === "canceled" ? <p className="note">Checkout was canceled. You can start the {TRIAL_PERIOD_DAYS}-day trial whenever you are ready. A card is required, and you will not be charged today.</p> : null}
+      {chosen && chosenBilling ? (
+        <p className="note">
+          Chosen plan: {chosen.name}, {chosenBilling === "yearly" ? `${usd(BigInt(chosen.yearlyCents))} / year` : `${usd(BigInt(chosen.monthlyCents))} / month`}.
+          Start the {TRIAL_PERIOD_DAYS}-day trial below. A card is required. After {TRIAL_PERIOD_DAYS} days the plan renews at that price unless you cancel.
+        </p>
+      ) : null}
       <div className="card">
         <div>
           Your plan: <strong>{PLAN_NAME[state.plan] ?? state.plan}</strong>
@@ -48,7 +57,9 @@ export default async function BillingPage({ params, searchParams }: { params: Pr
             {state.periodEnd ? `. ${state.cancelAtPeriodEnd ? "Ends" : "Renews"} ${state.periodEnd.toLocaleDateString("en-US", { dateStyle: "medium" })}.` : "."}
           </div>
         ) : (
-          <div className="muted">Free is free forever. Your budgets, imports and versions stay on every plan.</div>
+          <div className="muted">
+            This workspace does not have a paid plan yet. Start a {TRIAL_PERIOD_DAYS}-day free trial below. A card is required. After {TRIAL_PERIOD_DAYS} days the plan renews at the price you pick unless you cancel. Cancel anytime.
+          </div>
         )}
         {mode === "personal" ? (
           <div className="muted">
@@ -72,7 +83,9 @@ export default async function BillingPage({ params, searchParams }: { params: Pr
               <div className="card" key={o.plan}>
                 <h3>{PLAN_NAME[o.plan]}</h3>
                 <div className="price">{usd(BigInt(basePrice(o.plan, "month").amountCents))}</div>
-                <div className="muted">a month, or {usd(BigInt(basePrice(o.plan, "year").amountCents))} a year</div>
+                <div className="muted">
+                  {TRIAL_PERIOD_DAYS}-day free trial, then {usd(BigInt(basePrice(o.plan, "month").amountCents))} a month or {usd(BigInt(basePrice(o.plan, "year").amountCents))} a year. Card required. Cancel anytime.
+                </div>
                 <ul>
                   {o.points.map((p) => (
                     <li key={p}>{p}</li>
@@ -86,10 +99,10 @@ export default async function BillingPage({ params, searchParams }: { params: Pr
                 <form className="row" action={choosePlan.bind(null, tenant)}>
                   <input type="hidden" name="plan" value={o.plan} />
                   <button type="submit" name="interval" value="month">
-                    Monthly
+                    Start trial, monthly
                   </button>
                   <button type="submit" name="interval" value="year" className="plain">
-                    Yearly
+                    Start trial, yearly
                   </button>
                 </form>
               </div>

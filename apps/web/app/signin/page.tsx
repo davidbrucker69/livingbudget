@@ -35,7 +35,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
         <a href="/forgot">Forgot your password?</a>
       </p>
       <p className="auth-alt">
-        Need an account? <a href="/signup">Start free</a>
+        Need an account? <a href="/signup">Start 30-day free trial</a>
       </p>
     </AuthShell>
   );

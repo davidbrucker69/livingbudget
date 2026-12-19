@@ -25,7 +25,7 @@ export default function PrivacyPage() {
       <h2>What we collect</h2>
       <ul>
         <li>
-          <strong>Your account.</strong> Your email address, your name if you give it, and your
+          <strong>Your account.</strong> Your email address, your ZIP or postal code, your name if you give it, and your
           password, which we store only as a secure hash.
         </li>
         <li>
@@ -34,13 +34,13 @@ export default function PrivacyPage() {
           Excel, OFX, QFX, or QIF files.
         </li>
         <li>
-          <strong>Linked accounts, only if you choose them.</strong> On paid plans you can link
+          <strong>Linked accounts, only if you choose them.</strong> Automatic bank and card sync is coming soon. When it is available, on paid plans you can link
           bank or card accounts. If you do, we receive the transactions from those accounts so
           they can be compared against your plan.
         </li>
         <li>
-          <strong>Billing.</strong> If you pick a paid plan, our payment processor handles your
-          card details. We keep your plan, billing status, and invoices, not your full card number.
+          <strong>Billing.</strong> Paid plans start with a 30-day trial. Our payment processor
+          handles your card details. We keep your plan, billing status, and invoices, not your full card number.
         </li>
         <li>
           <strong>Basic usage measurement.</strong> Which features are used and when, such as
@@ -61,20 +61,30 @@ export default function PrivacyPage() {
         <li>To fix problems and improve the service.</li>
       </ul>
 
-      <h2>Anonymous aggregate totals</h2>
+      <h2>Anonymous aggregate totals and benchmarks</h2>
       <p>
-        Figures from your budgets may contribute to anonymous, aggregated totals, such as typical
-        spending patterns across many users. These totals are not tied to your name or email, and
-        they are never shown to anyone in a way that identifies you. Anonymous aggregates start on.
-        An owner or co-owner can turn them off at any time under Account settings in each budget.
-        Free accounts include usage measurement.
+        Figures from your budgets, such as spending categories, merchant types, category totals,
+        spending ratios, cost-drift trends, and general geographic area (such as ZIP code, city, or
+        region), may be combined with figures from many other budgets to create anonymized, aggregated
+        totals, benchmarks, indexes, and reports, such as typical household or small business spending
+        patterns and cost-drift indexes. We may use, publish, share, license, or sell these
+        anonymized, aggregated outputs. Before anything is included, we remove names, emails, business
+        names, and all banking and account details, and we combine figures across enough budgets that
+        no individual, household, or business can reasonably be identified. We will not try to
+        re-identify anyone from these aggregates, and we require any recipient or licensee not to try
+        to re-identify anyone. Anonymous aggregates start on. An owner or co-owner can turn them off
+        at any time under Account settings in each budget. Turning them off stops your budget figures
+        from being included in future aggregates and reports, though it does not undo anonymized
+        aggregates already created. All accounts include basic usage measurement.
       </p>
 
       <h2>We do not sell your personal data</h2>
       <p>
         We do not sell your personal data, and we do not share your budgets or transactions with
         advertisers. We use service providers only to run Living Budget, such as hosting, email
-        delivery, payments, and bank connections, and only for that purpose.
+        delivery, payments, and bank connections, and only for that purpose. The anonymized,
+        aggregated benchmarks and reports described above do not contain personal data, banking
+        details, or account details, and never identify you or your business.
       </p>
 
       <h2>Keeping and deleting your data</h2>

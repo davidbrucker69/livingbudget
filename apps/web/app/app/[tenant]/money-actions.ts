@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { bankLinkToken, linkBank, portalUrl, setAccountSync, setDataSharing, startCheckout, syncConnection, syncExtraAccounts, unlinkBank } from "@livingbudget/core";
+import { bankLinkToken, linkBank, portalUrl, setAccountSync, setDataSharing, setPostalCode, startCheckout, syncConnection, syncExtraAccounts, unlinkBank } from "@livingbudget/core";
 import type { Interval, PaidPlan } from "@livingbudget/connectors";
 import { inTenant, messageOf, requireUser, sql } from "@/lib/server";
 import { appUrl, bankDeps, stripe } from "@/lib/services";
@@ -136,6 +136,16 @@ export async function unlink(tenant: string, f: FormData) {
   }
   await rebill(tenant);
   back(path, { note: "Bank unlinked. Its transactions stay." });
+}
+
+export async function savePostalCode(tenant: string, f: FormData) {
+  const path = `/app/${tenant}/settings`;
+  try {
+    await inTenant(tenant, (tx, c) => setPostalCode(tx, c, text(f, "postalCode")));
+  } catch (e) {
+    back(path, { error: messageOf(e) });
+  }
+  back(path, { note: "ZIP code saved." });
 }
 
 export async function saveDataSharing(tenant: string, f: FormData) {

@@ -4,9 +4,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: "https://livingbudget.com/",
-      lastModified: new Date("2026-12-17"),
+      lastModified: new Date("2026-12-19"),
       changeFrequency: "weekly",
       priority: 1,
+    },
+    {
+      url: "https://livingbudget.com/personal",
+      lastModified: new Date("2026-12-19"),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: "https://livingbudget.com/business",
+      lastModified: new Date("2026-12-19"),
+      changeFrequency: "weekly",
+      priority: 0.9,
     },
     {
       url: "https://livingbudget.com/signup",

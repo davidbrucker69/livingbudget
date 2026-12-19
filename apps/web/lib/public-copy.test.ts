@@ -1,0 +1,67 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { PUBLIC_PLANS, yearlySavingsLabel } from "./offer";
+
+const PUBLIC_FILES = [
+  "apps/web/app/components/landing/werks-callout.tsx",
+  "apps/web/app/components/landing/landing-page.tsx",
+  "apps/web/app/components/landing/pricing-section.tsx",
+  "apps/web/app/business/page.tsx",
+  "apps/web/app/personal/page.tsx",
+  "apps/web/app/page.tsx",
+  "apps/web/lib/videos.ts",
+  "apps/web/lib/offer.ts",
+];
+
+function standaloneWerks(text: string): string[] {
+  return text
+    .split("\n")
+    .filter((line) => /\bWerks\b/.test(line) && !/\bWerks For You\b/.test(line) && !/werksforyou\.com/.test(line));
+}
+
+describe("public Business copy", () => {
+  it("uses Werks For You and never a standalone Werks name", () => {
+    const callout = readFileSync("apps/web/app/components/landing/werks-callout.tsx", "utf8");
+    expect(callout).toContain("Included free with Werks For You");
+    expect(callout).toContain(
+      "Werks For You lets you run your whole business in one place: estimates, jobs, scheduling, invoicing, payments, payroll, and books. Built by an owner who runs one. Living Budget for Business is included free.",
+    );
+    expect(callout).toContain("Open Werks For You");
+    expect(callout).toContain("https://werksforyou.com");
+
+    for (const file of PUBLIC_FILES) {
+      const text = readFileSync(file, "utf8");
+      expect(standaloneWerks(text), file).toEqual([]);
+    }
+
+    const personal = readFileSync("apps/web/app/personal/page.tsx", "utf8");
+    expect(personal).not.toMatch(/Werks/);
+  });
+
+  it("keeps the approved Privacy and Terms wording for ZIP codes and anonymized benchmarks", () => {
+    const privacy = readFileSync("apps/web/app/privacy/page.tsx", "utf8");
+    const terms = readFileSync("apps/web/app/terms/page.tsx", "utf8");
+    expect(privacy).toContain("Your email address, your ZIP or postal code, your name if you give it, and your");
+    const signup = readFileSync("apps/web/app/signup/page.tsx", "utf8");
+    expect(signup).toContain('name="postalCode"');
+    expect(signup).toContain("required");
+    expect(signup).toContain("Used only for anonymous regional spending totals.");
+    expect(signup).not.toContain("Optional. Used only for anonymous regional spending totals.");
+    expect(privacy).toContain("Anonymous aggregate totals and benchmarks");
+    expect(privacy).toContain("We may use, publish, share, license, or sell these");
+    expect(privacy).toContain("The anonymized,");
+    expect(privacy).toContain("aggregated benchmarks and reports described above do not contain personal data");
+    expect(terms).toContain("to create anonymized, aggregated totals, benchmarks, indexes, and");
+    expect(terms).toContain("Anonymized benchmarks and reports");
+    expect(terms).toContain("Living Budget owns any anonymized, aggregated totals, benchmarks, indexes, and reports it");
+    expect(privacy).not.toMatch(/[\u2013\u2014]/);
+    expect(terms).not.toMatch(/[\u2013\u2014]/);
+  });
+
+  it("states the exact annual savings for each paid plan", () => {
+    const labels = Object.fromEntries(PUBLIC_PLANS.map((plan) => [plan.id, yearlySavingsLabel(plan)]));
+    expect(labels.personal).toBe("Save $11.88 when paying for the year");
+    expect(labels.business).toBe("Save $70.00 when paying for the year");
+    expect(labels["business-multi"]).toBe("Save $142.00 when paying for the year");
+  });
+});

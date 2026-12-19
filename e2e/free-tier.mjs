@@ -14,19 +14,19 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 const step = (s) => console.log(`- ${s}`);
 
 try {
-  await page.goto(`${base}/signup`);
+  await page.goto(`${base}/signup?plan=personal&billing=monthly`);
   await page.fill("input[name=name]", "Made Up");
   await page.fill("input[name=email]", `e2e${Date.now()}@example.test`);
   await page.fill("input[name=password]", "a long test password");
-  await page.click("button[type=submit]");
-  await page.waitForURL(/\/app$/);
-  await page.fill("input[name=name]", "Test Household");
+  await page.fill("input[name=postalCode]", "66062");
+  await page.fill("input[name=workspace]", "Test Household");
   await page.check("input[name=terms]");
-  await page.click("form.stack button[type=submit]");
-  await page.waitForURL(/\/app\/[0-9a-f-]+$/);
-  const tenantUrl = page.url();
-  step("signed up on Free and made a household");
+  await page.click("button[type=submit]");
+  await page.waitForURL(/\/app\/[0-9a-f-]+/);
+  const tenantUrl = page.url().split("?")[0].replace(/\/billing$/, "");
+  step("signed up, chose Personal, and made a household");
 
+  await page.goto(tenantUrl);
   await page.fill("input[name=name][placeholder=Checking]", "Checking");
   await page.click("text=Add account");
   await page.waitForSelector("text=Import a bank file");
@@ -81,9 +81,11 @@ try {
   step("accepted a suggestion; exactly one new version");
 
   await page.goto(`${tenantUrl}/billing`);
-  assert.ok((await page.textContent("main"))?.includes("Free is free forever"), "billing page should show Free");
-  step("still on Free, nothing paid");
-  console.log("Free tier acceptance passed.");
+  const billingText = (await page.textContent("main")) ?? "";
+  assert.ok(billingText.includes("30-day"), "billing page should explain the 30-day trial");
+  assert.ok(!billingText.includes("Free is free forever"), "billing page should not sell a Free forever tier");
+  step("still unpaid until checkout, trial copy is shown");
+  console.log("Trial signup acceptance passed.");
 } catch (e) {
   await page.screenshot({ path: "e2e-failure.png", fullPage: true }).catch(() => {});
   console.error(e);

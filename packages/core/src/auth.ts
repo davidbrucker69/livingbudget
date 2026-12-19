@@ -29,7 +29,9 @@ export async function verifyPassword(password: string, stored: string | null): P
 export const tokenHash = (token: string) => createHash("sha256").update(token).digest("hex");
 
 /** Sign up. Returns the new login id, or null when the email is taken; the caller answers the same either way. */
-export async function signUp(sql: Sql, input: { email: string; name: string | null; password: string }): Promise<string | null> {
+export async function signUp(sql: Sql, input: { email: string; name: string | null; password: string; postalCode?: string | null; requirePostalCode?: boolean }): Promise<string | null> {
+  if (input.requirePostalCode) requirePostalCode(input.postalCode);
+  else postalCodeOf(input.postalCode);
   const hash = await hashPassword(input.password);
   const [row] = await sql`SELECT lb_sign_up(${input.email.trim()}, ${input.name}, ${hash}) AS id`;
   return (row?.id as string | null) ?? null;
@@ -64,7 +66,7 @@ export async function signOut(sql: Sql, userId: string, token: string): Promise<
 }
 
 /** The terms version an owner agrees to at sign up. Change it the day changed terms go live. */
-export const TERMS_VERSION = "2026-12-17";
+export const TERMS_VERSION = "2026-12-19";
 
 /**
  * A new tenant with its first owner, a Free plan, the terms agreement and the data sharing
@@ -74,16 +76,33 @@ export const TERMS_VERSION = "2026-12-17";
 export async function createTenant(
   sql: Sql,
   userId: string,
-  input: { mode: "personal" | "business"; name: string; timezone?: string; acceptTerms: boolean },
+  input: { mode: "personal" | "business"; name: string; timezone?: string; acceptTerms: boolean; postalCode?: string | null },
 ): Promise<string> {
   if (!input.acceptTerms) throw badInput("Agree to the Terms of Service and Privacy Policy to continue.");
+  const postalCode = postalCodeOf(input.postalCode);
   return asUser(sql, userId, async (tx) => {
     const [r] = await tx`SELECT lb_tenant_create(${userId}, ${input.mode}, ${input.name.trim()}, ${input.timezone ?? null}) AS id`;
     const tenantId = r!.id as string;
     await tx`SELECT set_config('app.tenant_id', ${tenantId}, true)`;
+    if (postalCode) await tx`UPDATE tenants SET postal_code = ${postalCode} WHERE id = ${tenantId}`;
     await tx`INSERT INTO terms_acceptances (tenant_id, user_id, terms_version) VALUES (${tenantId}, ${userId}, ${TERMS_VERSION})`;
     await tx`INSERT INTO data_sharing (tenant_id, changed_by) VALUES (${tenantId}, ${userId})`;
     await tx`INSERT INTO usage_events (tenant_id, user_id, event, props) VALUES (${tenantId}, ${userId}, 'tenant.created', ${tx.json({ mode: input.mode })})`;
     return tenantId;
   });
+}
+
+/** Optional ZIP or postal code: trimmed, blank becomes null, longer than 16 characters is refused. */
+export function postalCodeOf(raw: string | null | undefined): string | null {
+  const value = (raw ?? "").trim();
+  if (!value) return null;
+  if (value.length > 16) throw badInput("Use a ZIP or postal code of 16 characters or fewer.");
+  return value;
+}
+
+/** New web signups must give a ZIP or postal code. */
+export function requirePostalCode(raw: string | null | undefined): string {
+  const value = postalCodeOf(raw);
+  if (!value) throw badInput("Enter your ZIP or postal code.");
+  return value;
 }
