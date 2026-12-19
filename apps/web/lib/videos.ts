@@ -48,17 +48,17 @@ export const PERSONAL_DEMO: LandingVideo = {
   src: "/videos/livingbudget-personal-demo.mp4",
   poster: "/videos/livingbudget-personal-demo-poster.jpg",
   title: "Personal full demo",
-  caption: "74 seconds. Household checkup, locked rent, and a dated version.",
-  duration: "PT1M14S",
+  caption: "79 seconds. Household checkup, locked rent, and a dated version.",
+  duration: "PT1M19S",
   transcript:
-    "Most household budgets break the first month real life changes. A static spreadsheet from January stops telling the truth about your home. Import CSV, Excel, OFX, QFX, or QIF files, or sync two bank or card accounts, and start from what you really spend. Your monthly checkup spots the drift. Here, Groceries averaged $930.00, $130.00 over your $800.00 plan. Nothing changes without your OK. Click Accept, type your own number with Change, or click Decline. Accept, and Living Budget saves a new dated version. Groceries updates to $930.00. Rent stays locked at $1,850.00, and Utilities stay at $215.00. Personal is $4.99 a month, or $48.00 a year, with two linked accounts included and $1.00 a month per extra account. Also available for business budgets. Start your 30-day free trial at livingbudget.com. Card on file, it rolls into your chosen plan after 30 days. Cancel anytime. Patent pending.",
+    "Most household budgets break the first month real life changes. A static spreadsheet from January stops telling the truth about your home. Import CSV, Excel, OFX, QFX, or QIF files, or sync two bank or card accounts, and start from what you really spend. Your monthly checkup spots the drift. Here, Groceries averaged $930.00, $130.00 over your $800.00 plan. Nothing changes without your OK. Click Accept, type your own number with Change, or click Decline. Accept, and Living Budget saves a new dated version. Groceries updates to $930.00. Rent stays locked at $1,850.00, and Utilities stay at $215.00. Personal is $4.99 a month, or $48.00 a year, with two linked accounts included and $1.00 a month per extra account. Save $11.88 when paying for the year. Also available for business budgets. Start your 30-day free trial at livingbudget.com. Card on file, it rolls into your chosen plan after 30 days. Cancel anytime. Patent pending.",
   schema: videoObject({
     id: "video-personal-demo",
     name: "Living Budget for Personal Household Budgets: Full Demo",
     description:
-      "See how Living Budget keeps a household budget current. Import CSV, Excel, OFX, QFX, or QIF files or sync two bank or card accounts, review a monthly checkup when Groceries runs $130.00 over plan ($800.00 to $930.00), Accept, Change, or Decline, and save a dated version while Rent stays locked at $1,850.00. Personal is $4.99/mo or $48.00/yr. Also available for business budgets. Start your 30-day free trial at livingbudget.com. Patent pending.",
+      "See how Living Budget keeps a household budget current. Import CSV, Excel, OFX, QFX, or QIF files or sync two bank or card accounts, review a monthly checkup when Groceries runs $130.00 over plan ($800.00 to $930.00), Accept, Change, or Decline, and save a dated version while Rent stays locked at $1,850.00. Personal is $4.99/mo or $48.00/yr. Save $11.88 when paying for the year. Also available for business budgets. Start your 30-day free trial at livingbudget.com. Patent pending.",
     poster: "livingbudget-personal-demo-poster.jpg",
-    duration: "PT1M14S",
+    duration: "PT1M19S",
     file: "livingbudget-personal-demo.mp4",
   }),
 };
@@ -68,17 +68,17 @@ export const BUSINESS_DEMO: LandingVideo = {
   src: "/videos/livingbudget-business-demo.mp4",
   poster: "/videos/livingbudget-business-demo-poster.jpg",
   title: "Business full demo",
-  caption: "78 seconds. Operating checkup, locked overhead, and dated versions.",
-  duration: "PT1M18S",
+  caption: "103 seconds. Operating checkup, locked overhead, dated versions, and Werks For You.",
+  duration: "PT1M43S",
   transcript:
-    "A company budget written in January falls out of date when fuel, materials, and supplier costs move. Start with a 12-month ledger import or guided business setup, built from your real operating numbers. The living checkup compares sales and overhead against your books. Your baseline is $13,400.00 a month. Shop overhead stays locked at $4,200.00, while crew fuel rises $390.00 to $2,240.00. You decide: Accept, Change, or Decline. Each accepted update saves a dated version, so prior months stay measured against their version. After a supplier increase, the plan reaches $14,540.00 a month. Single Entity is $29.00 a month, or $278.00 a year. Multi-Entity is $59.00 a month, or $566.00 a year, with consolidated oversight without mixing books. Also available for personal budgets. Start your 30-day free trial at livingbudget.com. Card on file, it rolls into your chosen plan after 30 days. Cancel anytime. Patent pending.",
+    "A company budget written in January falls out of date when fuel, materials, and supplier costs move. Start with a 12-month ledger import or guided business setup, built from your real operating numbers. The living checkup compares sales and overhead against your books. Your baseline is $13,400.00 a month. Shop overhead stays locked at $4,200.00, while crew fuel rises $390.00 to $2,240.00. You decide: Accept, Change, or Decline. Each accepted update saves a dated version, so prior months stay measured against their version. After a supplier increase, the plan reaches $14,540.00 a month. Single Entity is $29.00 a month, or $278.00 a year. Save $70.00 when paying for the year. Multi-Entity is $59.00 a month, or $566.00 a year, with consolidated oversight without mixing books. Save $142.00 when paying for the year. Living Budget for Business is included free with Werks For You, at werksforyou.com. Run your whole business in one place: estimates, jobs, scheduling, invoicing, payments, payroll, and books. Built by an owner who runs one. And Living Budget for Business is included free. Also available for personal budgets. Start your 30-day free trial at livingbudget.com. Card on file, it rolls into your chosen plan after 30 days. Cancel anytime. Patent pending.",
   schema: videoObject({
     id: "video-business-demo",
     name: "Living Budget for Business Operating Budgets: Full Demo",
     description:
-      "See how Living Budget keeps a company operating budget current when fuel, materials, and supplier costs move. Start with a 12-month ledger import or guided business setup, compare sales and overhead against your books, Accept, Change, or Decline, and keep dated versions from Version 1 to Version 3. Business Single Entity is $29.00/mo or $278.00/yr; Multi-Entity is $59.00/mo or $566.00/yr. Also available for personal budgets. Start your 30-day free trial at livingbudget.com. Patent pending.",
+      "See how Living Budget keeps a company operating budget current when fuel, materials, and supplier costs move. Start with a 12-month ledger import or guided business setup, compare sales and overhead against your books, Accept, Change, or Decline, and keep dated versions from Version 1 to Version 3. Business Single Entity is $29.00/mo or $278.00/yr; Multi-Entity is $59.00/mo or $566.00/yr. Save $70.00 when paying for the year on Single Entity. Save $142.00 when paying for the year on Multi-Entity. Living Budget for Business is included free with Werks For You (werksforyou.com): run your whole business in one place, estimates, jobs, scheduling, invoicing, payments, payroll, and books, built by an owner who runs one. Also available for personal budgets. Start your 30-day free trial at livingbudget.com. Patent pending.",
     poster: "livingbudget-business-demo-poster.jpg",
-    duration: "PT1M18S",
+    duration: "PT1M43S",
     file: "livingbudget-business-demo.mp4",
   }),
 };

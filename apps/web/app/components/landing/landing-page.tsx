@@ -36,7 +36,7 @@ const SHARED_FAQS = [
   },
   {
     q: "How do I get my transactions in?",
-    a: "Type them by hand, import CSV, Excel, OFX, QFX, or QIF files with up to 12 months of history, or link bank and card accounts on Personal and Business plans.",
+    a: "Right now, type them by hand or import CSV, Excel, OFX, QFX, or QIF files with up to 12 months of history. Automatic bank and card sync is coming soon.",
   },
 ];
 
@@ -228,8 +228,8 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
                 <h3>Bring your numbers</h3>
                 <p>
                   {audience === "business"
-                    ? "Start with a 12-month ledger import or guided business setup, or connect accounts on a Business plan."
-                    : "Enter transactions by hand, upload a bank file, or connect accounts on Personal."}
+                    ? "Start with a 12-month ledger import or guided business setup. Automatic bank and card sync is coming soon."
+                    : "Enter transactions by hand, or import CSV, Excel, OFX, QFX, or QIF files. Automatic bank and card sync is coming soon."}
                 </p>
               </article>
               <article className="ed-step">

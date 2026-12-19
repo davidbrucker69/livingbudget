@@ -20,6 +20,10 @@ export default async function BanksPage({ params, searchParams }: { params: Prom
       <p className="muted">
         Your bank sign in goes to Plaid, never to us. Access is read only: nothing here can move money. Pending charges show up once they post.
       </p>
+      <p className="note">
+        Automatic bank and card sync is coming soon while Plaid finishes Production review. Until then, you can{" "}
+        <a href={`/app/${tenant}/import`}>import CSV, Excel, OFX, QFX, or QIF files</a> right away.
+      </p>
       {!allowed ? (
         <p>
           Linked banks come with the Personal plan. <a href={`/app/${tenant}/billing`}>See plans</a>. You can still <a href={`/app/${tenant}/import`}>import a bank file</a> on Free.

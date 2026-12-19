@@ -34,7 +34,7 @@ export default function PrivacyPage() {
           Excel, OFX, QFX, or QIF files.
         </li>
         <li>
-          <strong>Linked accounts, only if you choose them.</strong> On paid plans you can link
+          <strong>Linked accounts, only if you choose them.</strong> Automatic bank and card sync is coming soon. When it is available, on paid plans you can link
           bank or card accounts. If you do, we receive the transactions from those accounts so
           they can be compared against your plan.
         </li>

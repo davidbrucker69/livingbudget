@@ -51,10 +51,10 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     monthlyCents: 499,
     yearlyCents: 4800,
     tag: "MOST COMMON",
-    subline: `2 linked bank or card accounts included. +${usd(extraPrice("month").amountCents)}/mo or +${usd(extraPrice("year").amountCents)}/yr per extra account.`,
+    subline: `Automatic bank and card sync (coming soon; 2 accounts included, +${usd(extraPrice("month").amountCents)}/mo or +${usd(extraPrice("year").amountCents)}/yr per extra account).`,
     bullets: [
       "Manual entry plus CSV, Excel, OFX, QFX, and QIF imports",
-      "Automatic bank and card sync (2 accounts included)",
+      "Automatic bank and card sync (coming soon; 2 accounts included, +$1.00/mo or +$12.00/yr per extra account)",
       "Household drift alerts before small leaks compound",
       "Locked bills and full dated version history",
     ],

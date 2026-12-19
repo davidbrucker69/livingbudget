@@ -14,7 +14,7 @@ const PLAN_NAME: Record<string, string> = {
 };
 
 const OFFER: Record<string, { plan: PaidPlan; points: string[] }[]> = {
-  personal: [{ plan: "personal_paid", points: ["Linked bank accounts, 2 included", "Scheduled checkups", "Shared household members"] }],
+  personal: [{ plan: "personal_paid", points: ["Automatic bank and card sync (coming soon; 2 accounts included)", "Scheduled checkups", "Shared household members"] }],
   business: [
     { plan: "business_paid", points: ["Business budget from your books", "Living checkup of sales and overhead", "Scheduled checkups"] },
     { plan: "business_multi", points: ["Everything in Business", "More than one company"] },
