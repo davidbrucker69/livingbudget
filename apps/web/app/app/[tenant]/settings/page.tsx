@@ -1,17 +1,39 @@
-import { canChangeDataSharing, dataSharing } from "@livingbudget/core";
-import { saveDataSharing } from "../money-actions";
+import { canChangeDataSharing, dataSharing, tenantPostalCode } from "@livingbudget/core";
+import { saveDataSharing, savePostalCode } from "../money-actions";
 import { ErrorNote } from "@/lib/error";
 import { inTenant } from "@/lib/server";
 
 export default async function SettingsPage({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ error?: string; note?: string }> }) {
   const { tenant } = await params;
   const q = await searchParams;
-  const { sharing, canChange } = await inTenant(tenant, async (tx, c) => ({ sharing: await dataSharing(tx), canChange: canChangeDataSharing(c) }));
+  const { sharing, canChange, postalCode } = await inTenant(tenant, async (tx, c) => ({
+    sharing: await dataSharing(tx),
+    canChange: canChangeDataSharing(c),
+    postalCode: await tenantPostalCode(tx),
+  }));
   return (
     <>
       <h1>Account settings</h1>
       <ErrorNote error={q.error} />
       {q.note ? <p className="note">{q.note}</p> : null}
+      <div className="card">
+        <h2 id="postal-code">ZIP code</h2>
+        <p>Optional. Used only for anonymous regional spending totals.</p>
+        {canChange ? (
+          <form className="stack" action={savePostalCode.bind(null, tenant)}>
+            <label>
+              ZIP code
+              <input name="postalCode" autoComplete="postal-code" maxLength={16} placeholder="66062" defaultValue={postalCode ?? ""} />
+            </label>
+            <button type="submit">Save ZIP code</button>
+          </form>
+        ) : (
+          <p>
+            Now: <strong>{postalCode ?? "None"}</strong>
+          </p>
+        )}
+        {!canChange ? <p className="muted">Only an owner or co-owner can change this.</p> : null}
+      </div>
       <div className="card">
         <h2 id="anonymous-totals">Anonymous totals</h2>
         <p>

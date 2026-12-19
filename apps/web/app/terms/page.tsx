@@ -62,9 +62,21 @@ export default function TermsPage() {
 
       <h2>Intellectual property</h2>
       <p>
-        Living Budget and its software, design, and content belong to us.
-        Living Budget is patent pending. Your budgets and data stay yours. You give us permission to store and process them
-        only to provide the service to you, as described in our Privacy Policy.
+        Living Budget and its software, design, and content belong to us. Living Budget is patent pending. Your budgets and data stay yours. You give us permission to store and process your
+        data to provide and improve Living Budget, and, unless you turn off anonymous aggregates in
+        your budget settings, to create anonymized, aggregated totals, benchmarks, indexes, and
+        reports as described in our Privacy Policy.
+      </p>
+
+      <h2>Anonymized benchmarks and reports</h2>
+      <p>
+        Living Budget owns any anonymized, aggregated totals, benchmarks, indexes, and reports it
+        creates, and may publish, share, license, or sell them. These outputs never include banking or
+        account details and never identify you, your household, or your business. We will not try to
+        re-identify anyone from them, and we require recipients not to try to re-identify anyone. If
+        you turn off anonymous aggregates under Account settings or delete your account, your budget
+        figures will not be included in future aggregates, but we do not have to recall or rebuild
+        anonymized aggregates already created.
       </p>
 
       <h2>Planning tool, not advice</h2>

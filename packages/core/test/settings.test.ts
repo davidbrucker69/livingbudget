@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { withTenant, type Tx } from "@livingbudget/db";
 import { testDatabase, type TestDb } from "@livingbudget/db/testing";
-import { callerIn, createTenant, dataSharing, recordSignupInterest, setDataSharing, signUp } from "../src/index.js";
+import { callerIn, createTenant, dataSharing, recordSignupInterest, setDataSharing, setPostalCode, signUp, tenantPostalCode } from "../src/index.js";
 
 // The anonymous totals switch (owners and co-owners only, audited) and the "tell me when it
 // is ready" interests from the landing page. Made up data.
@@ -13,7 +13,7 @@ beforeAll(async () => {
   db = await testDatabase();
   owner = (await signUp(db.app, { email: "settings@example.test", name: "Pat", password: "a long test password" }))!;
   viewer = (await signUp(db.app, { email: "settings-viewer@example.test", name: null, password: "a long test password" }))!;
-  home = await createTenant(db.app, owner, { mode: "personal", name: "Home", acceptTerms: true });
+  home = await createTenant(db.app, owner, { mode: "personal", name: "Home", acceptTerms: true, postalCode: " 66062 " });
   await db.owner`INSERT INTO user_tenant_memberships (user_id, tenant_id, role) VALUES (${viewer}, ${home}, 'viewer')`;
 }, 60_000);
 
@@ -37,6 +37,25 @@ describe("anonymous totals switch", () => {
   it("a viewer cannot change it", async () => {
     await expect(as(viewer, async (tx) => setDataSharing(tx, await callerIn(tx, viewer, home), false))).rejects.toThrow(/owner/);
     expect((await as(owner, (tx) => dataSharing(tx))).anonymousAggregates).toBe(true);
+  });
+});
+
+describe("optional postal code", () => {
+  it("stores a trimmed ZIP from tenant create, and blank stays null", async () => {
+    expect(await as(owner, (tx) => tenantPostalCode(tx))).toBe("66062");
+    const blank = await createTenant(db.app, owner, { mode: "business", name: "Shop", acceptTerms: true, postalCode: "   " });
+    const stored = await withTenant(db.app, { userId: owner, tenantId: blank }, (tx) => tenantPostalCode(tx));
+    expect(stored).toBeNull();
+  });
+
+  it("lets an owner update it with an audit row, and refuses a viewer or a long value", async () => {
+    await as(owner, async (tx) => setPostalCode(tx, await callerIn(tx, owner, home), "66204"));
+    expect(await as(owner, (tx) => tenantPostalCode(tx))).toBe("66204");
+    const rows = await db.owner`SELECT after FROM audit_log WHERE tenant_id = ${home} AND action = 'settings.postal_code' ORDER BY id`;
+    expect(rows.map((r) => (r.after as { postalCode: string | null }).postalCode)).toEqual(["66204"]);
+    await expect(as(viewer, async (tx) => setPostalCode(tx, await callerIn(tx, viewer, home), "00000"))).rejects.toThrow(/owner/);
+    await expect(as(owner, async (tx) => setPostalCode(tx, await callerIn(tx, owner, home), "12345678901234567"))).rejects.toThrow(/16/);
+    expect(await as(owner, (tx) => tenantPostalCode(tx))).toBe("66204");
   });
 });
 

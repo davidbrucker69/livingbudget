@@ -38,6 +38,21 @@ describe("public Business copy", () => {
     expect(personal).not.toMatch(/Werks/);
   });
 
+  it("keeps the approved Privacy and Terms wording for ZIP codes and anonymized benchmarks", () => {
+    const privacy = readFileSync("apps/web/app/privacy/page.tsx", "utf8");
+    const terms = readFileSync("apps/web/app/terms/page.tsx", "utf8");
+    expect(privacy).toContain("Your email address, your name and ZIP or postal code if you give them, and your");
+    expect(privacy).toContain("Anonymous aggregate totals and benchmarks");
+    expect(privacy).toContain("We may use, publish, share, license, or sell these");
+    expect(privacy).toContain("The anonymized,");
+    expect(privacy).toContain("aggregated benchmarks and reports described above do not contain personal data");
+    expect(terms).toContain("to create anonymized, aggregated totals, benchmarks, indexes, and");
+    expect(terms).toContain("Anonymized benchmarks and reports");
+    expect(terms).toContain("Living Budget owns any anonymized, aggregated totals, benchmarks, indexes, and reports it");
+    expect(privacy).not.toMatch(/[\u2013\u2014]/);
+    expect(terms).not.toMatch(/[\u2013\u2014]/);
+  });
+
   it("states the exact annual savings for each paid plan", () => {
     const labels = Object.fromEntries(PUBLIC_PLANS.map((plan) => [plan.id, yearlySavingsLabel(plan)]));
     expect(labels.personal).toBe("Save $11.88 when paying for the year");

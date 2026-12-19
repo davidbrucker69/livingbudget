@@ -125,6 +125,11 @@ export default async function SignUp({
             Password (10 characters or more)
             <input name="password" type="password" autoComplete="new-password" minLength={10} required />
           </label>
+          <label>
+            ZIP code
+            <input name="postalCode" autoComplete="postal-code" maxLength={16} placeholder="66062" />
+          </label>
+          <p className="auth-fine">Optional. Used only for anonymous regional spending totals.</p>
           {plan ? (
             <>
               <label>

@@ -30,7 +30,7 @@ export async function signUpAction(f: FormData) {
   const interest = text(f, "interest");
   try {
     // A taken email gets the same answer as a new one; the sign in below then decides.
-    await signUp(sql(), { email, name: text(f, "name") || null, password });
+    await signUp(sql(), { email, name: text(f, "name") || null, password, postalCode: text(f, "postalCode") });
   } catch (e) {
     signupBack(f, messageOf(e));
   }
@@ -59,6 +59,7 @@ export async function signUpAction(f: FormData) {
         name: text(f, "workspace") || (plan.mode === "business" ? "My business" : "My household"),
         timezone: "America/Chicago",
         acceptTerms: true,
+        postalCode: text(f, "postalCode"),
       }));
   } catch (e) {
     signupBack(f, messageOf(e));
@@ -125,6 +126,7 @@ export async function createTenantAction(f: FormData) {
       name: text(f, "name"),
       timezone: text(f, "timezone") || undefined,
       acceptTerms: f.get("terms") === "on",
+      postalCode: text(f, "postalCode"),
     });
   } catch (e) {
     redirect(`/app?error=${encodeURIComponent(messageOf(e))}`);
