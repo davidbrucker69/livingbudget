@@ -85,7 +85,7 @@ export default async function Household({ params, searchParams }: { params: Prom
             · <a href={`/app/${tenant}/import`}>Import a bank file</a> · <a href={`/app/${tenant}/transactions`}>Transactions</a>
           </>
         ) : null}{" "}
-        · <a href={`/app/${tenant}/billing`}>Plan and billing</a> · <a href={`/app/${tenant}/assistants`}>Connected assistants</a> · <a href={`/app/${tenant}/settings`}>Account settings</a>
+        · <a href={`/app/${tenant}/billing`}>Plan and billing</a> · <a href={`/app/${tenant}/assistants`}>Connected assistants</a> · <a href={`/app/${tenant}/wordpress`}>WordPress</a> · <a href={`/app/${tenant}/settings`}>Account settings</a>
       </p>
 
       <h2>Categories</h2>

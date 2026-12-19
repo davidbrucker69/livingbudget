@@ -40,16 +40,21 @@ export async function billingState(tx: Tx, c: Caller): Promise<BillingState> {
   };
 }
 
-const PLANS_FOR_MODE: Record<string, PaidPlan[]> = { personal: ["personal_paid"], business: ["business_paid", "business_multi"] };
+const PLANS_FOR_MODE: Record<string, PaidPlan[]> = { personal: ["personal_paid"], business: ["business_paid", "business_multi", "plugin_pro"] };
 
 /** Stripe Checkout for a paid plan. Returns the page to send the person to. */
 export async function startCheckout(
   sql: Sql,
   who: { userId: string; tenantId: string },
   stripe: Stripe,
-  input: { plan: PaidPlan; interval: Interval; appUrl: string },
+  input: { plan: PaidPlan; interval: Interval; appUrl: string; sites?: number; returnPath?: string },
 ): Promise<string> {
   if (input.interval !== "month" && input.interval !== "year") throw badInput("Pick monthly or yearly.");
+  // The Pro plugin is annual only, sold per site (spec 4.1).
+  const sites = input.plan === "plugin_pro" ? (input.sites ?? 1) : 1;
+  if (input.plan === "plugin_pro" && (input.interval !== "year" || !Number.isInteger(sites) || sites < 1 || sites > 100)) {
+    throw badInput("The Pro plugin is yearly, for 1 to 100 sites.");
+  }
   const pre = await withTenant(sql, who, async (tx) => {
     const c = await callerIn(tx, who.userId, who.tenantId);
     if (!canBill(c)) throw forbidden("Only an owner can change the plan.");
@@ -77,10 +82,10 @@ export async function startCheckout(
     });
   }
 
-  const items: { price: string; quantity: number }[] = [{ price: await stripe.priceId(basePrice(input.plan, input.interval).lookupKey), quantity: 1 }];
+  const items: { price: string; quantity: number }[] = [{ price: await stripe.priceId(basePrice(input.plan, input.interval).lookupKey), quantity: sites }];
   const extra = input.plan === "personal_paid" ? extraAccountsFor(pre.linked) : 0;
   if (extra > 0) items.push({ price: await stripe.priceId(extraPrice(input.interval).lookupKey), quantity: extra });
-  const back = `${input.appUrl.replace(/\/$/, "")}/app/${who.tenantId}/billing`;
+  const back = `${input.appUrl.replace(/\/$/, "")}/app/${who.tenantId}/${input.returnPath === "wordpress" ? "wordpress" : "billing"}`;
   const session = await stripe.request<{ url: string }>("POST", "/v1/checkout/sessions", {
     mode: "subscription",
     customer,
@@ -135,6 +140,7 @@ export function readSubscription(sub: StripeSubscription) {
   let base: ReturnType<typeof priceByLookup> = null;
   let extraItem: string | null = null;
   let extraQty = 0;
+  let baseQty = 1;
   let periodEnd = sub.current_period_end ?? null;
   for (const it of sub.items?.data ?? []) {
     const p = priceByLookup(it.price?.lookup_key);
@@ -142,12 +148,18 @@ export function readSubscription(sub: StripeSubscription) {
     if (p.extra) {
       extraItem = it.id;
       extraQty = it.quantity ?? 0;
-    } else base = p;
+    } else {
+      base = p;
+      baseQty = it.quantity ?? 1;
+    }
     periodEnd = periodEnd ?? it.current_period_end ?? null;
   }
   const status = STATUS[sub.status];
   if (!base || !status) return null;
-  return { plan: base.plan, interval: base.interval, status, periodEnd: periodEnd ? new Date(periodEnd * 1000) : null, extraItem, extraQty };
+  // Pro plugin sites paid for: the quantity on a plugin_pro subscription; Business and
+  // Multi-Entity include one site (spec 4.3 gap default).
+  const pluginSites = base.plan === "plugin_pro" ? baseQty : base.plan === "personal_paid" ? 0 : 1;
+  return { plan: base.plan, interval: base.interval, status, periodEnd: periodEnd ? new Date(periodEnd * 1000) : null, extraItem, extraQty, pluginSites };
 }
 
 export interface StripeEvent {
@@ -185,6 +197,7 @@ export async function handleStripeEvent(sql: Sql, stripe: Stripe, ev: StripeEven
     if (!read || !tenantId || read.status === undefined) return "ignored" as const;
     await tx`SELECT lb_billing_apply(${tenantId}, ${sub.customer}, ${sub.id}, ${read.plan}, ${read.interval}, ${read.status}, ${sub.status},
       ${read.periodEnd}, ${Boolean(sub.cancel_at_period_end)}, ${read.extraItem}, ${read.extraQty})`;
+    await tx`SELECT lb_billing_plugin_sites(${tenantId}, ${sub.id}, ${read.pluginSites})`;
     return "applied" as const;
   });
 }

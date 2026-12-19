@@ -10,6 +10,7 @@ Patent pending.
 /packages/money    integer-cent money, exact fractions, half-up rounding, remainder-safe splits
 /packages/engine   pure, deterministic rules engines (personal, business drift, business pricing)
 /apps              web app / API (Phase 1, in progress)
+/plugins/wordpress WordPress/WooCommerce plugin (an API client; see its README)
 /scripts           build checks (public copy guard)
 ```
 
@@ -39,7 +40,7 @@ Both stay off until their variables exist. Start with sandbox and test keys.
 
 - `LB_SEAL_KEY`: 32 random bytes as hex (64 characters). Seals bank access tokens; never change it once banks are linked.
 - `PLAID_CLIENT_ID`, `PLAID_SECRET`, `PLAID_ENV` (`sandbox` or `production`). Plaid sends webhooks to `/api/webhooks/plaid`.
-- `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. Run `pnpm billing:setup` once per Stripe account to make the products and prices (a live key needs `--live`). Add a webhook endpoint at `/api/webhooks/stripe` for `checkout.session.completed` and `customer.subscription.created`, `updated`, `deleted`, `paused` and `resumed`, and turn on the customer portal in Stripe.
+- `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. Run `pnpm billing:setup` once per Stripe account to make the products and prices (a live key needs `--live`); run it again after an update that adds a price, such as `plugin_pro_annual` for the WordPress plugin. Add a webhook endpoint at `/api/webhooks/stripe` for `checkout.session.completed` and `customer.subscription.created`, `updated`, `deleted`, `paused` and `resumed`, and turn on the customer portal in Stripe.
 - `APP_URL`: the public address, `https://livingbudget.com`. Email links, Stripe returns and Plaid webhooks use it, and pages opened on any other host (the Railway address) move to it. `/api` answers on every host. Without it, the Railway domain is used.
 
 ### Email (SendGrid)

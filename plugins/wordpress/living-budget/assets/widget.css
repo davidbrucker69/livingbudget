@@ -1,0 +1,17 @@
+/* Living Budget widget. Brand it with the accent color in Settings, Living Budget, or by
+   setting --lbwp-accent in your theme. */
+.lbwp-budget {
+	--lbwp-accent: #1f7a4d;
+	border: 1px solid rgba(0, 0, 0, 0.12);
+	border-top: 4px solid var(--lbwp-accent);
+	border-radius: 6px;
+	padding: 16px 20px;
+	margin: 1em 0;
+}
+.lbwp-budget .lbwp-title { margin: 0 0 4px; }
+.lbwp-budget .lbwp-muted { opacity: 0.75; font-size: 0.92em; }
+.lbwp-budget .lbwp-list { list-style: none; margin: 12px 0; padding: 0; }
+.lbwp-budget .lbwp-list li { padding: 8px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+.lbwp-budget .lbwp-amount { color: var(--lbwp-accent); font-weight: 600; white-space: nowrap; }
+.lbwp-budget .lbwp-button { display: inline-block; padding: 6px 14px; border-radius: 4px; background: var(--lbwp-accent); color: #fff; text-decoration: none; }
+.lbwp-budget .lbwp-foot { font-size: 0.8em; opacity: 0.6; margin-bottom: 0; }

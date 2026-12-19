@@ -29,7 +29,9 @@ export const PLAN_FEATURES: Readonly<Record<Plan, ReadonlySet<Feature>>> = {
   personal_paid: new Set(PERSONAL),
   business_paid: new Set(BUSINESS),
   business_multi: new Set([...BUSINESS, "multi_entity"]),
-  plugin_pro: new Set(BUSINESS),
+  // The Pro plugin (spec 4.2): business budgets, scheduled checkups and explanations; no bank
+  // linking or shared members, which stay with the Personal and Business plans.
+  plugin_pro: new Set([...FREE, "scheduled_reviews", "explanations", "business_budget"]),
   partner: new Set(BUSINESS),
 };
 
@@ -44,6 +46,8 @@ export interface Caller {
   features: ReadonlySet<Feature>;
   /** Set when the person acts through an AI assistant connection rather than the app. */
   assistant?: { connectionId: string; clientName: string; scopes: readonly string[] };
+  /** Set when the person's site key acts from a WordPress site (the plugin). */
+  site?: { siteId: string; name: string; allowDecisions: boolean };
 }
 
 /** The caller inside a tenant: their membership, the plan and the switches. Not a member answers not found. */
@@ -73,6 +77,8 @@ export const canAddTransactions = (c: Caller) => canEditBudget(c) || c.role === 
 export function requirePerson(c: Caller): asserts c is Caller & { userId: string } {
   if (!c.userId) throw forbidden("Only a person can decide this.");
   if (c.assistant) throw forbidden("Decisions are confirmed in Living Budget, not through an assistant.");
+  // A WordPress site decides only when its owner turned that on for the site (Dave, 12/18/2026).
+  if (c.site && !c.site.allowDecisions) throw forbidden("Decisions for this site are made in Living Budget.");
 }
 
 /**
