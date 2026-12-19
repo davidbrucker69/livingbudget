@@ -21,6 +21,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: "https://livingbudget.com/about",
+      lastModified: new Date("2026-12-19"),
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
       url: "https://livingbudget.com/signup",
       lastModified: new Date("2026-12-17"),
       changeFrequency: "monthly",

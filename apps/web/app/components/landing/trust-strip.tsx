@@ -47,8 +47,13 @@ export function TrustStrip({ audience }: { audience: Audience }) {
             <h3>Who is behind it</h3>
             <p>
               {audience === "business"
-                ? "Living Budget is built by the team behind Werks For You. Built by an owner who runs one."
-                : "Living Budget is built by a real business owner and household team who wanted a budget that keeps up with real life."}
+                ? "Living Budget is built by the team behind Werks For You. It was founded and invented by David W. Brucker, P.E., of Kansas City, an owner who runs one."
+                : "Living Budget was founded and invented by David W. Brucker, P.E., of Kansas City, a business owner who wanted a budget that keeps up with real life."}
+            </p>
+            <p>
+              <a className="ed-trust-about" href="/about">
+                Meet David and read about Living Budget
+              </a>
             </p>
             <p>
               <strong>Patent pending</strong> means protection for how Living Budget works has been applied for and

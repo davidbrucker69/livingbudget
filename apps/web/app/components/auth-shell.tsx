@@ -40,6 +40,7 @@ export function AuthShell({
       <footer className="auth-footer">
         <span>Living Budget. Patent pending.</span>
         <nav className="auth-footer-links" aria-label="Legal">
+          <a href="/about">About</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
         </nav>

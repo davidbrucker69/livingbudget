@@ -351,6 +351,7 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
           <nav className="ed-footer-links" aria-label="Footer">
             <a href="/personal">Personal</a>
             <a href="/business">Business</a>
+            <a href="/about">About</a>
             <a href="#how-it-works">How it works</a>
             <a href="#pricing">Pricing</a>
             <a href="#faq">FAQ</a>
