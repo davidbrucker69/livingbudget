@@ -6,6 +6,7 @@ import {
   TRIAL_PERIOD_DAYS,
   planPriceLabel,
   signupHref,
+  yearlySavingsLabel,
   type PublicBilling,
 } from "@/lib/offer";
 import type { Audience } from "@/lib/videos";
@@ -36,6 +37,13 @@ export function PricingSection({ audience }: { audience: Audience }) {
             Yearly <span className="ed-save-tag">Save 20%</span>
           </button>
         </div>
+        <div className={billing === "yearly" ? "ed-save-callouts is-annual" : "ed-save-callouts"}>
+          {plans.map((plan) => (
+            <p key={plan.id} className="ed-save-callout">
+              {yearlySavingsLabel(plan)}
+            </p>
+          ))}
+        </div>
         <p className="ed-pricing-note">
           {TRIAL_PERIOD_DAYS}-day free trial. Card required. Then the plan renews at the price shown unless you cancel.
         </p>
@@ -64,6 +72,9 @@ export function PricingSection({ audience }: { audience: Audience }) {
                   <span className="ed-rate-period">{period}</span>
                 </div>
                 <p className="ed-rate-alt">{alt}</p>
+                <p className={billing === "yearly" ? "ed-rate-save is-annual" : "ed-rate-save"}>
+                  {yearlySavingsLabel(plan)}
+                </p>
                 <p className="ed-rate-sub">{plan.subline}</p>
                 <p className="ed-rate-trial">
                   {TRIAL_PERIOD_DAYS}-day free trial, then {planPriceLabel(plan, billing)}. Cancel anytime.

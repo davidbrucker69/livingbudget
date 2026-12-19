@@ -1078,6 +1078,34 @@ html {
   color: var(--ink-soft);
 }
 
+.ed-save-callouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.ed-save-callout,
+.ed-rate-save {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--money);
+}
+
+.ed-save-callouts.is-annual .ed-save-callout,
+.ed-rate-save.is-annual {
+  display: inline-flex;
+  width: fit-content;
+  padding: 4px 8px;
+  background: var(--money);
+  color: #faf7f0;
+}
+
+.ed-rate-save {
+  margin: 0 0 8px;
+}
+
 .ed-rate-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

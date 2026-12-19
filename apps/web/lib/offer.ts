@@ -94,6 +94,14 @@ export function planPriceLabel(plan: PublicPlan, billing: PublicBilling): string
     : `$${(plan.monthlyCents / 100).toFixed(2)} / month`;
 }
 
+export function yearlySavingsCents(plan: PublicPlan): number {
+  return plan.monthlyCents * 12 - plan.yearlyCents;
+}
+
+export function yearlySavingsLabel(plan: PublicPlan): string {
+  return `Save $${(yearlySavingsCents(plan) / 100).toFixed(2)} when paying for the year`;
+}
+
 export function trialRenewalSentence(plan: PublicPlan, billing: PublicBilling): string {
   return `After ${TRIAL_PERIOD_DAYS} days, ${plan.name} renews at ${planPriceLabel(plan, billing)} unless you cancel. Cancel anytime.`;
 }
