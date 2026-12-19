@@ -106,6 +106,9 @@ export default function AboutPage() {
             <a href="/business" className="lp-nav-link is-desktop">
               Business
             </a>
+            <a href="/about" className="lp-nav-link is-desktop is-current" aria-current="page">
+              About
+            </a>
             <a href="/signin" className="lp-nav-link is-always">
               Sign in
             </a>

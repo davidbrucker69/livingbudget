@@ -157,6 +157,9 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
             <a href="#faq" className="lp-nav-link is-desktop">
               FAQ
             </a>
+            <a href="/about" className="lp-nav-link is-desktop">
+              About
+            </a>
             <a href="/signin" className="lp-nav-link is-always">
               Sign in
             </a>
