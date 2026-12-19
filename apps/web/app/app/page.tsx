@@ -50,8 +50,8 @@ export default async function MyBudgets({
           <input name="timezone" defaultValue="America/Chicago" />
         </label>
         <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <input type="checkbox" name="terms" required /> I agree to the Terms of Service and Privacy Policy. Usage is measured, and figures join anonymous
-          totals unless turned off.
+          <input type="checkbox" name="terms" required /> I agree to the <a href="/terms">Terms of Service</a> and{" "}
+          <a href="/privacy">Privacy Policy</a>.
         </label>
         <button type="submit">Start</button>
       </form>

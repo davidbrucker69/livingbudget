@@ -18,7 +18,6 @@ export default async function SettingsPage({ params, searchParams }: { params: P
       {q.note ? <p className="note">{q.note}</p> : null}
       <div className="card">
         <h2 id="postal-code">ZIP code</h2>
-        <p>Optional. Used only for anonymous regional spending totals.</p>
         {canChange ? (
           <form className="stack" action={savePostalCode.bind(null, tenant)}>
             <label>

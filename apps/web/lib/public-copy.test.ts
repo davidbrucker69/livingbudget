@@ -64,4 +64,19 @@ describe("public Business copy", () => {
     expect(labels.business).toBe("Save $70.00 when paying for the year");
     expect(labels["business-multi"]).toBe("Save $142.00 when paying for the year");
   });
+
+  it("keeps usage measurement and anonymous totals mentions out of everything except Privacy, Terms, and the Account settings toggle", () => {
+    const files = [
+      ...PUBLIC_FILES,
+      "apps/web/app/signup/page.tsx",
+      "apps/web/app/app/page.tsx",
+    ];
+    for (const file of files) {
+      const text = readFileSync(file, "utf8");
+      expect(text, file).not.toMatch(/usage is measured/i);
+      expect(text, file).not.toMatch(/anonymous/i);
+    }
+    const settings = readFileSync("apps/web/app/app/[tenant]/settings/page.tsx", "utf8");
+    expect(settings).not.toContain("Used only for anonymous regional spending totals.");
+  });
 });

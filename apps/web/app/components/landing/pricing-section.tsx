@@ -122,7 +122,7 @@ export function PricingSection({ audience }: { audience: Audience }) {
       ) : null}
 
       <p className="ed-footnote">
-        Exact two-decimal pricing. Usage is measured, and your figures join anonymous totals unless you turn that off.
+        Exact two-decimal pricing.
         {audience === "personal" ? (
           <>
             {" "}
