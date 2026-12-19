@@ -183,6 +183,18 @@ export function plaidAmountCents(amount: number): bigint {
   return amount > 0 ? -cents : cents;
 }
 
+/**
+ * A payment received on a credit card, by Plaid's own label: the card payment category, or an
+ * inbound transfer. Gap default: only money coming in to a card account counts; refunds keep
+ * their merchant's category in Plaid, so they are not caught here.
+ */
+export function isCardPaymentIn(t: Pick<PlaidTransaction, "amount" | "personal_finance_category">, ourType: string): boolean {
+  if (ourType !== "credit_card" || !(t.amount < 0)) return false;
+  const pfc = t.personal_finance_category;
+  if (!pfc) return false;
+  return pfc.detailed === "LOAN_PAYMENTS_CREDIT_CARD_PAYMENT" || pfc.primary === "TRANSFER_IN";
+}
+
 /** Our account type for a Plaid type and subtype. */
 export function accountTypeOf(type: string, subtype?: string | null): "checking" | "savings" | "credit_card" | "loan" | "investment" | "other" {
   if (type === "credit") return "credit_card";
