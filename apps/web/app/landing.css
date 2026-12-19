@@ -2381,10 +2381,41 @@ html {
   padding-bottom: 10px;
 }
 
+.ed-audience-lead {
+  display: contents;
+}
+
 .ed-audience-label {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
   color: var(--ink);
+  white-space: nowrap;
+}
+
+.ed-audience-arrow {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  min-width: 72px;
+  margin: 0 6px 0 2px;
+  color: var(--money);
+}
+
+.ed-audience-arrow-line {
+  flex: 1 1 auto;
+  height: 4px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.ed-audience-arrow-head {
+  flex: 0 0 auto;
+  display: block;
+  width: 16px;
+  height: 24px;
+  margin-left: -3px;
 }
 
 .ed-audience-switch {
@@ -2516,6 +2547,26 @@ html {
   .ed-audience-inner {
     flex-direction: column;
     align-items: stretch;
+    gap: 8px;
+  }
+
+  .ed-audience-lead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ed-audience-label {
+    font-size: 1.125rem;
+  }
+
+  .ed-audience-arrow {
+    flex: 0 0 auto;
+    width: 44px;
+    min-width: 0;
+    margin: 0 10px 0 0;
+    transform: rotate(90deg);
   }
 
   .ed-audience-btn {

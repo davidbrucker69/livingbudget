@@ -4,7 +4,29 @@ export function AudienceSwitch({ audience }: { audience: Audience }) {
   return (
     <div className="ed-audience-bar">
       <div className="ed-wrap ed-audience-inner">
-        <p className="ed-audience-label">I am budgeting for</p>
+        <div className="ed-audience-lead">
+          <p className="ed-audience-label">I am budgeting for</p>
+          <span className="ed-audience-arrow" aria-hidden="true">
+            <span className="ed-audience-arrow-line" />
+            <svg
+              className="ed-audience-arrow-head"
+              viewBox="0 0 16 24"
+              width="16"
+              height="24"
+              focusable="false"
+              aria-hidden="true"
+            >
+              <path
+                d="M3 3 L13 12 L3 21"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
+        </div>
         <div className="ed-audience-switch" role="tablist" aria-label="Personal or Business">
           <a
             href="/personal"
