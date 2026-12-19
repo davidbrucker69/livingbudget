@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BUSINESS_CHECKUP, businessCheckupTotal } from "@/lib/checkup-total";
 
 type Decision =
   | { kind: "pending" }
@@ -12,11 +13,10 @@ function fmt(n: number): string {
   return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-const OVERHEAD = 4200;
-const BASE_FUEL = 1850;
-const PROPOSED_FUEL = 2240;
-const MATERIALS = 6400;
-const RESERVE = 950;
+const OVERHEAD = BUSINESS_CHECKUP.overhead;
+const BASE_FUEL = BUSINESS_CHECKUP.fuel;
+const PROPOSED_FUEL = BUSINESS_CHECKUP.proposedFuel;
+const MATERIALS = BUSINESS_CHECKUP.materials;
 
 export function HeroBusinessPreview() {
   const [decision, setDecision] = useState<Decision>({ kind: "pending" });
@@ -25,7 +25,7 @@ export function HeroBusinessPreview() {
 
   const activeFuel =
     decision.kind === "accepted" || decision.kind === "custom" ? decision.amount : BASE_FUEL;
-  const monthlyTotal = OVERHEAD + activeFuel + MATERIALS + RESERVE;
+  const monthlyTotal = businessCheckupTotal(activeFuel);
   const versionLabel =
     decision.kind === "accepted" || decision.kind === "custom" ? decision.version : "Version 1";
 

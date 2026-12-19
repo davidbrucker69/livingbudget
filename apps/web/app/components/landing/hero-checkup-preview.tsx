@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PERSONAL_CHECKUP, personalCheckupTotal } from "@/lib/checkup-total";
 
 type Decision =
   | { kind: "pending" }
@@ -12,10 +13,10 @@ function fmt(n: number): string {
   return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-const RENT = 1850;
-const UTILITIES = 215;
-const BASE_GROCERIES = 800;
-const PROPOSED_GROCERIES = 930;
+const RENT = PERSONAL_CHECKUP.rent;
+const UTILITIES = PERSONAL_CHECKUP.utilities;
+const BASE_GROCERIES = PERSONAL_CHECKUP.groceries;
+const PROPOSED_GROCERIES = PERSONAL_CHECKUP.proposedGroceries;
 
 export function HeroCheckupPreview() {
   const [decision, setDecision] = useState<Decision>({ kind: "pending" });
@@ -27,7 +28,7 @@ export function HeroCheckupPreview() {
       ? decision.amount
       : BASE_GROCERIES;
 
-  const monthlyTotal = RENT + activeGroceries + UTILITIES;
+  const monthlyTotal = personalCheckupTotal(activeGroceries);
   const versionLabel =
     decision.kind === "accepted" || decision.kind === "custom" ? decision.version : "Version 3";
 
