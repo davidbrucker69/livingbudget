@@ -8,7 +8,9 @@ const SELF_FRAMED = new Set(["/", "/personal", "/business", "/signup", "/signin"
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   // The landing page and the account pages bring their own header and footer.
-  if (SELF_FRAMED.has(pathname.replace(/\/+$/, "") || "/")) {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  // Video share pages (/watch/<slug>) bring their own marketing header and footer.
+  if (SELF_FRAMED.has(path) || path === "/watch" || path.startsWith("/watch/")) {
     return <>{children}</>;
   }
   return (

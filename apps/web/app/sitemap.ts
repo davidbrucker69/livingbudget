@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { ALL_VIDEOS, watchUrl } from "../lib/videos";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -26,6 +27,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.6,
     },
+    ...ALL_VIDEOS.map((video) => ({
+      url: watchUrl(video.slug),
+      lastModified: new Date("2026-12-19"),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     {
       url: "https://livingbudget.com/signup",
       lastModified: new Date("2026-12-17"),

@@ -2,6 +2,10 @@ export type Audience = "personal" | "business";
 
 export interface LandingVideo {
   id: string;
+  /** Permanent short slug for the share page https://livingbudget.com/watch/<slug>. */
+  slug: string;
+  /** Which landing page this video belongs to, for the share page back link. */
+  audience: Audience | "both";
   src: string;
   poster: string;
   title: string;
@@ -45,6 +49,8 @@ function videoObject(input: {
 
 export const PERSONAL_DEMO: LandingVideo = {
   id: "video-personal-demo",
+  slug: "personal",
+  audience: "personal",
   src: "/videos/livingbudget-personal-demo.mp4",
   poster: "/videos/livingbudget-personal-demo-poster.jpg",
   title: "Personal full demo",
@@ -65,6 +71,8 @@ export const PERSONAL_DEMO: LandingVideo = {
 
 export const BUSINESS_DEMO: LandingVideo = {
   id: "video-business-demo",
+  slug: "business",
+  audience: "business",
   src: "/videos/livingbudget-business-demo.mp4",
   poster: "/videos/livingbudget-business-demo-poster.jpg",
   title: "Business full demo",
@@ -86,6 +94,8 @@ export const BUSINESS_DEMO: LandingVideo = {
 export const SNIPPETS: LandingVideo[] = [
   {
     id: "video-personal-and-business",
+    slug: "personal-and-business",
+    audience: "both",
     src: "/videos/snippet-1-personal-and-business.mp4",
     poster: "/videos/snippet-1-personal-and-business-poster.jpg",
     title: "Personal and Business mode",
@@ -105,6 +115,8 @@ export const SNIPPETS: LandingVideo[] = [
   },
   {
     id: "video-locked-bills",
+    slug: "locked-bills",
+    audience: "both",
     src: "/videos/snippet-2-locked-bills.mp4",
     poster: "/videos/snippet-2-locked-bills-poster.jpg",
     title: "Fixed bills stay locked",
@@ -124,6 +136,8 @@ export const SNIPPETS: LandingVideo[] = [
   },
   {
     id: "video-version-history",
+    slug: "version-history",
+    audience: "both",
     src: "/videos/snippet-3-version-history.mp4",
     poster: "/videos/snippet-3-version-history-poster.jpg",
     title: "Dated version history",
@@ -143,6 +157,8 @@ export const SNIPPETS: LandingVideo[] = [
   },
   {
     id: "video-you-decide",
+    slug: "you-decide",
+    audience: "both",
     src: "/videos/snippet-4-you-decide.mp4",
     poster: "/videos/snippet-4-you-decide-poster.jpg",
     title: "You decide every change",
@@ -164,4 +180,28 @@ export const SNIPPETS: LandingVideo[] = [
 
 export function videosFor(audience: Audience): LandingVideo[] {
   return [audience === "business" ? BUSINESS_DEMO : PERSONAL_DEMO, ...SNIPPETS];
+}
+
+export const SITE_URL = "https://livingbudget.com";
+
+export const ALL_VIDEOS: LandingVideo[] = [PERSONAL_DEMO, BUSINESS_DEMO, ...SNIPPETS];
+
+export function getVideoBySlug(slug: string): LandingVideo | undefined {
+  return ALL_VIDEOS.find((video) => video.slug === slug);
+}
+
+/** Public share link for a video, e.g. https://livingbudget.com/watch/personal. */
+export function watchUrl(slug: string): string {
+  return `${SITE_URL}/watch/${slug}`;
+}
+
+/** Search and social title for a video, taken from its VideoObject name. */
+export function videoSeoTitle(video: LandingVideo): string {
+  const name = video.schema.name;
+  return typeof name === "string" ? name : `Living Budget: ${video.title}`;
+}
+
+export function videoSeoDescription(video: LandingVideo): string {
+  const description = video.schema.description;
+  return typeof description === "string" ? description : video.caption;
 }
