@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PERSONAL_CHECKUP, personalCheckupTotal } from "@/lib/checkup-total";
+import { parseCheckupAmount } from "@/lib/checkup-amount";
 
 type Decision =
   | { kind: "pending" }
@@ -30,6 +31,7 @@ function LockIcon() {
 export function HeroCheckupPreview() {
   const [decision, setDecision] = useState<Decision>({ kind: "pending" });
   const [editing, setEditing] = useState(false);
+  const [amountError, setAmountError] = useState<string | null>(null);
   const [draft, setDraft] = useState("930.00");
 
   const activeGroceries =
@@ -43,9 +45,13 @@ export function HeroCheckupPreview() {
 
   function handleSaveCustom(e: React.FormEvent) {
     e.preventDefault();
-    const parsed = Number(draft.replace(/[^0-9.]/g, ""));
-    if (!Number.isFinite(parsed) || parsed <= 0) return;
-    const rounded = Math.round(parsed * 100) / 100;
+    const parsed = parseCheckupAmount(draft);
+    if (!parsed.ok) {
+      setAmountError(parsed.error);
+      return;
+    }
+    setAmountError(null);
+    const rounded = parsed.amount;
     setDecision({ kind: "custom", amount: rounded, version: "Version 4" });
     setEditing(false);
   }
@@ -53,6 +59,7 @@ export function HeroCheckupPreview() {
   function handleReset() {
     setDecision({ kind: "pending" });
     setEditing(false);
+    setAmountError(null);
     setDraft("930.00");
   }
 
@@ -179,10 +186,20 @@ export function HeroCheckupPreview() {
                 type="text"
                 inputMode="decimal"
                 value={draft}
-                onChange={(e) => setDraft(e.target.value)}
+                onChange={(e) => {
+                  setDraft(e.target.value);
+                  if (amountError) setAmountError(null);
+                }}
+                aria-invalid={amountError ? true : undefined}
+                aria-describedby={amountError ? "personal-amount-error" : undefined}
                 aria-label="Custom monthly groceries amount"
               />
             </label>
+            {amountError ? (
+              <p className="ed-custom-error" id="personal-amount-error" role="alert">
+                {amountError}
+              </p>
+            ) : null}
             <div className="ed-custom-btns">
               <button type="submit" className="ed-btn-accept">
                 Save my amount

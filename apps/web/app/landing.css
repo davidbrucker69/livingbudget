@@ -3313,3 +3313,207 @@ html {
     box-shadow: var(--wmf-shadow);
   }
 }
+
+/* 100A quick wins: readable text (16px body and UI, labels 14px or larger), mobile header, mobile arrow */
+.lp-wordmark-tag { font-size: 14px; }
+.lp-nav-link,
+.lp-nav-link.is-always { font-size: 16px; }
+.lp-root a.lp-btn-cream { font-size: 16px; }
+.ed-kicker { font-size: 14px; }
+.ed-hero-link { font-size: 16px; }
+.ed-hero-meta,
+.ed-hero-webapp { font-size: 16px; }
+.ed-ver-badge { font-size: 14px; }
+.ed-ledger-intro,
+.ed-proposal-why,
+.ed-status-bar { font-size: 16px; }
+.ed-row-num { font-size: 16px; }
+.ed-tag { font-size: 14px; }
+.ed-btn-accept,
+.ed-btn-outline,
+.ed-custom-label { font-size: 16px; }
+.ed-reset-link { font-size: 16px; }
+.ed-section-index { font-size: 15px; }
+.ed-step-num { font-size: 14px; }
+.ed-step p { font-size: 16px; }
+.ed-rule-num { font-size: 14px; }
+.ed-rule-item p { font-size: 16px; }
+.ed-mode-btn,
+.ed-ver-hint { font-size: 16px; }
+.ed-ver-step-code,
+.ed-ver-step-total,
+.ed-ver-detail-code,
+.ed-ver-step-title { font-size: 14px; }
+.ed-ver-row,
+.ed-ver-note { font-size: 16px; }
+.ed-delta { font-size: 14px; }
+.ed-bill-btn { font-size: 16px; }
+.ed-save-tag,
+.ed-rate-badge { font-size: 14px; }
+.ed-rate-period { font-size: 16px; }
+.ed-ext-price,
+.ed-ext-body,
+.lp-root a.ed-text-arrow,
+.ed-price-table,
+.ed-footnote { font-size: 16px; }
+.ed-footer-brand,
+.ed-footer-links,
+.ed-footer-legal { font-size: 16px; }
+.auth-interest,
+.auth-card label,
+.auth-links,
+.auth-alt,
+.auth-fine,
+.auth-back,
+.auth-footer,
+.auth-plan-switch { font-size: 16px; }
+.auth-plan-kicker { font-size: 14px; }
+.ed-soon-kicker,
+.ed-werks-kicker,
+.ed-werks-kicker a { font-size: 14px; }
+.ed-video-placeholder-label { font-size: 14px; }
+.legal-doc .legal-updated { font-size: 16px; }
+
+.ed-custom-error {
+  margin: 6px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #b42318;
+}
+
+.ed-werks-choice {
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--wmf-slate, #475569);
+}
+
+/* Trust / Security / Support strip */
+.ed-trust {
+  background: var(--wmf-sage, #f0f7f4);
+}
+.ed-trust-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.ed-trust-card {
+  background: #ffffff;
+  border: 1px solid var(--wmf-border, #e2e8f0);
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+  padding: 24px;
+}
+.ed-trust-card h3 {
+  margin: 12px 0 8px;
+  font-size: 1.2rem;
+  color: var(--ink);
+}
+.ed-trust-card p {
+  margin: 0 0 10px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #475569;
+}
+.ed-trust-card p:last-child { margin-bottom: 0; }
+.ed-trust-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #e6f0ea;
+  color: #0f5132;
+}
+.ed-trust-mail {
+  font-weight: 700;
+  color: #0f5132;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .ed-trust-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 760px) {
+  .lp-header-inner { min-height: 60px; height: auto; }
+  .lp-root a.lp-btn-ink.is-header {
+    font-size: 16px;
+    min-height: 44px;
+    padding: 0 12px;
+  }
+  .lp-nav-link.is-always {
+    min-height: 44px;
+    padding: 0 8px;
+  }
+  .lp-wordmark span:not(.lp-wordmark-icon) { font-size: 16px; }
+  .ed-kicker { font-size: 14px; }
+  .ed-hero-meta,
+  .ed-hero-webapp,
+  .ed-ledger-intro,
+  .ed-proposal-why { font-size: 16px; }
+  .ed-btn-accept,
+  .ed-btn-outline { font-size: 16px; min-height: 44px; }
+  .ed-hero-link { min-height: 44px; }
+
+  /* Mobile arrow: directly under "I am budgeting for", clear of the header divider and the pill */
+  .ed-audience-inner {
+    gap: 6px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+  .ed-audience-lead {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .ed-audience-arrow {
+    width: 24px;
+    height: 40px;
+    margin: 0 0 0 56px;
+  }
+}
+
+@media (max-width: 640px) {
+  .lp-root a.lp-btn-ink.is-header {
+    font-size: 16px;
+    padding: 0 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .lp-root a.lp-btn-ink.is-header { padding: 0 10px; }
+  .lp-wordmark { gap: 6px; }
+}
+
+/* 100A: every visible label, badge, and button at 16px or larger */
+.lp-wordmark-tag,
+.ed-kicker,
+.ed-ver-badge,
+.ed-tag,
+.ed-step-num,
+.ed-rule-num,
+.ed-ver-step-code,
+.ed-ver-step-title,
+.ed-ver-step-total,
+.ed-ver-detail-code,
+.ed-delta,
+.ed-save-tag,
+.ed-rate-badge,
+.ed-section-index,
+.ed-soon-kicker,
+.ed-werks-kicker,
+.ed-werks-kicker a,
+.auth-plan-kicker,
+.ed-video-placeholder-label,
+.ed-arrow {
+  font-size: 16px;
+}
+.lp-root a.lp-btn-ink,
+.lp-root button.lp-btn-ink,
+.lp-root a.lp-btn-outline,
+.lp-root button.lp-btn-outline {
+  font-size: 16px;
+}

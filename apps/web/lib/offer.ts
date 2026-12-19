@@ -31,7 +31,7 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     monthlyCents: 499,
     yearlyCents: 4800,
     tag: "MOST COMMON",
-    subline: "Automatic bank and card sync (coming soon; 2 accounts included, +$1.00/mo or +$12.00/yr per extra account).",
+    subline: "",
     bullets: [
       "Manual entry plus CSV, Excel, OFX, QFX, and QIF imports",
       "Automatic bank and card sync (coming soon; 2 accounts included, +$1.00/mo or +$12.00/yr per extra account)",

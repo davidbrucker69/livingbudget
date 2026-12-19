@@ -75,7 +75,7 @@ export function PricingSection({ audience }: { audience: Audience }) {
                 <p className={billing === "yearly" ? "ed-rate-save is-annual" : "ed-rate-save"}>
                   {yearlySavingsLabel(plan)}
                 </p>
-                <p className="ed-rate-sub">{plan.subline}</p>
+                {plan.subline ? <p className="ed-rate-sub">{plan.subline}</p> : null}
                 <p className="ed-rate-trial">
                   {TRIAL_PERIOD_DAYS}-day free trial, then {planPriceLabel(plan, billing)}. Cancel anytime.
                 </p>

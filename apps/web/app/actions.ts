@@ -4,25 +4,42 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createTenant, finishPasswordReset, myTenants, recordSignupInterest, requestPasswordReset, requirePostalCode, signIn, signOut, signUp, startCheckout } from "@livingbudget/core";
 import { intervalOf, publicBilling, publicPlan } from "@livingbudget/connectors";
-import { signupHref } from "@/lib/offer";
 import { messageOf, requireUser, safeNext, SESSION_COOKIE, setSession, sql } from "@/lib/server";
 import { appUrl, mailer, stripe } from "@/lib/services";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "");
 
-function signupBack(f: FormData, message: string): never {
-  const plan = publicPlan(text(f, "plan"));
-  const billing = publicBilling(text(f, "billing"));
-  const interest = text(f, "interest");
-  const path = signupHref(plan?.id, billing);
-  const q = new URLSearchParams();
-  if (interest) q.set("interest", interest);
-  q.set("error", message);
-  const join = path.includes("?") ? "&" : "?";
-  redirect(`${path}${join}${q.toString()}`);
+export interface SignUpValues {
+  name: string;
+  email: string;
+  password: string;
+  postalCode: string;
+  workspace: string;
+  terms: boolean;
 }
 
-export async function signUpAction(f: FormData) {
+export interface SignUpState {
+  error?: string;
+  values?: SignUpValues;
+}
+
+function signupValues(f: FormData): SignUpValues {
+  return {
+    name: text(f, "name"),
+    email: text(f, "email"),
+    password: text(f, "password"),
+    postalCode: text(f, "postalCode"),
+    workspace: text(f, "workspace"),
+    terms: f.get("terms") === "on",
+  };
+}
+
+function signupBack(f: FormData, message: string): SignUpState {
+  // Return the error with what the visitor typed, so the form is not cleared.
+  return { error: message, values: signupValues(f) };
+}
+
+export async function signUpAction(_prev: SignUpState, f: FormData): Promise<SignUpState> {
   const email = text(f, "email");
   const password = text(f, "password");
   const plan = publicPlan(text(f, "plan"));
@@ -34,7 +51,7 @@ export async function signUpAction(f: FormData) {
     // A taken email gets the same answer as a new one; the sign in below then decides.
     await signUp(sql(), { email, name: text(f, "name") || null, password, postalCode, requirePostalCode: true });
   } catch (e) {
-    signupBack(f, messageOf(e));
+    return signupBack(f, messageOf(e));
   }
   const s = await signIn(sql(), email, password);
   if (!s) redirect(`/signin?error=${encodeURIComponent("That email already has an account. Sign in instead.")}`);
@@ -48,7 +65,7 @@ export async function signUpAction(f: FormData) {
 
   if (!plan) redirect("/app");
 
-  if (f.get("terms") !== "on") signupBack(f, "Agree to the Terms of Service and Privacy Policy to continue.");
+  if (f.get("terms") !== "on") return signupBack(f, "Agree to the Terms of Service and Privacy Policy to continue.");
 
   let tenantId = "";
   try {
@@ -64,7 +81,7 @@ export async function signUpAction(f: FormData) {
         postalCode,
       }));
   } catch (e) {
-    signupBack(f, messageOf(e));
+    return signupBack(f, messageOf(e));
   }
 
   const stripeClient = stripe();

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BUSINESS_CHECKUP, businessCheckupTotal } from "@/lib/checkup-total";
+import { parseCheckupAmount } from "@/lib/checkup-amount";
 
 type Decision =
   | { kind: "pending" }
@@ -30,6 +31,7 @@ function LockIcon() {
 export function HeroBusinessPreview() {
   const [decision, setDecision] = useState<Decision>({ kind: "pending" });
   const [editing, setEditing] = useState(false);
+  const [amountError, setAmountError] = useState<string | null>(null);
   const [draft, setDraft] = useState("2240.00");
 
   const activeFuel =
@@ -40,9 +42,13 @@ export function HeroBusinessPreview() {
 
   function handleSaveCustom(e: React.FormEvent) {
     e.preventDefault();
-    const parsed = Number(draft.replace(/[^0-9.]/g, ""));
-    if (!Number.isFinite(parsed) || parsed <= 0) return;
-    const rounded = Math.round(parsed * 100) / 100;
+    const parsed = parseCheckupAmount(draft);
+    if (!parsed.ok) {
+      setAmountError(parsed.error);
+      return;
+    }
+    setAmountError(null);
+    const rounded = parsed.amount;
     setDecision({ kind: "custom", amount: rounded, version: "Version 2" });
     setEditing(false);
   }
@@ -50,6 +56,7 @@ export function HeroBusinessPreview() {
   function handleReset() {
     setDecision({ kind: "pending" });
     setEditing(false);
+    setAmountError(null);
     setDraft("2240.00");
   }
 
@@ -162,10 +169,20 @@ export function HeroBusinessPreview() {
                 type="text"
                 inputMode="decimal"
                 value={draft}
-                onChange={(e) => setDraft(e.target.value)}
+                onChange={(e) => {
+                  setDraft(e.target.value);
+                  if (amountError) setAmountError(null);
+                }}
+                aria-invalid={amountError ? true : undefined}
+                aria-describedby={amountError ? "business-amount-error" : undefined}
                 aria-label="Custom monthly crew fuel amount"
               />
             </label>
+            {amountError ? (
+              <p className="ed-custom-error" id="business-amount-error" role="alert">
+                {amountError}
+              </p>
+            ) : null}
             <div className="ed-custom-btns">
               <button type="submit" className="ed-btn-accept">
                 Save my amount

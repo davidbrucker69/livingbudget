@@ -22,7 +22,7 @@ const DATA: Record<Mode, VersionItem[]> = {
       version: "Version 1",
       date: "Jan 1",
       label: "Starting plan",
-      summary: "Baseline household budget built from 12 months of bank imports.",
+      summary: "Baseline household budget built from 12 months of uploaded bank CSV or Excel history.",
       note: "Rent is marked as a fixed bill. No checkup proposal can ever change it.",
       rows: [
         { name: "Rent", status: "Fixed bill", amount: "$1,850.00" },

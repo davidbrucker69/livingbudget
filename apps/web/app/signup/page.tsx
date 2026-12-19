@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { signUpAction } from "../actions";
+import { SignUpForm } from "./signup-form";
 import { ErrorNote } from "@/lib/error";
 import { AuthShell } from "../components/auth-shell";
 import {
@@ -113,56 +113,13 @@ export default async function SignUp({
       <ErrorNote error={q.error} />
 
       {plan || waitlistOnly ? (
-        <form className="stack" action={signUpAction}>
-          {inquiry ? <input type="hidden" name="interest" value={key} /> : null}
-          {plan ? (
-            <>
-              <input type="hidden" name="plan" value={plan.id} />
-              <input type="hidden" name="billing" value={billing} />
-              <input type="hidden" name="mode" value={plan.mode} />
-            </>
-          ) : null}
-          <label>
-            Your name
-            <input name="name" autoComplete="name" maxLength={120} />
-          </label>
-          <label>
-            Email
-            <input name="email" type="email" autoComplete="email" required />
-          </label>
-          <label>
-            Password (10 characters or more)
-            <input name="password" type="password" autoComplete="new-password" minLength={10} required />
-          </label>
-          <label>
-            ZIP code
-            <input name="postalCode" autoComplete="postal-code" maxLength={16} placeholder="66062" required />
-          </label>
-          {plan ? (
-            <>
-              <label>
-                {plan.mode === "business" ? "Business name" : "Household name"}
-                <input
-                  name="workspace"
-                  required
-                  maxLength={120}
-                  placeholder={plan.mode === "business" ? "Our shop" : "Our household"}
-                />
-              </label>
-              <p className="auth-workspace-kind">
-                Workspace type: <strong>{plan.mode === "business" ? "Business" : "Household"}</strong>
-                {plan.mode === "business"
-                  ? ". This matches the Business plan you chose."
-                  : ". This matches the Personal plan you chose."}
-              </p>
-              <label className="auth-terms">
-                <input type="checkbox" name="terms" required /> I agree to the{" "}
-                <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.
-              </label>
-            </>
-          ) : null}
-          <button type="submit">{waitlistOnly ? "Create my account" : "Create account and continue"}</button>
-        </form>
+        <SignUpForm
+          plan={plan?.id}
+          billing={billing}
+          mode={plan?.mode}
+          interest={inquiry ? key : undefined}
+          waitlistOnly={waitlistOnly}
+        />
       ) : (
         <p className="auth-alt">
           Already have an account? <a href="/signin">Sign in</a>

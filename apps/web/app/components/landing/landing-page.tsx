@@ -6,6 +6,7 @@ import { VersionTimelinePreview } from "./version-timeline-preview";
 import { VideoSlots } from "./video-slots";
 import { AudienceSwitch } from "./audience-switch";
 import { WerksCallout } from "./werks-callout";
+import { TrustStrip } from "./trust-strip";
 import { TRIAL_CARD_NOTE, TRIAL_CTA, TRIAL_PERIOD_DAYS, signupHref } from "@/lib/offer";
 import { videosFor, type Audience } from "@/lib/videos";
 
@@ -38,15 +39,37 @@ const SHARED_FAQS = [
     q: "How do I get my transactions in?",
     a: "Right now, type them by hand or import CSV, Excel, OFX, QFX, or QIF files with up to 12 months of history. Automatic bank and card sync is coming soon.",
   },
+  {
+    q: "Can I import my bank's CSV or Excel download while automatic bank sync is coming soon?",
+    a: "Yes. Download your transactions from your bank or card website as a CSV or Excel file (OFX, QFX, and QIF downloads work too), then import the file in Living Budget. Up to 12 months of history can come in at once, and importing the same file twice adds nothing twice.",
+  },
+  {
+    q: "Is my data secure?",
+    a: "Your password is stored only as a secure hash, never as plain text. Card details are handled by Stripe, our payment processor, and Living Budget keeps your plan and billing status, not your full card number. We do not sell your personal data.",
+  },
+  {
+    q: "Can I export or delete my data?",
+    a: "Yes. Email support@livingbudget.com to ask for a copy of your data or to delete your account and data. We delete it unless the law requires us to keep certain billing records.",
+  },
+  {
+    q: "How do I cancel, and will I be charged?",
+    a: "Sign in, open Plan and billing, and cancel. You can cancel anytime, including during the 30-day trial, and if you cancel before the trial ends you are not charged. If you cancel after a paid period has started, your paid features stay on until the end of the period you already paid for. Questions about a charge? Email support@livingbudget.com.",
+  },
 ];
 
-const BUSINESS_FAQ = {
-  q: "For businesses, does a budget update mess up estimates I already sent?",
-  a: "Estimates are coming soon and are not in Living Budget yet. When they arrive, sent estimates will stay tied to their original numbers, and new estimates can pull your updated rates when you are ready.",
-};
+const BUSINESS_FAQS = [
+  {
+    q: "For businesses, does a budget update mess up estimates I already sent?",
+    a: "No. Living Budget focuses on budgeting and cash-flow checkups, so updating your budget never changes an estimate you already sent. Full estimating, jobs, scheduling, invoicing, payments, payroll, and books live in Werks For You, where Living Budget for Business is included free.",
+  },
+  {
+    q: "Which ledger formats does Business import?",
+    a: "Business loads your books from a profit and loss by month exported from your accounting software as a CSV or Excel (.xlsx) file, with this year so far and last year. Bank and card transactions can also come in from CSV, Excel, OFX, QFX, or QIF downloads.",
+  },
+];
 
 function faqsFor(audience: Audience) {
-  return audience === "business" ? [...SHARED_FAQS, BUSINESS_FAQ] : SHARED_FAQS;
+  return audience === "business" ? [...SHARED_FAQS, ...BUSINESS_FAQS] : SHARED_FAQS;
 }
 
 function jsonLd(audience: Audience, path: string) {
@@ -275,6 +298,8 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
             <PricingSection audience={audience} />
           </div>
         </section>
+
+        <TrustStrip audience={audience} />
 
         <section className="ed-section" id="faq">
           <div className="ed-wrap ed-faq-grid">

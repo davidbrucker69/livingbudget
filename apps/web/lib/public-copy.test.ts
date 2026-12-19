@@ -4,6 +4,7 @@ import { PUBLIC_PLANS, yearlySavingsLabel } from "./offer";
 
 const PUBLIC_FILES = [
   "apps/web/app/components/landing/werks-callout.tsx",
+  "apps/web/app/components/landing/trust-strip.tsx",
   "apps/web/app/components/landing/landing-page.tsx",
   "apps/web/app/components/landing/pricing-section.tsx",
   "apps/web/app/business/page.tsx",
@@ -42,7 +43,7 @@ describe("public Business copy", () => {
     const privacy = readFileSync("apps/web/app/privacy/page.tsx", "utf8");
     const terms = readFileSync("apps/web/app/terms/page.tsx", "utf8");
     expect(privacy).toContain("Your email address, your ZIP or postal code, your name if you give it, and your");
-    const signup = readFileSync("apps/web/app/signup/page.tsx", "utf8");
+    const signup = readFileSync("apps/web/app/signup/page.tsx", "utf8") + readFileSync("apps/web/app/signup/signup-form.tsx", "utf8");
     expect(signup).toContain('name="postalCode"');
     expect(signup).toContain("required");
     expect(signup).not.toContain("Used only for anonymous regional spending totals.");
@@ -78,5 +79,22 @@ describe("public Business copy", () => {
     }
     const settings = readFileSync("apps/web/app/app/[tenant]/settings/page.tsx", "utf8");
     expect(settings).not.toContain("Used only for anonymous regional spending totals.");
+  });
+
+  it("applies the 100A copy fixes without dashes or Personal Werks mentions", () => {
+    const personal = PUBLIC_PLANS.find((plan) => plan.id === "personal")!;
+    expect(personal.subline).toBe("");
+    expect(personal.bullets.filter((b) => b.startsWith("Automatic bank and card sync")).length).toBe(1);
+    const timeline = readFileSync("apps/web/app/components/landing/version-timeline-preview.tsx", "utf8");
+    expect(timeline).not.toContain("bank imports");
+    expect(timeline).toContain("12 months of uploaded bank CSV or Excel history");
+    const landing = readFileSync("apps/web/app/components/landing/landing-page.tsx", "utf8");
+    expect(landing).not.toContain("Estimates are coming soon");
+    const trust = readFileSync("apps/web/app/components/landing/trust-strip.tsx", "utf8");
+    expect(trust).toContain("support@livingbudget.com");
+    for (const file of [...PUBLIC_FILES, "apps/web/app/signup/signup-form.tsx"]) {
+      const text = readFileSync(file, "utf8");
+      expect(text, file).not.toMatch(/[\u2013\u2014]/);
+    }
   });
 });
