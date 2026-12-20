@@ -95,12 +95,12 @@ export class Stripe {
     return this.secretKey.startsWith("sk_test_") || this.secretKey.startsWith("rk_test_");
   }
 
-  async request<T = Record<string, unknown>>(method: "GET" | "POST", path: string, params: Record<string, unknown> = {}, idempotencyKey?: string): Promise<T> {
+  async request<T = Record<string, unknown>>(method: "GET" | "POST" | "DELETE", path: string, params: Record<string, unknown> = {}, idempotencyKey?: string): Promise<T> {
     const q = formEncode(params).join("&");
     const headers: Record<string, string> = { authorization: `Bearer ${this.secretKey}`, "stripe-version": "2025-03-31.basil" };
     let url = `https://api.stripe.com${path}`;
     let body: string | undefined;
-    if (method === "GET") url += q ? `?${q}` : "";
+    if (method !== "POST") url += q ? `?${q}` : "";
     else {
       headers["content-type"] = "application/x-www-form-urlencoded";
       body = q;

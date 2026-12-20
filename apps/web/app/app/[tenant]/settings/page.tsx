@@ -1,4 +1,5 @@
-import { canChangeDataSharing, dataSharing, tenantPostalCode } from "@livingbudget/core";
+import { canChangeDataSharing, canExportTenant, dataSharing, tenantPostalCode } from "@livingbudget/core";
+import { closeTenantAction } from "@/app/account/actions";
 import { saveDataSharing, savePostalCode } from "../money-actions";
 import { ErrorNote } from "@/lib/error";
 import { inTenant } from "@/lib/server";
@@ -6,10 +7,13 @@ import { inTenant } from "@/lib/server";
 export default async function SettingsPage({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ error?: string; note?: string }> }) {
   const { tenant } = await params;
   const q = await searchParams;
-  const { sharing, canChange, postalCode } = await inTenant(tenant, async (tx, c) => ({
+  const { sharing, canChange, postalCode, canExport, owner, name } = await inTenant(tenant, async (tx, c) => ({
     sharing: await dataSharing(tx),
     canChange: canChangeDataSharing(c),
     postalCode: await tenantPostalCode(tx),
+    canExport: canExportTenant(c),
+    owner: c.role === "owner",
+    name: ((await tx`SELECT name FROM tenants`)[0]?.name as string | undefined) ?? "this budget",
   }));
   return (
     <>
@@ -52,6 +56,31 @@ export default async function SettingsPage({ params, searchParams }: { params: P
           <p className="muted">Only an owner or co-owner can change this.</p>
         )}
       </div>
+      {canExport ? (
+        <div className="card">
+          <h2 id="download">Download all data</h2>
+          <p>
+            Every record in {name}, as one JSON file: accounts, categories, transactions, budgets and their versions, checkups and decisions, and the history log. <a href={`/app/${tenant}/export-all`}>Download all data</a>
+          </p>
+        </div>
+      ) : null}
+      {owner ? (
+        <div className="card">
+          <h2 id="close">Close this budget</h2>
+          <p>
+            Closing {name} deletes every record in it for everyone in it. Any paid plan is canceled right away with no further charges, and bank links are removed. This cannot be undone, so download the data first if you want a copy.
+          </p>
+          <form className="stack" action={closeTenantAction.bind(null, tenant)}>
+            <label>
+              Your password
+              <input name="password" type="password" autoComplete="current-password" required />
+            </label>
+            <button type="submit" className="danger">
+              Close and delete {name}
+            </button>
+          </form>
+        </div>
+      ) : null}
       <p>
         <a href={`/app/${tenant}`}>Back to your budget</a>
       </p>

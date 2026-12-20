@@ -89,8 +89,10 @@ export default function PrivacyPage() {
 
       <h2>Keeping and deleting your data</h2>
       <p>
-        We keep your data while your account is open. You can ask us to delete your account and
-        your data at any time by emailing{" "}
+        We keep your data while your account is open. You can download a copy of your data and
+        delete your account yourself at any time from My account after you sign in. Deleting your
+        account deletes the budgets you own and their data. You can also ask us to delete your
+        account and your data by emailing{" "}
         <a href="mailto:support@livingbudget.com">support@livingbudget.com</a>. We will delete it
         unless the law requires us to keep certain billing records.
       </p>
