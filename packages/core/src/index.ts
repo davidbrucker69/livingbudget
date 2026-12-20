@@ -26,3 +26,4 @@ export * from "./alerts.js";
 export * from "./bills.js";
 export * from "./goals.js";
 export * from "./transactions.js";
+export * from "./rules.js";

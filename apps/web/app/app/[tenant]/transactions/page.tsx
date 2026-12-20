@@ -25,6 +25,9 @@ export default async function Transactions({ params, searchParams }: { params: P
   return (
     <>
       <h1>Transactions</h1>
+      <p className="muted">
+        <a href={`/app/${tenant}/rules`}>Category rules</a> sort new transactions for you.
+      </p>
       <ErrorNote error={q.error} />
       {q.note ? <p className="note">{q.note.slice(0, 200)}</p> : null}
       <p>
