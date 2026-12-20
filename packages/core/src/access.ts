@@ -15,12 +15,14 @@ export type Feature =
   | "shared_members"
   | "business_budget"
   | "multi_entity"
-  | "assistant_connector";
+  | "assistant_connector"
+  | "alerts";
 
 // The assistant connector is on for every plan: through it a tool only does what the plan
 // already allows in the app (connector scope, 12/17/2026). A feature switch can turn it off.
 const FREE: Feature[] = ["manual_setup", "file_import", "checkup", "versions", "locked_commitments", "assistant_connector"];
-const PERSONAL: Feature[] = [...FREE, "bank_link", "scheduled_reviews", "explanations", "shared_members"];
+// Alerts and notices are Paid (spec feature table).
+const PERSONAL: Feature[] = [...FREE, "bank_link", "scheduled_reviews", "explanations", "shared_members", "alerts"];
 const BUSINESS: Feature[] = [...PERSONAL, "business_budget"];
 
 /** What each plan opens. Entitlements are the only source of truth; a feature switch can still turn one off. */
