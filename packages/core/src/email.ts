@@ -3,6 +3,7 @@ import { withTenant, type Sql } from "@livingbudget/db";
 import { simpleMail, type Mailer } from "@livingbudget/connectors";
 import { hashPassword, tokenHash } from "./auth.js";
 import { badInput } from "./errors.js";
+import { noticeFooter, noticeRecipients } from "./alerts.js";
 
 // Email: password reset links and the scheduled checkup notice. Neither carries an amount,
 // a payee or an account number; the person reads the details after signing in.
@@ -48,7 +49,7 @@ export async function notifyCheckupReady(sql: Sql, mailer: Mailer, tenantId: str
   const info = await withTenant(sql, { tenantId }, async (tx) => {
     const [b] = await tx`SELECT b.name, b.mode, t.name AS tenant FROM budgets b JOIN tenants t ON t.id = b.tenant_id WHERE b.id = ${budgetId}`;
     const [n] = await tx`SELECT count(*)::int AS n FROM proposals WHERE budget_id = ${budgetId} AND status = 'open'`;
-    const people = await tx`SELECT email, name FROM lb_checkup_recipients()`;
+    const people = await noticeRecipients(tx, "checkup_ready");
     return b ? { budget: b.name as string, mode: b.mode as string, tenant: b.tenant as string, open: Number(n!.n), people } : null;
   });
   if (!info || info.open === 0) return 0;
@@ -57,18 +58,19 @@ export async function notifyCheckupReady(sql: Sql, mailer: Mailer, tenantId: str
   const what = info.open === 1 ? "1 suggestion" : `${info.open} suggestions`;
   let sent = 0;
   for (const p of info.people) {
-    const r = await mailer.send(
-      simpleMail(
-        p.email as string,
-        `Your checkup is ready: ${what} for ${info.budget}`,
-        [
-          p.name ? `Hi ${String(p.name).slice(0, 60)},` : "Hi,",
-          `The scheduled checkup of ${info.budget} (${info.tenant}) has ${what} waiting. Nothing changes until you accept, edit or decline each one.`,
-          "You get this because scheduled checkups are on for this budget. Turn them off on the budget page.",
-        ],
-        { label: "Open the checkup", url },
-      ),
+    const foot = noticeFooter(appUrl, p.userId, tenantId, "checkup_ready");
+    const mail = simpleMail(
+      p.email,
+      `Your checkup is ready: ${what} for ${info.budget}`,
+      [
+        p.name ? `Hi ${String(p.name).slice(0, 60)},` : "Hi,",
+        `The scheduled checkup of ${info.budget} (${info.tenant}) has ${what} waiting. Nothing changes until you accept, edit or decline each one.`,
+        "You get this because scheduled checkups are on for this budget. Turn them off on the budget page.",
+        foot.line,
+      ],
+      { label: "Open the checkup", url },
     );
+    const r = await mailer.send(foot.url ? { ...mail, unsubscribeUrl: foot.url } : mail);
     if (r === "sent") sent += 1;
   }
   return sent;

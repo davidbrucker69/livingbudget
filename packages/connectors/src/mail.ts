@@ -8,6 +8,8 @@ export interface Mail {
   subject: string;
   text: string;
   html?: string;
+  /** A link that turns this kind of email off; sent as List-Unsubscribe (one click). */
+  unsubscribeUrl?: string;
 }
 
 export interface Mailer {
@@ -39,6 +41,7 @@ export class SendGridMailer implements Mailer {
         content,
         // Sign in links must not be rewritten by click tracking.
         tracking_settings: { click_tracking: { enable: false, enable_text: false } },
+        ...(m.unsubscribeUrl ? { headers: { "List-Unsubscribe": `<${m.unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } } : {}),
       }),
     });
     if (!res.ok) throw new Error(`SendGrid ${res.status}`);
