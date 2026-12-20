@@ -20,7 +20,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           Living Budget
         </a>
         <nav>
-          <a href="/app">My budgets</a>
+          <a href="/app">My budgets</a> <a href="/account">My account</a>
         </nav>
       </header>
       <main>{children}</main>

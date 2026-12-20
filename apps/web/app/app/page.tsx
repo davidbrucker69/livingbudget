@@ -7,7 +7,7 @@ import { requireUser, sql } from "@/lib/server";
 export default async function MyBudgets({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; plan?: string; billing?: string }>;
+  searchParams: Promise<{ error?: string; plan?: string; billing?: string; note?: string }>;
 }) {
   const { userId } = await requireUser();
   const q = await searchParams;
@@ -19,6 +19,7 @@ export default async function MyBudgets({
     <>
       <h1>My budgets</h1>
       <ErrorNote error={q.error} />
+      {q.note ? <p className="note">{q.note.slice(0, 200)}</p> : null}
       {plan && billing ? (
         <p className="note">
           Chosen plan: {plan.name}, {billing}. After you start this {plan.mode === "business" ? "business" : "household"}, checkout opens for the 30-day trial.
