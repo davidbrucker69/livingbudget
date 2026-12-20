@@ -9,12 +9,18 @@ export function SignUpForm({
   mode,
   interest,
   waitlistOnly,
+  next,
+  email,
 }: {
   plan?: string;
   billing?: string;
   mode?: "personal" | "business";
   interest?: string;
   waitlistOnly: boolean;
+  /** Where to go after the account is made, such as an invite link. */
+  next?: string;
+  /** An email to start with, such as the one an invite was sent to. */
+  email?: string;
 }) {
   const [state, run, pending] = useActionState<SignUpState, FormData>(signUpAction, {});
   const v = state.values;
@@ -39,6 +45,7 @@ export function SignUpForm({
       ) : null}
       <form className="stack" action={run} key={attempt}>
         {interest ? <input type="hidden" name="interest" value={interest} /> : null}
+        {next ? <input type="hidden" name="next" value={next} /> : null}
         {plan ? (
           <>
             <input type="hidden" name="plan" value={plan} />
@@ -52,7 +59,7 @@ export function SignUpForm({
         </label>
         <label>
           Email
-          <input name="email" type="email" autoComplete="email" required defaultValue={v?.email ?? ""} />
+          <input name="email" type="email" autoComplete="email" required defaultValue={v?.email ?? email ?? ""} />
         </label>
         <label>
           Password (10 characters or more)
@@ -104,8 +111,16 @@ export function SignUpForm({
             </label>
           </>
         ) : null}
+        {next && !plan ? (
+          <label className="auth-terms">
+            <input type="checkbox" name="terms" required defaultChecked={v?.terms ?? false} />{" "}
+            <span>
+              I agree to the <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.
+            </span>
+          </label>
+        ) : null}
         <button type="submit" disabled={pending}>
-          {waitlistOnly ? "Create my account" : "Create account and continue"}
+          {waitlistOnly || next ? "Create my account" : "Create account and continue"}
         </button>
       </form>
     </>
