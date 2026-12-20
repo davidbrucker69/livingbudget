@@ -25,3 +25,4 @@ export * from "./security.js";
 export * from "./alerts.js";
 export * from "./bills.js";
 export * from "./goals.js";
+export * from "./transactions.js";

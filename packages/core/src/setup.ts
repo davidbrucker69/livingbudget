@@ -82,10 +82,10 @@ export async function setCommitmentLock(tx: Tx, c: Caller, commitmentId: string,
 export async function monthTransactions(tx: Tx, month: string) {
   if (!/^\d{4}-\d{2}$/.test(month)) throw badInput("Pick a month.");
   return tx`SELECT t.id, to_char(t.posted_date, 'YYYY-MM-DD') AS date, t.payee, t.amount_cents, t.transfer, t.one_time,
-      t.category_id, c.name AS category, a.name AS account
+      t.category_id, c.name AS category, a.name AS account, t.account_id, t.source, t.note, t.split_of, t.split_total_cents
     FROM transactions t JOIN accounts a ON a.id = t.account_id LEFT JOIN categories c ON c.id = t.category_id
     WHERE t.posted_date >= ${month + "-01"}::date AND t.posted_date < (${month + "-01"}::date + interval '1 month')
-    ORDER BY t.posted_date DESC, t.id`;
+    ORDER BY t.posted_date DESC, coalesce(t.split_of, t.id), t.split_of NULLS FIRST, t.id`;
 }
 
 /**
