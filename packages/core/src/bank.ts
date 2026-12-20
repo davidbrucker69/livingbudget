@@ -182,11 +182,18 @@ export async function syncConnection(sql: Sql, tenantId: string, connectionId: s
       const row = rowOf(t);
       if (!a || !row) continue;
       // The person's own category and notes stay; only what the bank says changes.
-      const u = await tx`UPDATE transactions SET posted_date = ${row.date}, amount_cents = ${row.cents}, payee = ${row.payee},
-          normalized_payee = ${normalizePayee(row.payee)}
-        WHERE account_id = ${a.id as string} AND source = 'plaid' AND source_ref = ${t.transaction_id}`;
-      out.updated += u.count;
-      if (u.count) dates.push(row.date);
+      // On a split, the change in amount goes to the first part (default chosen here) and the
+      // other parts follow the date and payee.
+      const u = await tx`UPDATE transactions SET posted_date = ${row.date}, payee = ${row.payee}, normalized_payee = ${normalizePayee(row.payee)},
+          amount_cents = CASE WHEN split_total_cents IS NULL THEN ${row.cents}::bigint ELSE amount_cents + (${row.cents}::bigint - split_total_cents) END,
+          split_total_cents = CASE WHEN split_total_cents IS NULL THEN NULL ELSE ${row.cents}::bigint END
+        WHERE account_id = ${a.id as string} AND source = 'plaid' AND source_ref = ${t.transaction_id} RETURNING id`;
+      if (u.length) {
+        await tx`UPDATE transactions SET posted_date = ${row.date}, payee = ${row.payee}, normalized_payee = ${normalizePayee(row.payee)}
+          WHERE split_of IN ${tx(u.map((r) => r.id as string))}`;
+      }
+      out.updated += u.length;
+      if (u.length) dates.push(row.date);
     }
     if (changes.removed.length) {
       for (const a of accts) {
@@ -198,7 +205,7 @@ export async function syncConnection(sql: Sql, tenantId: string, connectionId: s
     if (dates.length) {
       dates.sort();
       const cand = await tx`SELECT id, account_id, to_char(posted_date, 'YYYY-MM-DD') AS d, amount_cents FROM transactions
-        WHERE (NOT transfer OR unpaired_card_payment) AND posted_date BETWEEN (${dates[0]!}::date - 3) AND (${dates[dates.length - 1]!}::date + 3)`;
+        WHERE (NOT transfer OR unpaired_card_payment) AND split_of IS NULL AND split_total_cents IS NULL AND posted_date BETWEEN (${dates[0]!}::date - 3) AND (${dates[dates.length - 1]!}::date + 3)`;
       const ids = detectTransfers(cand.map((t) => ({ id: t.id as string, accountId: t.account_id as string, postedDate: t.d as string, amountCents: t.amount_cents as bigint })));
       if (ids.size) await tx`UPDATE transactions SET transfer = true, unpaired_card_payment = false WHERE id IN ${tx([...ids])}`;
     }
