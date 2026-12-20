@@ -23,3 +23,4 @@ export * from "./members.js";
 export * from "./account.js";
 export * from "./security.js";
 export * from "./alerts.js";
+export * from "./bills.js";

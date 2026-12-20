@@ -11,12 +11,13 @@ import { personalVsActual } from "./vs-actual.js";
 // notices on Paid). Alert emails name the category and the percent of plan, never an amount
 // or a payee, like the other notices.
 
-export const NOTICE_KINDS = ["checkup_ready", "spending_alerts", "bank_alerts"] as const;
+export const NOTICE_KINDS = ["checkup_ready", "spending_alerts", "bank_alerts", "bill_reminders"] as const;
 export type NoticeKind = (typeof NOTICE_KINDS)[number];
 export const NOTICE_LABELS: Record<NoticeKind, string> = {
   checkup_ready: "A scheduled checkup has suggestions",
   spending_alerts: "A category nears or goes over its plan",
   bank_alerts: "A bank link needs you to sign in again",
+  bill_reminders: "A bill is due in the next few days",
 };
 export const THRESHOLDS = [75, 80, 90, 100] as const;
 // Categories that are spending; income, savings, debt payments and goals are not watched.

@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { alertTick, bankSyncTick, notifyCheckupReady, recordCronRun, scheduledTick } from "@livingbudget/core";
+import { alertTick, bankSyncTick, billReminderTick, notifyCheckupReady, recordCronRun, scheduledTick } from "@livingbudget/core";
 import { sql } from "@/lib/server";
 import { appUrl, bankDeps, mailer } from "@/lib/services";
 
@@ -20,13 +20,16 @@ export async function POST(req: Request) {
     const result = await scheduledTick(sql(), new Date(), m.live ? async ({ tenantId, budgetId }) => void (await notifyCheckupReady(sql(), m, tenantId, budgetId, appUrl())) : undefined);
     // Spending and bank alerts, only while email is on (each alert is noted once when sent).
     const alerts = m.live ? await alertTick(sql(), m, appUrl()) : null;
+    // Bill reminders, 3 days ahead, once per bill and due date.
+    const bills = m.live ? await billReminderTick(sql(), m, appUrl()) : null;
     const body = {
       ...result,
       ...(banks ? { banksSynced: banks.synced, banksFailed: banks.failed } : {}),
       ...(alerts ? { alerts: alerts.alerts, alertEmails: alerts.emails, bankAlerts: alerts.bankAlerts, alertsFailed: alerts.failed } : {}),
+      ...(bills ? { billReminders: bills.reminders, billEmails: bills.emails, billsFailed: bills.failed } : {}),
     };
     // Each run is noted for the admin health page.
-    await recordCronRun(sql(), { job: "checkups", startedAt, finishedAt: new Date(), outcome: result.failed || banks?.failed || alerts?.failed ? "failed" : "ok", counts: { ...body } });
+    await recordCronRun(sql(), { job: "checkups", startedAt, finishedAt: new Date(), outcome: result.failed || banks?.failed || alerts?.failed || bills?.failed ? "failed" : "ok", counts: { ...body } });
     return Response.json(body);
   } catch (e) {
     await recordCronRun(sql(), { job: "checkups", startedAt, finishedAt: new Date(), outcome: "failed", error: (e as Error).message ?? "error" });
