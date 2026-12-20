@@ -136,20 +136,55 @@ export async function checkupPdf(r: CheckupReport): Promise<Uint8Array> {
     w.text(r.review.summary, { size: 10, color: MUTED });
   }
 
-  // Counts
+  // Summary: most people read only this part.
+  const sm = r.summary;
   const ps = r.proposals;
-  const count = (f: (s: string) => boolean) => ps.filter((p) => f(p.status)).length;
-  const accepted = count((s) => s === "accepted" || s === "edited_accepted");
-  const declined = count((s) => s === "declined");
-  const open = count((s) => s === "open");
-  const other = ps.length - accepted - declined - open;
+  w.heading("Summary");
+  if (sm.lines.length) {
+    const cols = { planned: W - M - 200, actual: W - M - 100, diff: W - M };
+    w.need(18 + 15 * sm.lines.length);
+    let y = w.y - 9;
+    w.page.drawText(drawable(w.bold, sm.plannedIsYear ? "Plan against the books" : `Planned against actual, ${sm.period}`), { x: M, y, size: 9, font: w.bold, color: MUTED });
+    w.right(sm.plannedIsYear ? "Plan for the year" : "Planned", cols.planned, y, 9, { bold: true, color: MUTED });
+    w.right(sm.plannedIsYear ? `Books, ${sm.period}` : "Actual", cols.actual, y, 9, { bold: true, color: MUTED });
+    if (!sm.plannedIsYear) w.right("Difference", cols.diff, y, 9, { bold: true, color: MUTED });
+    w.y -= 16;
+    for (const [i, l] of sm.lines.entries()) {
+      y = w.y - 10;
+      w.page.drawText(drawable(w.font, l.label), { x: M, y, size: 10, font: w.font, color: INK });
+      w.right(usd(l.plannedCents), cols.planned, y, 10);
+      w.right(usd(l.actualCents), cols.actual, y, 10);
+      if (!sm.plannedIsYear) {
+        // Positive is better than plan: earned more, or spent less (same as the budget screen).
+        const better = i === 0 ? l.actualCents - l.plannedCents : l.plannedCents - l.actualCents;
+        w.right(`${better > 0n ? "+" : ""}${usd(better)}`, cols.diff, y, 10, { color: better < 0n ? BAD : GOOD });
+      }
+      w.y -= 15;
+      w.page.drawLine({ start: { x: M, y: w.y + 3 }, end: { x: W - M, y: w.y + 3 }, thickness: 0.5, color: LINE });
+    }
+    w.text(sm.plannedIsYear ? "The plan is for the whole year; the books are the months read so far." : "A positive difference is better than plan: more came in, or less went out.", { size: 8, color: MUTED, gap: 6 });
+    w.y -= 4;
+  }
+  const other = sm.suggested - sm.accepted - sm.declined - sm.open;
+  w.text(
+    sm.suggested === 0
+      ? "This checkup suggested no changes."
+      : `${sm.suggested === 1 ? "1 change" : `${sm.suggested} changes`} suggested: ${sm.accepted} accepted, ${sm.declined} declined, ${sm.open} waiting for a decision${other ? `, ${other} replaced or held back` : ""}.`,
+    { size: 11, bold: true, gap: 4 },
+  );
+  if (sm.accepted > 0) {
+    const sign = (c: bigint) => `${c > 0n ? "+" : ""}${usd(c)}`;
+    const [inName, outName, netName] = r.budget.mode === "personal" ? ["income", "spending, bills and savings", "Net effect on what is left"] : ["sales", "overhead", "Net effect on profit"];
+    w.text(`What you accepted moved planned ${inName} by ${sign(sm.inChangeCents)} and planned ${outName} by ${sign(sm.outChangeCents)} ${per}.`, { size: 10, gap: 4 });
+    w.need(22);
+    const label = `${netName}: `;
+    w.page.drawText(label, { x: M, y: w.y - 13, size: 13, font: w.bold, color: INK });
+    w.page.drawText(`${sign(sm.netCents)} ${per}`, { x: M + w.bold.widthOfTextAtSize(label, 13), y: w.y - 13, size: 13, font: w.bold, color: sm.netCents < 0n ? BAD : sm.netCents > 0n ? GOOD : INK });
+    w.y -= 20;
+  }
+
   w.heading("Suggested changes");
   if (ps.length === 0) w.text("This checkup found nothing to change.", { color: MUTED });
-  else
-    w.text(
-      [`${ps.length} suggested`, `${accepted} accepted`, `${declined} declined`, `${open} waiting for a decision`, ...(other ? [`${other} replaced or held back`] : [])].join(" · "),
-      { color: MUTED, gap: 8 },
-    );
 
   for (const p of ps) {
     w.need(64);

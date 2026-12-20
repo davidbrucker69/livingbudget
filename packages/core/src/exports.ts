@@ -1,9 +1,9 @@
 import type { Tx } from "@livingbudget/db";
-import { addMonths, monthLabel, type Month } from "@livingbudget/engine";
+import { addMonths, monthLabel, rangeLabel, type Month } from "@livingbudget/engine";
 import type { Cents } from "@livingbudget/money";
 import type { Caller } from "./access.js";
 import { badInput, notFound } from "./errors.js";
-import { budgetMonths, loadBudget, monthDate, personalFigures, type BudgetRow, type Figures } from "./plans.js";
+import { budgetMonths, loadBudget, monthDate, personalFigures, versionInForce, type BudgetRow, type Figures } from "./plans.js";
 
 // Read-only data for downloads: the checkup report (PDF) and the spreadsheet and CSV files.
 // Every query runs inside the caller's tenant, so row level security decides what is seen.
@@ -35,6 +35,32 @@ export interface PlanRow {
   nowCents: Cents | null;
 }
 
+export interface SummaryLine {
+  label: string;
+  plannedCents: Cents;
+  actualCents: Cents;
+}
+
+/** The top of the report: most people read only this. */
+export interface CheckupSummary {
+  /** What planned against actual covers, in words: "Sep to Nov 2026" or "Jan to Jun 2026". */
+  period: string | null;
+  /** Personal: planned and actual over the months the checkup read. Business: plan for the year and the books so far. */
+  lines: SummaryLine[];
+  /** Business: the plan line is for the whole year while actual is the months read so far. */
+  plannedIsYear: boolean;
+  suggested: number;
+  accepted: number;
+  declined: number;
+  open: number;
+  /** Accepted changes to money coming in (income, sales), per month or per year. */
+  inChangeCents: Cents;
+  /** Accepted changes to money going out (spending, savings, overhead). */
+  outChangeCents: Cents;
+  /** In change less out change: what the decisions did to what is left (personal) or to profit (business). */
+  netCents: Cents;
+}
+
 export interface CheckupReport {
   workspace: { name: string; mode: string; timezone: string };
   budget: { name: string; year: number; mode: "personal" | "business" };
@@ -51,6 +77,7 @@ export interface CheckupReport {
   per: "month" | "year";
   plan: { title: string; rows: PlanRow[] }[];
   proposals: ExportProposal[];
+  summary: CheckupSummary;
 }
 
 const big = (v: unknown): Cents | null => (v === null || v === undefined ? null : BigInt(v as string | number | bigint));
@@ -102,6 +129,7 @@ export async function checkupReport(tx: Tx, _c: Caller, reviewId: string): Promi
   const month = budget.mode === "personal" ? (params.reviewMonth ?? null) : ((r.through as string | null) ?? null);
 
   let plan: CheckupReport["plan"];
+  let linesAtCheckup: string[] = [];
   if (budget.mode === "personal") {
     const live = await personalFigures(tx, budget.id);
     const pick = month ?? budgetMonths(budget)[0]!;
@@ -121,6 +149,7 @@ export async function checkupReport(tx: Tx, _c: Caller, reviewId: string): Promi
   } else {
     const live = await businessLive(tx, budget.id);
     const before = (then as BusinessFigures | null) ?? live;
+    linesAtCheckup = Object.keys(before.overhead ?? {});
     const lineRows = (pick: "divisions" | "overhead"): PlanRow[] => {
       const a = before[pick] ?? {};
       const b = live[pick] ?? {};
@@ -142,13 +171,123 @@ export async function checkupReport(tx: Tx, _c: Caller, reviewId: string): Promi
     ];
   }
 
+  const proposals = (await proposalsOf(tx, { reviewId })).map(({ reviewId: _r, ...p }) => p);
+  const totals =
+    budget.mode === "personal"
+      ? await personalTotals(tx, budget, params as { reviewMonth?: string; engine?: { trailingMonths?: number } })
+      : await businessTotals(tx, budget, month, plan, linesAtCheckup);
   return {
     workspace: { name: t!.name as string, mode: t!.mode as string, timezone: t!.timezone as string },
     budget: { name: budget.name, year: budget.budgetYear, mode: budget.mode },
     review: { id: r.id as string, runAt: r.run_at as Date, kind: r.kind as string, month, summary: (r.summary as string | null) ?? null, versionNo },
     per: budget.mode === "personal" ? "month" : "year",
     plan,
-    proposals: (await proposalsOf(tx, { reviewId })).map(({ reviewId: _r, ...p }) => p),
+    proposals,
+    summary: { ...totals, ...decisionTotals(proposals) },
+  };
+}
+
+/** Kinds whose amounts are money coming in; every other kind with amounts is money going out. */
+const MONEY_IN = new Set(["income", "sales"]);
+
+/**
+ * Counts and the net effect of the accepted changes: each accepted change moves its line from
+ * the engine's from amount to the accepted amount (the person's own amount when they gave one).
+ */
+export function decisionTotals(ps: readonly ExportProposal[]) {
+  let inChange = 0n;
+  let outChange = 0n;
+  let accepted = 0;
+  for (const p of ps) {
+    if (p.status !== "accepted" && p.status !== "edited_accepted") continue;
+    accepted++;
+    if (p.fromCents === null || p.toCents === null) continue;
+    const moved = (p.editedToCents ?? p.toCents) - p.fromCents;
+    if (MONEY_IN.has(p.kind)) inChange += moved;
+    else outChange += moved;
+  }
+  return {
+    suggested: ps.length,
+    accepted,
+    declined: ps.filter((p) => p.status === "declined").length,
+    open: ps.filter((p) => p.status === "open").length,
+    inChangeCents: inChange,
+    outChangeCents: outChange,
+    netCents: inChange - outChange,
+  };
+}
+
+/**
+ * Personal: planned against actual over the months the checkup read (the trailing window
+ * before its review month), each month against the plan in force that month, as on screen.
+ * Default: months outside the budget year are left out, since they have no plan.
+ */
+async function personalTotals(tx: Tx, budget: BudgetRow, params: { reviewMonth?: string; engine?: { trailingMonths?: number } }) {
+  const empty = { period: null, lines: [], plannedIsYear: false };
+  if (!params.reviewMonth) return empty;
+  const n = Math.min(12, Math.max(1, Number(params.engine?.trailingMonths ?? 3)));
+  const inYear = new Set(budgetMonths(budget));
+  const window = Array.from({ length: n }, (_, i) => addMonths(params.reviewMonth!, i - n)).filter((m) => inYear.has(m));
+  if (window.length === 0) return empty;
+  const cats = await tx`SELECT id, kind FROM categories`;
+  const income = new Set(cats.filter((c) => c.kind === "income").map((c) => c.id as string));
+  const live = await personalFigures(tx, budget.id);
+  let planIn = 0n;
+  let planOut = 0n;
+  for (const m of window) {
+    const plan = ((await versionInForce(tx, budget.id, m))?.figures ?? live)[m] ?? {};
+    for (const [id, v] of Object.entries(plan)) {
+      if (income.has(id)) planIn += BigInt(v);
+      else planOut += BigInt(v);
+    }
+  }
+  const sums = await tx`SELECT category_id, sum(amount_cents)::bigint AS total FROM transactions
+    WHERE posted_date >= ${monthDate(window[0]!)} AND posted_date < ${monthDate(addMonths(window.at(-1)!, 1))}
+      AND NOT transfer AND NOT pending AND category_id IS NOT NULL
+    GROUP BY category_id`;
+  let actIn = 0n;
+  let actOut = 0n;
+  for (const r of sums) {
+    if (income.has(r.category_id as string)) actIn += r.total as bigint;
+    else actOut -= r.total as bigint;
+  }
+  return {
+    period: rangeLabel(window[0]!, window.at(-1)!),
+    lines: [
+      { label: "Income", plannedCents: planIn, actualCents: actIn },
+      { label: "Spending, bills and savings", plannedCents: planOut, actualCents: actOut },
+    ],
+    plannedIsYear: false,
+  };
+}
+
+/**
+ * Business: the plan for the year at the checkup against the books from the first month of
+ * the year through the last month the checkup read. Sales are the income accounts; overhead
+ * is the accounts mapped to the overhead lines the plan had when the checkup ran (a line an
+ * accepted change added later is left out, to match the plan it is compared with).
+ */
+async function businessTotals(tx: Tx, budget: BudgetRow, through: Month | null, plan: CheckupReport["plan"], lineIds: string[]) {
+  if (!through) return { period: null, lines: [], plannedIsYear: true };
+  const first = budgetMonths(budget)[0]!;
+  const range = { from: monthDate(first), to: monthDate(addMonths(through, 1)) };
+  const [b] = await tx`SELECT entity_id FROM budgets WHERE id = ${budget.id}`;
+  if (!b?.entity_id) return { period: null, lines: [], plannedIsYear: true };
+  const [s] = await tx`SELECT coalesce(sum(t.net_cents), 0)::bigint AS n FROM ledger_monthly_totals t JOIN ledger_accounts a ON a.id = t.account_id
+    WHERE t.entity_id = ${b!.entity_id as string} AND a.type = 'income' AND t.month >= ${range.from} AND t.month < ${range.to}`;
+  const [o] = await tx`SELECT coalesce(sum(t.net_cents), 0)::bigint AS n FROM ledger_monthly_totals t
+    WHERE t.month >= ${range.from} AND t.month < ${range.to} AND t.account_id IN (
+      SELECT m.account_id FROM budget_account_maps m
+      WHERE m.budget_id = ${budget.id} AND m.active AND m.target = 'overhead_line' AND m.target_id = ANY(${lineIds}::uuid[]))`;
+  const planned = (i: number) => plan[i]!.rows.reduce((t, r) => t + (r.atCheckupCents ?? 0n), 0n);
+  return {
+    period: rangeLabel(first, through),
+    lines: [
+      // The books keep income as credits (negative); shown as a positive amount.
+      { label: "Sales", plannedCents: planned(0), actualCents: -(s!.n as bigint) },
+      { label: "Overhead", plannedCents: planned(1), actualCents: o!.n as bigint },
+    ],
+    plannedIsYear: true,
   };
 }
 

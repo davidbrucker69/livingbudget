@@ -129,6 +129,21 @@ describe("business checkup", () => {
       ["Software", null, 2000000n],
     ]);
 
+    // Plan at the checkup against the books Jan to Jun: sales 6 x $120,000; the mapped rent 6 x $3,000.
+    expect(r.summary).toMatchObject({
+      period: "Jan to Jun 2026",
+      lines: [
+        { label: "Sales", plannedCents: 120000000n, actualCents: 72000000n },
+        { label: "Overhead", plannedCents: 2400000n, actualCents: 1800000n },
+      ],
+      plannedIsYear: true,
+      suggested: 3,
+      accepted: 2,
+      declined: 1,
+    });
+    expect(r.summary.netCents).toBe(r.summary.inChangeCents - r.summary.outChangeCents);
+    expect(r.summary.outChangeCents).toBe(2000000n);
+
     const d = await as((tx, c) => businessPlanExport(tx, c, ids.budget!));
     expect(d.entity).toBe("Made Up Landscaping LLC");
     expect(d.sales).toEqual([

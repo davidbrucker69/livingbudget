@@ -231,6 +231,22 @@ describe("downloads", () => {
       [true, "edited_accepted", 84000n, 93000n, 90000n],
     ]);
     expect(r.proposals[1]!.ruleText).toContain("Groceries averaged");
+    // Sep to Nov: income 3 x $5,000 against 3 x $5,000; out 3 x ($1,500 + $800) planned against $1,500 + $930 spent each month.
+    expect(r.summary).toEqual({
+      period: "Sep to Nov 2026",
+      lines: [
+        { label: "Income", plannedCents: 1500000n, actualCents: 1500000n },
+        { label: "Spending, bills and savings", plannedCents: 690000n, actualCents: 729000n },
+      ],
+      plannedIsYear: false,
+      suggested: 2,
+      accepted: 1,
+      declined: 0,
+      open: 0,
+      inChangeCents: 0n,
+      outChangeCents: 6000n,
+      netCents: -6000n,
+    });
     expect(r.plan).toEqual([
       {
         title: "Plan for Dec 2026",

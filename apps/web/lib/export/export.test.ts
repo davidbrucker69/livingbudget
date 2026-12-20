@@ -1,7 +1,7 @@
 import ExcelJS from "exceljs";
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
-import type { CheckupReport, PersonalBudgetExport } from "@livingbudget/core";
+import { decisionTotals, type CheckupReport, type ExportProposal, type PersonalBudgetExport } from "@livingbudget/core";
 import { fileSlug, proposalStatus } from "./labels";
 import { checkupPdf } from "./pdf";
 import { centsText, money, safeText, toCsv, toXlsx, type Table } from "./sheet";
@@ -84,8 +84,39 @@ describe("labels", () => {
   });
 });
 
+const withSummary = (r: Omit<CheckupReport, "summary">): CheckupReport => ({
+  ...r,
+  summary: {
+    period: "Sep to Nov 2026",
+    lines: [
+      { label: "Income", plannedCents: 1500000n, actualCents: 1530000n },
+      { label: "Spending, bills and savings", plannedCents: 690000n, actualCents: 720000n },
+    ],
+    plannedIsYear: false,
+    ...decisionTotals(r.proposals),
+  },
+});
+
+describe("decision totals", () => {
+  const p = (kind: string, status: string, from: bigint | null, to: bigint | null, edited: bigint | null = null): ExportProposal => ({
+    title: "t", ruleText: "r", explanation: null, kind, status, fromCents: from, toCents: to, editedToCents: edited, decidedOn: null, hold: false,
+  });
+  it("nets accepted changes: money in less money out, with the person's own amount when given", () => {
+    const t = decisionTotals([
+      p("cat", "edited_accepted", 80000n, 93000n, 90000n),
+      p("new", "accepted", 0n, 4500n),
+      p("income", "accepted", 500000n, 520000n),
+      p("cat", "declined", 30000n, 24000n),
+      p("notice", "accepted", null, null),
+      p("cat", "open", 1n, 2n),
+      p("cat", "suppressed", 1n, 2n),
+    ]);
+    expect(t).toEqual({ suggested: 7, accepted: 4, declined: 1, open: 1, inChangeCents: 20000n, outChangeCents: 14500n, netCents: 5500n });
+  });
+});
+
 describe("checkup PDF", () => {
-  const report = (n: number): CheckupReport => ({
+  const report = (n: number): CheckupReport => withSummary({
     workspace: { name: "Made Up Household", mode: "personal", timezone: "America/Chicago" },
     budget: { name: "Home 2026", year: 2026, mode: "personal" },
     review: { id: "r", runAt: new Date("2026-12-10T15:00:00Z"), kind: "manual", month: "2026-12", summary: null, versionNo: 2 },
