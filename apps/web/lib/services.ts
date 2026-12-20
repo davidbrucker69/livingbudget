@@ -1,6 +1,7 @@
 import "server-only";
 import { mailerFromEnv, plaidFromEnv, sealKeyReady, stripeFromEnv, type Mailer, type Plaid, type Stripe } from "@livingbudget/connectors";
-import type { BankDeps } from "@livingbudget/core";
+import { mailerWithFailureLog, type BankDeps } from "@livingbudget/core";
+import { sql } from "./server";
 
 // Outside services, each on only when its settings exist. Keys come from the environment
 // only and never reach a page or a log.
@@ -33,8 +34,8 @@ export function bankDeps(): BankDeps | null {
   return { plaid: p, webhookUrl: `${appUrl()}/api/webhooks/plaid` };
 }
 
-/** SendGrid when SENDGRID_API_KEY and MAIL_FROM are set; otherwise nothing is sent. */
+/** SendGrid when SENDGRID_API_KEY and MAIL_FROM are set; otherwise nothing is sent. Refused sends are noted for the admin health page. */
 export function mailer(): Mailer {
-  g.lbMailer ??= mailerFromEnv();
+  g.lbMailer ??= mailerWithFailureLog(mailerFromEnv(), sql);
   return g.lbMailer;
 }

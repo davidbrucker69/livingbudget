@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { bankSyncTick, notifyCheckupReady, scheduledTick } from "@livingbudget/core";
+import { bankSyncTick, notifyCheckupReady, recordCronRun, scheduledTick } from "@livingbudget/core";
 import { sql } from "@/lib/server";
 import { appUrl, bankDeps, mailer } from "@/lib/services";
 
@@ -11,10 +11,19 @@ export async function POST(req: Request) {
   const given = (req.headers.get("authorization") ?? "").replace(/^Bearer /, "");
   const ok = secret.length >= 32 && given.length === secret.length && timingSafeEqual(Buffer.from(given), Buffer.from(secret));
   if (!ok) return new Response("Not found", { status: 404 });
-  const deps = bankDeps();
-  const banks = deps ? await bankSyncTick(sql(), deps) : null;
-  const m = mailer();
-  // Owners and editors hear when a scheduled checkup has something to decide.
-  const result = await scheduledTick(sql(), new Date(), m.live ? async ({ tenantId, budgetId }) => void (await notifyCheckupReady(sql(), m, tenantId, budgetId, appUrl())) : undefined);
-  return Response.json(banks ? { ...result, banksSynced: banks.synced, banksFailed: banks.failed } : result);
+  const startedAt = new Date();
+  try {
+    const deps = bankDeps();
+    const banks = deps ? await bankSyncTick(sql(), deps) : null;
+    const m = mailer();
+    // Owners and editors hear when a scheduled checkup has something to decide.
+    const result = await scheduledTick(sql(), new Date(), m.live ? async ({ tenantId, budgetId }) => void (await notifyCheckupReady(sql(), m, tenantId, budgetId, appUrl())) : undefined);
+    const body = banks ? { ...result, banksSynced: banks.synced, banksFailed: banks.failed } : result;
+    // Each run is noted for the admin health page.
+    await recordCronRun(sql(), { job: "checkups", startedAt, finishedAt: new Date(), outcome: result.failed || banks?.failed ? "failed" : "ok", counts: { ...body } });
+    return Response.json(body);
+  } catch (e) {
+    await recordCronRun(sql(), { job: "checkups", startedAt, finishedAt: new Date(), outcome: "failed", error: (e as Error).message ?? "error" });
+    throw e;
+  }
 }
