@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createTenant, finishPasswordReset, myTenants, notifyNewSignup, recordSignupInterest, requestPasswordReset, requirePostalCode, signIn, signOut, signUp, startCheckout } from "@livingbudget/core";
+import { createTenant, finishPasswordReset, myTenants, notifyNewSignup, recordSignupInterest, requestPasswordReset, requirePostalCode, finishTwoStepSignIn, sendEmailConfirmation, signIn, signInStep, signOut, signUp, startCheckout } from "@livingbudget/core";
 import { intervalOf, publicBilling, publicPlan } from "@livingbudget/connectors";
 import { messageOf, requireUser, safeNext, SESSION_COOKIE, setSession, sql } from "@/lib/server";
 import { appUrl, mailer, stripe } from "@/lib/services";
@@ -59,6 +59,12 @@ export async function signUpAction(_prev: SignUpState, f: FormData): Promise<Sig
       // With a plan and Stripe on, signup goes on to Checkout; the welcome email waits for the trial to start.
       goesToCheckout: Boolean(plan && f.get("terms") === "on" && stripe()),
     });
+    // Best effort: a link to confirm the email. Never blocks signup.
+    try {
+      await sendEmailConfirmation(sql(), mailer(), createdId, appUrl());
+    } catch (e) {
+      console.error("confirm email not sent", { error: (e as Error).message });
+    }
   }
 
   const s = await signIn(sql(), email, password);
@@ -109,8 +115,33 @@ export async function signUpAction(_prev: SignUpState, f: FormData): Promise<Sig
 
 export async function signInAction(f: FormData) {
   const next = safeNext(text(f, "next"));
-  const s = await signIn(sql(), text(f, "email"), text(f, "password"));
+  const s = await signInStep(sql(), text(f, "email"), text(f, "password"));
   if (!s) redirect(`/signin?error=${encodeURIComponent("That email and password do not match.")}${next ? `&next=${encodeURIComponent(next)}` : ""}`);
+  if ("challenge" in s) {
+    // Two-step sign in: the code page finishes it. The challenge lasts 10 minutes.
+    (await cookies()).set(MFA_COOKIE, s.challenge, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/signin", maxAge: 600 });
+    redirect(`/signin/code${next ? `?next=${encodeURIComponent(next)}` : ""}`);
+  }
+  await setSession(s.token);
+  redirect(next ?? "/app");
+}
+
+const MFA_COOKIE = "lb_mfa";
+
+export async function twoStepCodeAction(f: FormData) {
+  const next = safeNext(text(f, "next"));
+  const jar = await cookies();
+  const challenge = jar.get(MFA_COOKIE)?.value ?? "";
+  const nextQ = next ? `next=${encodeURIComponent(next)}` : "";
+  let s: { token: string } | null = null;
+  try {
+    s = await finishTwoStepSignIn(sql(), challenge, text(f, "code"));
+  } catch (e) {
+    jar.delete({ name: MFA_COOKIE, path: "/signin" });
+    redirect(`/signin?error=${encodeURIComponent(messageOf(e))}${nextQ ? `&${nextQ}` : ""}`);
+  }
+  if (!s) redirect(`/signin/code?error=${encodeURIComponent("That code did not match. Try the newest code, or a recovery code.")}${nextQ ? `&${nextQ}` : ""}`);
+  jar.delete({ name: MFA_COOKIE, path: "/signin" });
   await setSession(s!.token);
   redirect(next ?? "/app");
 }

@@ -40,8 +40,8 @@ export async function signUp(sql: Sql, input: { email: string; name: string | nu
 // A fixed hash so a sign in for an unknown email takes as long as one for a known email.
 let decoy: string | null = null;
 
-/** Sign in. Returns a session token (only its hash is stored), or null for a wrong email or password. */
-export async function signIn(sql: Sql, email: string, password: string, now = new Date()): Promise<{ token: string; userId: string } | null> {
+/** The login for an email and password, or null. Takes the same time for an unknown email. */
+async function checkCredentials(sql: Sql, email: string, password: string): Promise<string | null> {
   const [row] = await sql`SELECT user_id, password_hash FROM lb_sign_in_lookup(${email.trim()})`;
   if (!row) {
     decoy ??= await hashPassword("decoy-password-not-used");
@@ -49,10 +49,49 @@ export async function signIn(sql: Sql, email: string, password: string, now = ne
     return null;
   }
   if (!(await verifyPassword(password, row.password_hash as string | null))) return null;
+  return row.user_id as string;
+}
+
+/** A new session for a login that has passed every sign in step. Only its hash is stored. */
+export async function startSession(sql: Sql, userId: string, now = new Date()): Promise<string> {
   const token = randomBytes(32).toString("base64url");
   const expires = new Date(now.getTime() + SESSION_DAYS * 86_400_000);
-  await sql`SELECT lb_session_start(${tokenHash(token)}, ${row.user_id as string}, ${expires})`;
-  return { token, userId: row.user_id as string };
+  await sql`SELECT lb_session_start(${tokenHash(token)}, ${userId}, ${expires})`;
+  return token;
+}
+
+export const sessionExpiry = (now = new Date()) => new Date(now.getTime() + SESSION_DAYS * 86_400_000);
+
+const MFA_MINUTES = 10;
+
+/**
+ * Sign in, step one. A right password gives a session, or, for a login with two-step sign in
+ * on, a short challenge that waits for the authenticator code (finishTwoStepSignIn).
+ */
+export async function signInStep(
+  sql: Sql,
+  email: string,
+  password: string,
+  now = new Date(),
+): Promise<{ userId: string; token: string } | { userId: string; challenge: string } | null> {
+  const userId = await checkCredentials(sql, email, password);
+  if (!userId) return null;
+  const [m] = await sql`SELECT lb_mfa_required(${userId}) AS on`;
+  if (m?.on) {
+    const challenge = randomBytes(32).toString("base64url");
+    await sql`SELECT lb_mfa_challenge_start(${tokenHash(challenge)}, ${userId}, ${new Date(now.getTime() + MFA_MINUTES * 60_000)})`;
+    return { userId, challenge };
+  }
+  return { userId, token: await startSession(sql, userId, now) };
+}
+
+/**
+ * Sign in with a password only. Returns a session token, or null for a wrong email or
+ * password, and also null for a login with two-step sign in on (use signInStep for those).
+ */
+export async function signIn(sql: Sql, email: string, password: string, now = new Date()): Promise<{ token: string; userId: string } | null> {
+  const r = await signInStep(sql, email, password, now);
+  return r && "token" in r ? r : null;
 }
 
 export async function resolveSession(sql: Sql, token: string): Promise<{ userId: string; tenantId: string | null } | null> {

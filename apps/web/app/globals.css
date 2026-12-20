@@ -25,7 +25,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .error { background: #fbeceb; color: var(--bad); border: 1px solid #f0c9c4; padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; }
 .note { background: #eef6f3; border: 1px solid #cfe5dd; padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; }
 .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.card h3 { font-size: 1rem; margin: 18px 0 6px; }
 .plans .card h3 { margin: 0 0 4px; }
+details summary { cursor: pointer; color: var(--accent); }
 .price { font-size: 1.5rem; font-weight: 700; }
 footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 24px; }
 @media (max-width: 600px) { th.hide, td.hide { display: none; } }
