@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { AppShell } from "./components/app-shell";
+import { ServiceWorker } from "./components/pwa";
 import "./globals.css";
 import "./landing.css";
 
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Budget", statusBarStyle: "default" },
   alternates: {
     canonical: "/",
   },
@@ -29,6 +31,7 @@ export const metadata: Metadata = {
       { url: "/icon", type: "image/png" },
     ],
     shortcut: "/icon.svg",
+    apple: [{ url: "/apple-icon", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     title: TITLE,
@@ -55,6 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={plusJakarta.variable}>
       <body>
         <AppShell>{children}</AppShell>
+        <ServiceWorker />
       </body>
     </html>
   );

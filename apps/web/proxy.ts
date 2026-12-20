@@ -24,4 +24,4 @@ export function proxy(req: NextRequest) {
   return NextResponse.redirect(to, 308);
 }
 
-export const config = { matcher: ["/((?!_next/|icon.svg|manifest.webmanifest).*)"] };
+export const config = { matcher: ["/((?!_next/|icon.svg|manifest.webmanifest|sw.js|icon-192.png|icon-512.png|icon-maskable.png|apple-icon).*)"] };

@@ -14,6 +14,8 @@ const config: NextConfig = {
     return [
       { source: "/oauth/authorize", headers: noFrames },
       { source: "/app/:tenant/decide/:token", headers: noFrames },
+      // The service worker is checked for updates on every visit.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Content-Type", value: "application/javascript; charset=utf-8" }] },
     ];
   },
   // The packages import their siblings as "./x.js" (NodeNext style); point that at the .ts file.

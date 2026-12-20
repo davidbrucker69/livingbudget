@@ -2,6 +2,7 @@ import { asUser } from "@livingbudget/db";
 import { myTenants } from "@livingbudget/core";
 import { publicBilling, publicPlan } from "@livingbudget/connectors";
 import { createTenantAction, signOutAction } from "../actions";
+import { InstallApp } from "../components/pwa";
 import { ErrorNote } from "@/lib/error";
 import { requireUser, sql } from "@/lib/server";
 
@@ -20,6 +21,7 @@ export default async function MyBudgets({
   return (
     <>
       <h1>My budgets</h1>
+      <InstallApp />
       <ErrorNote error={q.error} />
       {q.note ? <p className="note">{q.note.slice(0, 200)}</p> : null}
       {me && !me.email_confirmed_at ? (
