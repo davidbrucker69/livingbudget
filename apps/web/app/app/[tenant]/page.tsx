@@ -13,9 +13,9 @@ const KIND_LABEL: Record<string, string> = {
   goal: "Goal",
 };
 
-export default async function Household({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ error?: string; welcome?: string }> }) {
+export default async function Household({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ error?: string; welcome?: string; joined?: string }> }) {
   const { tenant } = await params;
-  const { error, welcome } = await searchParams;
+  const { error, welcome, joined } = await searchParams;
   const data = await inTenant(tenant, async (tx, c) => ({
     caller: c,
     t: (await tx`SELECT name, mode, timezone FROM tenants`)[0]!,
@@ -31,6 +31,7 @@ export default async function Household({ params, searchParams }: { params: Prom
         {welcome === "1" ? <WelcomeBanner tenant={tenant} plan={data.caller.plan} /> : null}
         <h1>{data.t.name as string}</h1>
         <ErrorNote error={error} />
+      {joined === "1" ? <p className="note">You joined {data.t.name as string}.</p> : null}
         <p className="muted">
           Plan: {data.caller.plan.replace("_", " ")}. Your role: {data.caller.role.replace("_", " ")}.
         </p>
@@ -44,6 +45,7 @@ export default async function Household({ params, searchParams }: { params: Prom
       {welcome === "1" ? <WelcomeBanner tenant={tenant} plan={data.caller.plan} /> : null}
       <h1>{data.t.name as string}</h1>
       <ErrorNote error={error} />
+      {joined === "1" ? <p className="note">You joined {data.t.name as string}.</p> : null}
       <p className="muted">
         Plan: {data.caller.plan.replace("_", " ")}. Your role: {data.caller.role.replace("_", " ")}.
       </p>
@@ -88,7 +90,7 @@ export default async function Household({ params, searchParams }: { params: Prom
             · <a href={`/app/${tenant}/import`}>Import a bank file</a> · <a href={`/app/${tenant}/transactions`}>Transactions</a>
           </>
         ) : null}{" "}
-        · <a href={`/app/${tenant}/billing`}>Plan and billing</a> · <a href={`/app/${tenant}/assistants`}>Connected assistants</a> · <a href={`/app/${tenant}/wordpress`}>WordPress</a> · <a href={`/app/${tenant}/settings`}>Account settings</a>
+        · <a href={`/app/${tenant}/billing`}>Plan and billing</a> · <a href={`/app/${tenant}/assistants`}>Connected assistants</a> · <a href={`/app/${tenant}/wordpress`}>WordPress</a> · <a href={`/app/${tenant}/people`}>People</a> · <a href={`/app/${tenant}/settings`}>Account settings</a>
       </p>
 
       <h2>Categories</h2>

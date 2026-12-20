@@ -34,6 +34,10 @@ export async function signUpAction(_prev: SignUpState, f: FormData): Promise<Sig
   const interest = text(f, "interest");
   let postalCode = "";
   let createdId: string | null = null;
+  // Joining from an invite: agree to the terms before the account is made.
+  if (!plan && safeNext(text(f, "next"))?.startsWith("/invite?") && f.get("terms") !== "on") {
+    return signupBack(f, "Agree to the Terms of Service and Privacy Policy to continue.");
+  }
   try {
     postalCode = requirePostalCode(text(f, "postalCode"));
     // A taken email gets the same answer as a new one; the sign in below then decides.
@@ -67,7 +71,7 @@ export async function signUpAction(_prev: SignUpState, f: FormData): Promise<Sig
   }
   await setSession(s.token);
 
-  if (!plan) redirect("/app");
+  if (!plan) redirect(safeNext(text(f, "next")) ?? "/app");
 
   if (f.get("terms") !== "on") return signupBack(f, "Agree to the Terms of Service and Privacy Policy to continue.");
 

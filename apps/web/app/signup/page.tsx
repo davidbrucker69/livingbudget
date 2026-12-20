@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { peekInvite } from "@livingbudget/core";
 import { SignUpForm } from "./signup-form";
+import { safeNext, sql } from "@/lib/server";
 import { ErrorNote } from "@/lib/error";
 import { AuthShell } from "../components/auth-shell";
 import {
@@ -36,7 +38,7 @@ const INTERESTS: Record<string, { title: string; body: string }> = {
 export default async function SignUp({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; interest?: string; plan?: string; billing?: string }>;
+  searchParams: Promise<{ error?: string; interest?: string; plan?: string; billing?: string; next?: string }>;
 }) {
   const q = await searchParams;
   const key = q.interest?.toLowerCase();
@@ -44,6 +46,25 @@ export default async function SignUp({
   const plan = publicPlan(q.plan);
   const billing: PublicBilling = publicBilling(q.billing) ?? "monthly";
   const waitlistOnly = !!inquiry && !plan;
+  // Joining someone's budget from an invite: a free account, no plan to pick.
+  const next = safeNext(q.next);
+  const inviteToken = next?.startsWith("/invite?t=") ? next.slice("/invite?t=".length) : null;
+  const invite = inviteToken && !plan ? await peekInvite(sql(), inviteToken) : null;
+  if (invite) {
+    return (
+      <AuthShell page="signup">
+        <h1>Create your account to join</h1>
+        <p className="auth-sub">
+          {invite.invitedByName} invited {invite.email} to {invite.tenantName}. Your own account is free.
+        </p>
+        <ErrorNote error={q.error} />
+        <SignUpForm waitlistOnly={false} next={next!} email={invite.email} />
+        <p className="auth-alt">
+          Already have an account? <a href={`/signin?next=${encodeURIComponent(next!)}`}>Sign in</a>
+        </p>
+      </AuthShell>
+    );
+  }
 
   return (
     <AuthShell page="signup">
