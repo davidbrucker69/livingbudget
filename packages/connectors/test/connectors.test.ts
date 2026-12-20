@@ -2,6 +2,7 @@ import { createHash, createHmac, generateKeyPairSync, sign } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   accountTypeOf,
+  isCardPaymentIn,
   basePrice,
   extraPrice,
   formEncode,
@@ -38,6 +39,17 @@ describe("plaid", () => {
     expect(plaidAmountCents(-2500)).toBe(250000n);
     expect(plaidAmountCents(0.1 + 0.2)).toBe(-30n);
     expect(plaidAmountCents(1999.99)).toBe(-199999n);
+  });
+
+  it("knows a payment received on a card by Plaid's label", () => {
+    const t = (amount: number, primary: string, detailed: string) => ({ amount, personal_finance_category: { primary, detailed } });
+    expect(isCardPaymentIn(t(-50, "LOAN_PAYMENTS", "LOAN_PAYMENTS_CREDIT_CARD_PAYMENT"), "credit_card")).toBe(true);
+    expect(isCardPaymentIn(t(-50, "TRANSFER_IN", "TRANSFER_IN_ACCOUNT_TRANSFER"), "credit_card")).toBe(true);
+    // The paying side, a refund, a charge, or no label at all are not.
+    expect(isCardPaymentIn(t(-50, "LOAN_PAYMENTS", "LOAN_PAYMENTS_CREDIT_CARD_PAYMENT"), "checking")).toBe(false);
+    expect(isCardPaymentIn(t(-50, "GENERAL_MERCHANDISE", "GENERAL_MERCHANDISE_SHOES"), "credit_card")).toBe(false);
+    expect(isCardPaymentIn(t(50, "LOAN_PAYMENTS", "LOAN_PAYMENTS_CREDIT_CARD_PAYMENT"), "credit_card")).toBe(false);
+    expect(isCardPaymentIn({ amount: -50, personal_finance_category: null }, "credit_card")).toBe(false);
   });
 
   it("maps account types", () => {
