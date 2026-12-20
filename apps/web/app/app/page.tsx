@@ -1,3 +1,4 @@
+import { asUser } from "@livingbudget/db";
 import { myTenants } from "@livingbudget/core";
 import { publicBilling, publicPlan } from "@livingbudget/connectors";
 import { createTenantAction, signOutAction } from "../actions";
@@ -12,6 +13,7 @@ export default async function MyBudgets({
   const { userId } = await requireUser();
   const q = await searchParams;
   const tenants = await myTenants(sql(), userId);
+  const [me] = await asUser(sql(), userId, (tx) => tx`SELECT email_confirmed_at FROM users WHERE id = ${userId}`);
   const plan = publicPlan(q.plan);
   const billing = publicBilling(q.billing);
   const defaultMode = plan?.mode ?? "personal";
@@ -20,6 +22,11 @@ export default async function MyBudgets({
       <h1>My budgets</h1>
       <ErrorNote error={q.error} />
       {q.note ? <p className="note">{q.note.slice(0, 200)}</p> : null}
+      {me && !me.email_confirmed_at ? (
+        <p className="note">
+          Please confirm your email with the link we sent you. <a href="/account#security">Send it again</a>
+        </p>
+      ) : null}
       {plan && billing ? (
         <p className="note">
           Chosen plan: {plan.name}, {billing}. After you start this {plan.mode === "business" ? "business" : "household"}, checkout opens for the 30-day trial.
