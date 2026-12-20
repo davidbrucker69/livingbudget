@@ -1,9 +1,10 @@
-import { budgetMonths, loadBudget, personalVsActual } from "@livingbudget/core";
+import { budgetMonths, listCheckups, loadBudget, personalVsActual } from "@livingbudget/core";
 import { monthLabel } from "@livingbudget/engine";
 import { changePlan, checkup, decide } from "../../actions";
 import { ErrorNote } from "@/lib/error";
 import { usd } from "@/lib/money";
 import { VERSION_REASON } from "@/lib/labels";
+import { CheckupReports, DownloadLinks } from "@/lib/downloads";
 import { ScheduleCard } from "@/lib/schedule-card";
 import { inTenant, todayIn } from "@/lib/server";
 
@@ -20,6 +21,8 @@ export default async function BudgetPage({ params, searchParams }: { params: Pro
     const month = q.month && months.includes(q.month) ? q.month : months.includes(now) ? now : months[0]!;
     return {
       caller: c,
+      timezone: t!.timezone as string,
+      checkups: await listCheckups(tx, id),
       budget,
       months,
       month,
@@ -153,6 +156,23 @@ export default async function BudgetPage({ params, searchParams }: { params: Pro
           </form>
         </>
       ) : null}
+
+      <h2>Checkup reports</h2>
+      <CheckupReports tenant={tenant} checkups={data.checkups} timezone={data.timezone} />
+
+      <h2>Download</h2>
+      <p className="muted">The plan for every month of the year, plan against actual, and every checkup change.</p>
+      <DownloadLinks
+        href={`${path}/export`}
+        csv={[
+          { table: "budget", label: "Plan by month" },
+          { table: "actual", label: "Plan vs actual" },
+          { table: "checkups", label: "Checkup changes" },
+        ]}
+      />
+      <p>
+        <a href={`/app/${tenant}/transactions`}>Transactions</a> can be downloaded from their page.
+      </p>
 
       <h2>Versions</h2>
       <table>

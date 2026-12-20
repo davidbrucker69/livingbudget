@@ -4,6 +4,10 @@ import { testDatabase, type TestDb } from "@livingbudget/db/testing";
 import {
   acceptProposal,
   activateBudget,
+  checkupReport,
+  listCheckups,
+  personalBudgetExport,
+  transactionsExport,
   categorizeTransaction,
   callerIn,
   confirmImport,
@@ -210,5 +214,60 @@ describe("personal budget", () => {
     });
     expect(r).toEqual({ out: { moved: 1 }, left: 0, rules: [{ payee_contains: "corner store" }] });
     expect(await code(as(viewer, (tx, c) => categorizeTransaction(tx, c, { transactionId: ids.account!, categoryId: null, always: false })))).toBe("FORBIDDEN");
+  });
+});
+
+describe("downloads", () => {
+  it("lists checkups newest first and reports one with the plan before and after", async () => {
+    const list = await as(viewer, (tx) => listCheckups(tx, ids.budget!));
+    expect(list).toHaveLength(3);
+    expect(list[0]!.accepted).toBe(1);
+    const r = await as(viewer, (tx, c) => checkupReport(tx, c, list[0]!.id));
+    expect(r.budget).toEqual({ name: "Home 2026", year: 2026, mode: "personal" });
+    expect(r.review).toMatchObject({ month: "2026-12", versionNo: 2, kind: "manual" });
+    expect(r.per).toBe("month");
+    expect(r.proposals.map((p) => [p.title.length > 0, p.status, p.fromCents, p.toCents, p.editedToCents])).toEqual([
+      [true, "suppressed", 0n, 4500n, null],
+      [true, "edited_accepted", 84000n, 93000n, 90000n],
+    ]);
+    expect(r.proposals[1]!.ruleText).toContain("Groceries averaged");
+    expect(r.plan).toEqual([
+      {
+        title: "Plan for Dec 2026",
+        rows: [
+          { label: "Groceries", kind: "variable", atCheckupCents: 84000n, nowCents: 90000n },
+          { label: "Rent", kind: "fixed_bill", atCheckupCents: 150000n, nowCents: 150000n },
+          { label: "Salary", kind: "income", atCheckupCents: 500000n, nowCents: 500000n },
+        ],
+      },
+    ]);
+  });
+
+  it("answers not found for a checkup outside the workspace or a made up id", async () => {
+    expect(await code(as(owner, (tx, c) => checkupReport(tx, c, "00000000-0000-0000-0000-000000000000")))).toBe("NOT_FOUND");
+    expect(await code(as(owner, (tx, c) => checkupReport(tx, c, "not an id")))).toBe("NOT_FOUND");
+  });
+
+  it("exports the budget year with plan and actual per month, and every checkup change", async () => {
+    const d = await as(viewer, (tx, c) => personalBudgetExport(tx, c, ids.budget!));
+    expect(d.months[0]).toBe("2026-01");
+    const g = d.categories.find((c) => c.name === "Groceries")!;
+    expect(g.planned[10]).toBe(80000n);
+    expect(g.planned[11]).toBe(90000n);
+    expect(g.actual[10]).toBe(93000n);
+    expect(g.actual[11]).toBe(2400n);
+    const salary = d.categories.find((c) => c.name === "Salary")!;
+    expect(salary.actual[9]).toBe(500000n);
+    expect(d.checkups.map((p) => p.status)).toEqual(["suppressed", "edited_accepted", "suppressed", "replaced", "declined", "replaced"]);
+  });
+
+  it("exports transactions for a range of months, oldest first, and refuses a bad range", async () => {
+    const rows = await as(viewer, (tx, c) => transactionsExport(tx, c, "2026-09", "2026-12"));
+    expect(rows).toHaveLength(17);
+    expect(rows[0]).toMatchObject({ date: "2026-09-01", payee: "ACME PAYROLL", account: "Checking", category: "Salary", amountCents: 500000n });
+    expect(rows.filter((r) => r.category === null)).toHaveLength(3);
+    expect(await as(viewer, (tx, c) => transactionsExport(tx, c, "2026-12", "2026-12"))).toHaveLength(2);
+    expect(await code(as(viewer, (tx, c) => transactionsExport(tx, c, "2026-12", "2026-01")))).toBe("BAD_INPUT");
+    expect(await code(as(viewer, (tx, c) => transactionsExport(tx, c, "2020-01", "2026-12")))).toBe("BAD_INPUT");
   });
 });

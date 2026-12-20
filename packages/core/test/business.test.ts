@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { withTenant, type Tx } from "@livingbudget/db";
 import { testDatabase, type TestDb } from "@livingbudget/db/testing";
 import { readDelimited, readProfitAndLossByMonth } from "@livingbudget/ingest";
-import { acceptBusinessProposal, callerIn, createBusinessBudget, createTenant, importBooks, declineProposal, LbError, runBusinessCheckup, signUp, type Caller } from "../src/index.js";
+import { acceptBusinessProposal, businessPlanExport, callerIn, checkupReport, createBusinessBudget, createTenant, importBooks, declineProposal, LbError, runBusinessCheckup, signUp, type Caller } from "../src/index.js";
 
 // The living business budget on a real database: books in, the lifted Werks checkup, accept
 // and decline. Company, accounts and amounts are made up.
@@ -109,6 +109,38 @@ describe("business checkup", () => {
     expect(kinds).toEqual([{ kind: "line", status: "suppressed" }]);
     // The earlier review's proposals cannot be accepted any more.
     expect(await code(as((tx, c) => acceptBusinessProposal(tx, c, p!.id as string)))).toBe("CONFLICT");
+  });
+
+  it("reports the first checkup with sales and overhead before and after, and exports the plan and books", async () => {
+    const r = await as((tx, c) => checkupReport(tx, c, run.reviewId));
+    expect(r.per).toBe("year");
+    expect(r.review).toMatchObject({ month: "2026-06", versionNo: 1 });
+    expect(r.proposals.map((p) => [p.kind, p.status, p.editedToCents])).toEqual([
+      ["sales", "accepted", null],
+      ["new", "edited_accepted", 2000000n],
+      ["line", "declined", null],
+    ]);
+    expect(r.plan[0]!.rows).toEqual([
+      { label: "Install", kind: "sales", atCheckupCents: 80000000n, nowCents: 96000000n },
+      { label: "Maintenance", kind: "sales", atCheckupCents: 40000000n, nowCents: 48000000n },
+    ]);
+    expect(r.plan[1]!.rows.map((x) => [x.label, x.atCheckupCents, x.nowCents])).toEqual([
+      ["Office rent", 2400000n, 2400000n],
+      ["Software", null, 2000000n],
+    ]);
+
+    const d = await as((tx, c) => businessPlanExport(tx, c, ids.budget!));
+    expect(d.entity).toBe("Made Up Landscaping LLC");
+    expect(d.sales).toEqual([
+      { name: "Install", cents: 96000000n },
+      { name: "Maintenance", cents: 48000000n },
+    ]);
+    expect(d.overhead.find((l) => l.name === "Office rent")).toMatchObject({ cents: 2400000n, accounts: "Office rent" });
+    const sales = d.books.accounts.find((a) => a.name === "Sales")!;
+    expect(sales.type).toBe("income");
+    expect(sales.amounts.slice(0, 7)).toEqual([12000000n, 12000000n, 12000000n, 12000000n, 12000000n, 12000000n, 0n]);
+    expect(d.books.accounts.find((a) => a.name === "Office rent")!.amounts[0]).toBe(300000n);
+    expect(d.checkups.length).toBeGreaterThanOrEqual(4);
   });
 
   it("stays closed on the Free plan", async () => {

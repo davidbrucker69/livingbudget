@@ -80,6 +80,26 @@ try {
   assert.equal(versionsAfter, versionsBefore + 1, "accepting should add exactly one version");
   step("accepted a suggestion; exactly one new version");
 
+  // Downloads: the checkup's PDF report, the budget as Excel and CSV, and the transactions.
+  const fetchLink = async (href) => {
+    const r = await page.request.get(new URL(href, base).toString());
+    assert.equal(r.status(), 200, `${href} should download`);
+    return { type: r.headers()["content-type"] ?? "", disposition: r.headers()["content-disposition"] ?? "", body: await r.body() };
+  };
+  const pdfHref = await page.getAttribute("a:text-is('PDF report') >> nth=0", "href");
+  const pdf = await fetchLink(pdfHref);
+  assert.equal(pdf.type, "application/pdf");
+  assert.equal(pdf.body.subarray(0, 5).toString(), "%PDF-");
+  const xlsx = await fetchLink(await page.getAttribute("a:text-is('Excel (.xlsx)')", "href"));
+  assert.match(xlsx.disposition, /\.xlsx"/);
+  assert.equal(xlsx.body.subarray(0, 2).toString(), "PK");
+  const planCsv = (await fetchLink(await page.getAttribute("a:text-is('Plan by month (.csv)')", "href"))).body.toString();
+  assert.match(planCsv, /Groceries,Spending,800\.00/);
+  await page.goto(`${tenantUrl}/transactions?month=2026-11`);
+  const txCsv = (await fetchLink(await page.getAttribute("a:text-is('CSV') >> nth=0", "href"))).body.toString();
+  assert.match(txCsv, /2026-11-19,KROGER #123,Checking,Groceries,-530\.00/);
+  step("downloaded the checkup PDF, the budget as Excel and CSV, and a month of transactions");
+
   await page.goto(`${tenantUrl}/billing`);
   const billingText = (await page.textContent("main")) ?? "";
   assert.ok(billingText.includes("30-day"), "billing page should explain the 30-day trial");

@@ -72,6 +72,27 @@ export default async function Transactions({ params, searchParams }: { params: P
           </tbody>
         </table>
       </div>
+      <h2>Download</h2>
+      <p>
+        {monthLabel(data.month)}:{" "}
+        <a href={`${path}/export?from=${data.month}&to=${data.month}`} download>
+          Excel (.xlsx)
+        </a>{" "}
+        ·{" "}
+        <a href={`${path}/export?from=${data.month}&to=${data.month}&format=csv`} download>
+          CSV
+        </a>
+      </p>
+      <p>
+        Twelve months to {monthLabel(data.month)}:{" "}
+        <a href={`${path}/export?from=${addMonths(data.month, -11)}&to=${data.month}`} download>
+          Excel (.xlsx)
+        </a>{" "}
+        ·{" "}
+        <a href={`${path}/export?from=${addMonths(data.month, -11)}&to=${data.month}&format=csv`} download>
+          CSV
+        </a>
+      </p>
       <p>
         <a href={`/app/${tenant}`}>Back</a>
       </p>

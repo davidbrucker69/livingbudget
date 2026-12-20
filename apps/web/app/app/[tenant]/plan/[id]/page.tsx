@@ -1,9 +1,10 @@
-import { loadBudget } from "@livingbudget/core";
+import { listCheckups, loadBudget } from "@livingbudget/core";
 import { monthLabel } from "@livingbudget/engine";
 import { businessCheckup, businessDecide } from "../../actions";
 import { ErrorNote } from "@/lib/error";
 import { usd } from "@/lib/money";
 import { VERSION_REASON } from "@/lib/labels";
+import { CheckupReports, DownloadLinks } from "@/lib/downloads";
 import { ScheduleCard } from "@/lib/schedule-card";
 import { inTenant } from "@/lib/server";
 
@@ -13,6 +14,8 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   const data = await inTenant(tenant, async (tx, c) => ({
     caller: c,
     budget: await loadBudget(tx, id, "business"),
+    timezone: (await tx`SELECT timezone FROM tenants`)[0]!.timezone as string,
+    checkups: await listCheckups(tx, id),
     divisions: await tx`SELECT name, forecast_sales_cents FROM budget_divisions WHERE budget_id = ${id} AND active ORDER BY position, id`,
     inputs: (await tx`SELECT pricing_adjustment_cents FROM business_budget_inputs WHERE budget_id = ${id}`)[0],
     lines: await tx`SELECT l.id, l.name, l.kind, l.amount_cents, string_agg(a.name, ', ' ORDER BY a.name) AS accounts
@@ -111,6 +114,21 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
           ))}
         </>
       ) : null}
+
+      <h2>Checkup reports</h2>
+      <CheckupReports tenant={tenant} checkups={data.checkups} timezone={data.timezone} />
+
+      <h2>Download</h2>
+      <p className="muted">Sales, overhead, your books by month, and every checkup change.</p>
+      <DownloadLinks
+        href={`/app/${tenant}/plan/${id}/export`}
+        csv={[
+          { table: "sales", label: "Sales" },
+          { table: "overhead", label: "Overhead" },
+          { table: "books", label: "Books by month" },
+          { table: "checkups", label: "Checkup changes" },
+        ]}
+      />
 
       <h2>Versions</h2>
       <table>
