@@ -46,3 +46,18 @@ div.row { display: flex; flex-wrap: wrap; gap: 8px; }
 a.btn-open-budget { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 20px; border-radius: 10px; background: #0f5132; color: #fff; font-size: 1rem; font-weight: 600; text-decoration: none; border: 1px solid #0f5132; }
 a.btn-open-budget:hover, a.btn-open-budget:focus-visible { background: #0c4128; border-color: #0c4128; color: #fff; }
 .billing-actions button { min-height: 44px; font-size: 1rem; border-radius: 10px; }
+
+/* Owner admin (/admin) */
+.admin-nav { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.admin-nav a[aria-current="page"] { font-weight: 600; text-decoration: none; }
+.admin-signout { margin-left: auto; }
+.admin-signout button.link { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+.admin-search { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.admin-search label { flex: 1 1 220px; }
+.admin-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 16px; }
+.admin-stat-value { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.admin-table { overflow-x: auto; margin-bottom: 16px; }
+.admin-table table { font-size: 14px; }
+.admin-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0 0 12px; }
+.admin-facts dt { color: var(--muted); }
+.admin-facts dd { margin: 0; }
