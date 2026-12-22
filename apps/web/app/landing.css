@@ -4023,3 +4023,14 @@ html {
   .bc-toggle { width: 100%; }
   .bc-toggle-btn { flex: 1; }
 }
+
+/* Give every amount field room for values like $18,500.00: name on its own line, amounts below. */
+.bc-row.is-locked, .bc-row.is-flex { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.bc-row .bc-name { grid-column: 1 / -1; }
+.bc-row.is-locked { grid-template-columns: minmax(0, 1fr) auto; }
+.bc-row.is-locked .bc-remove { grid-column: auto; justify-self: end; }
+.bc-row.is-flex .bc-remove { grid-column: 1 / -1; justify-self: start; min-height: 44px; padding-left: 0; }
+@media (max-width: 560px) {
+  .bc-row.is-locked { grid-template-columns: minmax(0, 1fr); }
+  .bc-row.is-locked .bc-remove { grid-column: 1 / -1; justify-self: start; padding-left: 0; }
+}
