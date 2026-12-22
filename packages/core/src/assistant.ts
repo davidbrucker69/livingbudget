@@ -17,13 +17,14 @@ import { tokenHash } from "./auth.js";
 // same checkup as the app. It never decides: it can ask for a decision, which makes a
 // single-use link the person opens signed in to Living Budget and confirms there.
 
-export const ASSISTANT_SCOPES = ["budget:read", "checkup:run", "decisions:request"] as const;
+export const ASSISTANT_SCOPES = ["budget:read", "checkup:run", "decisions:request", "transactions:write"] as const;
 export type AssistantScope = (typeof ASSISTANT_SCOPES)[number];
 
 export const SCOPE_LABELS: Record<AssistantScope, string> = {
-  "budget:read": "See your budgets, plan-vs-actual, checkup suggestions and budget versions",
+  "budget:read": "See your budgets, plan-vs-actual, checkup suggestions, bills, goals, alerts, transactions and budget versions",
   "checkup:run": "Run a checkup of your budget",
   "decisions:request": "Ask you to accept or decline a suggestion (you confirm in Living Budget)",
+  "transactions:write": "Add a manual transaction to an account",
 };
 
 const ACCESS_SECONDS = 3600;

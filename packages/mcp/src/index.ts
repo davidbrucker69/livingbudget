@@ -3,14 +3,19 @@ import * as z from "zod";
 import type { Sql, Tx } from "@livingbudget/db";
 import {
   LbError,
+  addTransaction,
+  alertOverview,
   asAssistant,
   budgetMonths,
   budgetsList,
   businessDrift,
   businessFigures,
   decisionStatus,
+  listBills,
+  listGoals,
   loadBudget,
   lockedByCategory,
+  monthTransactions,
   personalFigures,
   personalVsActual,
   proposalsList,
@@ -420,10 +425,253 @@ export function buildServer(deps: McpDeps, auth: AssistantAuth): McpServer {
     },
   );
 
+  server.registerTool(
+    "list_bills",
+    {
+      title: "List recurring bills",
+      description:
+        "Lists recurring bills in the connected household or business: name, category, amount, frequency, next due date, whether it is locked in the plan, and whether it is due within the next 30 days.",
+      inputSchema: z.object({}),
+      annotations: READ,
+    },
+    async () => {
+      try {
+        return ok(await run("budget:read", async (tx) => {
+          const today = await tenantToday(tx, deps);
+          const cutoff = new Date(today + "T00:00:00Z");
+          cutoff.setUTCDate(cutoff.getUTCDate() + 30);
+          const cutoffStr = cutoff.toISOString().slice(0, 10);
+          const bills = await listBills(tx, today);
+          return {
+            as_of: today,
+            bills: bills.map((b) => ({
+              id: b.id,
+              name: b.name,
+              category_id: b.categoryId,
+              category: b.category,
+              amount: money(b.amountCents),
+              frequency: b.frequency,
+              next_due: b.nextDue,
+              due_within_30_days: b.nextDue !== null && b.nextDue >= today && b.nextDue <= cutoffStr,
+              locked: b.locked,
+              starts_on: b.startsOn,
+              ends_on: b.endsOn,
+            })),
+          };
+        }));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "list_goals",
+    {
+      title: "List savings goals",
+      description:
+        "Lists savings goals in the connected household or business: target amount, saved so far, target date, recent monthly pace, and status.",
+      inputSchema: z.object({
+        include_closed: z.boolean().optional().describe("Include reached or stopped goals as well as active ones. Defaults to false."),
+      }),
+      annotations: READ,
+    },
+    async ({ include_closed }) => {
+      try {
+        return ok(await run("budget:read", async (tx) => {
+          const today = await tenantToday(tx, deps);
+          const goals = await listGoals(tx, today, { all: include_closed ?? false });
+          return {
+            as_of: today,
+            goals: goals.map((g) => ({
+              id: g.id,
+              name: g.name,
+              category_id: g.categoryId,
+              category: g.category,
+              status: g.status,
+              target: money(g.targetCents),
+              saved: money(g.savedCents),
+              remaining: money(g.targetCents > g.savedCents ? g.targetCents - g.savedCents : 0n),
+              target_date: g.targetDate,
+              started_on: g.startedOn,
+              pace_months: g.paceMonths,
+              pace: g.pace,
+            })),
+          };
+        }));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "get_alerts",
+    {
+      title: "Get spending alerts",
+      description:
+        "Returns spending alert settings and each watched category's alert threshold and percent of monthly plan spent so far.",
+      inputSchema: z.object({
+        budget_id: uuid.optional().describe("Budget id from list_budgets. If omitted, uses the first active personal budget if present."),
+        month: monthArg,
+      }),
+      annotations: READ,
+    },
+    async ({ budget_id, month }) => {
+      try {
+        return ok(await run("budget:read", async (tx, c) => {
+          const today = await tenantToday(tx, deps);
+          let resolvedBudgetId = budget_id ?? null;
+          let resolvedMonth = month ?? today.slice(0, 7);
+          if (resolvedBudgetId) {
+            const budget = await loadBudget(tx, resolvedBudgetId);
+            resolvedMonth = await monthFor(tx, budget, month, today);
+          } else {
+            const list = await budgetsList(tx);
+            const firstPersonal = list.find((b) => b.mode === "personal" && b.status === "active") ?? list.find((b) => b.mode === "personal");
+            if (firstPersonal) {
+              resolvedBudgetId = firstPersonal.id;
+              const budget = await loadBudget(tx, resolvedBudgetId);
+              resolvedMonth = await monthFor(tx, budget, month, today);
+            }
+          }
+          const overview = await alertOverview(tx, c, resolvedBudgetId, resolvedMonth);
+          return {
+            budget_id: resolvedBudgetId,
+            month: resolvedMonth,
+            alerts_enabled: overview.settings.enabled,
+            default_threshold_pct: overview.settings.thresholdPct,
+            categories: overview.rows.map((r) => ({
+              category_id: r.categoryId,
+              name: r.name,
+              choice: r.choice,
+              threshold_pct: r.thresholdPct,
+              spent_pct: r.spentPct,
+            })),
+          };
+        }));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "list_transactions",
+    {
+      title: "List transactions",
+      description:
+        "Lists transactions for a given month (defaults to the current month), with optional search filter and limit. Also returns active accounts and categories for reference.",
+      inputSchema: z.object({
+        month: monthArg,
+        search: z.string().max(120).optional().describe("Optional case-insensitive substring to filter payee, category, account, or note."),
+        limit: z.number().int().min(1).max(200).optional().describe("Maximum transactions to return (1 to 200, default 50)."),
+      }),
+      annotations: READ,
+    },
+    async ({ month, search, limit }) => {
+      try {
+        return ok(await run("budget:read", async (tx) => {
+          const today = await tenantToday(tx, deps);
+          const m = month ?? today.slice(0, 7);
+          const rows = await monthTransactions(tx, m);
+          const q = search?.trim().toLowerCase() ?? "";
+          const filtered = q
+            ? rows.filter((r) =>
+                [r.payee, r.category, r.account, r.note].some((v) => typeof v === "string" && v.toLowerCase().includes(q)),
+              )
+            : rows;
+          const cap = limit ?? 50;
+          const accounts = await tx`SELECT id, name FROM accounts WHERE active ORDER BY name, id`;
+          const categories = await tx`SELECT id, name, kind FROM categories WHERE active ORDER BY name, id`;
+          return {
+            month: m,
+            total_matching: filtered.length,
+            returned: Math.min(filtered.length, cap),
+            transactions: filtered.slice(0, cap).map((r) => ({
+              id: r.id,
+              date: r.date,
+              payee: r.payee,
+              amount: money(r.amount_cents as bigint),
+              account_id: r.account_id,
+              account: r.account,
+              category_id: r.category_id,
+              category: r.category,
+              note: r.note,
+              source: r.source,
+              transfer: Boolean(r.transfer),
+              one_time: Boolean(r.one_time),
+            })),
+            accounts: accounts.map((a) => ({ id: a.id, name: a.name })),
+            categories: categories.map((c) => ({ id: c.id, name: c.name, kind: c.kind })),
+          };
+        }));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "add_transaction",
+    {
+      title: "Add a manual transaction",
+      description:
+        "Records a manual transaction in an active account. Requires the transactions:write scope and contributor or higher role. Use negative amount_cents for an expense (for example -4500 for -$45.00) and positive for income.",
+      inputSchema: z.object({
+        payee: z.string().min(1).max(200).describe("Who the transaction was paid to or received from."),
+        amount_cents: z.number().int().refine((n) => n !== 0, "amount_cents cannot be zero").describe("Signed integer cents: negative for money out, positive for money in."),
+        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "a date as YYYY-MM-DD").optional().describe("Transaction date as YYYY-MM-DD. Defaults to today in the workspace timezone."),
+        account_id: uuid.optional().describe("Account id from list_transactions. Optional when the workspace has only one active account."),
+        category_id: uuid.optional().describe("Optional category id from list_transactions."),
+        note: z.string().max(500).optional().describe("Optional note up to 500 characters."),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    },
+    async ({ payee, amount_cents, date, account_id, category_id, note }) => {
+      try {
+        return ok(await run("transactions:write", async (tx, c) => {
+          const today = await tenantToday(tx, deps);
+          let resolvedAccountId = account_id;
+          if (!resolvedAccountId) {
+            const accounts = await tx`SELECT id, name FROM accounts WHERE active ORDER BY name, id`;
+            if (accounts.length === 1) {
+              resolvedAccountId = accounts[0]!.id as string;
+            } else if (accounts.length === 0) {
+              throw new LbError("BAD_INPUT", "No active account exists in this workspace yet. Add an account in Living Budget first.");
+            } else {
+              throw new LbError("BAD_INPUT", "This workspace has multiple accounts. Call list_transactions first and pass account_id.");
+            }
+          }
+          const resolvedDate = date ?? today;
+          const id = await addTransaction(tx, c, {
+            accountId: resolvedAccountId,
+            date: resolvedDate,
+            payee,
+            amountCents: BigInt(amount_cents),
+            categoryId: category_id ?? null,
+            note: note ?? null,
+          });
+          return {
+            transaction_id: id,
+            account_id: resolvedAccountId,
+            date: resolvedDate,
+            payee: payee.trim(),
+            amount: money(BigInt(amount_cents)),
+            category_id: category_id ?? null,
+            note: note?.trim() || null,
+          };
+        }));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
   return server;
 }
 
-/** The HTTP handler for /mcp. The caller verifies the bearer token and passes authInfo. */
+/** The HTTP handler for /api/mcp. The caller verifies the bearer token and passes authInfo. */
 export function mcpHandler(deps: McpDeps): McpHttpHandler {
   return createMcpHandler(
     ({ authInfo }) => {

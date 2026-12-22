@@ -1,16 +1,19 @@
-import { verifyAssistantToken } from "@livingbudget/core";
+import { ASSISTANT_SCOPES, verifyAssistantToken } from "@livingbudget/core";
 import { authInfoFor } from "@livingbudget/mcp";
 import { CORS, json, mcp, overLimit, preflight, resourceMetadataUrl, resourceUrl } from "@/lib/assistant";
 import { sql } from "@/lib/server";
 
-// The Living Budget MCP endpoint. Every request carries a bearer token from /oauth/token; the
-// token names one person in one household or business, and the tools act only there.
+// The Living Budget MCP endpoint (Streamable HTTP JSON-RPC 2.0). Every request carries a bearer
+// token from /oauth/token; the token names one person in one household or business, and the tools
+// act only there.
 export const dynamic = "force-dynamic";
 export const OPTIONS = preflight;
 
+const SCOPE_LIST = ASSISTANT_SCOPES.join(" ");
+
 const challenge = (description: string) =>
   json({ error: "invalid_token", error_description: description }, 401, {
-    "www-authenticate": `Bearer resource_metadata="${resourceMetadataUrl()}", error="invalid_token"`,
+    "www-authenticate": `Bearer resource_metadata="${resourceMetadataUrl()}", scope="${SCOPE_LIST}", error="invalid_token"`,
   });
 
 export async function POST(req: Request) {
@@ -25,7 +28,6 @@ export async function POST(req: Request) {
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }
 
-// Stateless: no session stream to open or close.
-const notAllowed = () => new Response("Method not allowed.", { status: 405, headers: { allow: "POST, OPTIONS", ...CORS } });
-export const GET = notAllowed;
-export const DELETE = notAllowed;
+// Stateless Streamable HTTP: no server-initiated SSE stream on GET, and DELETE closes cleanly.
+export const GET = () => new Response("Method not allowed. Send MCP JSON-RPC requests with POST.", { status: 405, headers: { allow: "POST, DELETE, OPTIONS", ...CORS } });
+export const DELETE = () => new Response(null, { status: 204, headers: CORS });

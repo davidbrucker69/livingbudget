@@ -33,7 +33,7 @@ import { authInfoFor, mcpHandler } from "../src/index.js";
 // rotation and revocation. Names and amounts are made up.
 
 const APP = "https://lb.example.test";
-const RESOURCE = `${APP}/mcp`;
+const RESOURCE = `${APP}/api/mcp`;
 const REDIRECT = "https://assistant.example.test/callback";
 const VERIFIER = "v".repeat(20) + "-verifier-made-up-for-tests-0123456789";
 
@@ -182,7 +182,7 @@ describe("sign in for an assistant", () => {
     const t = await connect(owner);
     const auth = await verifyAssistantToken(db.app, t.accessToken);
     expect(auth).toMatchObject({ userId: owner, tenantId: tenant, clientName: "Test Assistant" });
-    expect(auth!.scopes.sort()).toEqual(["budget:read", "checkup:run", "decisions:request"]);
+    expect(auth!.scopes.sort()).toEqual(["budget:read", "checkup:run", "decisions:request", "transactions:write"]);
     expect(await verifyAssistantToken(db.app, t.refreshToken)).toBeNull();
   });
 });
@@ -264,6 +264,52 @@ describe("tools", () => {
     const versions = await call(token, "list_versions", { budget_id: budget });
     expect(versions.structuredContent!.versions[0]).toMatchObject({ version: 2, reason: "accepted_proposal" });
   });
+
+  it("lists bills, goals, alerts, and transactions, and adds manual transactions with scope enforcement", async () => {
+    const bills = await call(token, "list_bills");
+    expect(bills.isError).toBeUndefined();
+    expect(Array.isArray(bills.structuredContent!.bills)).toBe(true);
+
+    const goals = await call(token, "list_goals");
+    expect(goals.isError).toBeUndefined();
+    expect(Array.isArray(goals.structuredContent!.goals)).toBe(true);
+
+    const alerts = await call(token, "get_alerts", { budget_id: budget, month: "2026-11" });
+    expect(alerts.isError).toBeUndefined();
+    expect(Array.isArray(alerts.structuredContent!.categories)).toBe(true);
+
+    const txns = await call(token, "list_transactions", { month: "2026-11", limit: 10 });
+    expect(txns.isError).toBeUndefined();
+    expect(txns.structuredContent!.accounts.length).toBeGreaterThan(0);
+
+    // Scope enforcement: read-only token cannot add_transaction
+    const readOnly = await connect(owner, ["budget:read"]);
+    const denied = await call(readOnly.accessToken, "add_transaction", { payee: "Coffee Shop", amount_cents: -550, date: "2026-12-15" });
+    expect(denied.isError).toBe(true);
+    expect(denied.content[0]!.text).toMatch(/transactions:write/);
+
+    // Viewer cannot add_transaction even with transactions:write scope
+    const v = await connect(viewer, ["budget:read", "transactions:write"]);
+    const viewerDenied = await call(v.accessToken, "add_transaction", { payee: "Coffee Shop", amount_cents: -550, date: "2026-12-15" });
+    expect(viewerDenied.isError).toBe(true);
+
+    // Owner with transactions:write succeeds
+    const accountId = txns.structuredContent!.accounts[0].id as string;
+    const added = await call(token, "add_transaction", {
+      account_id: accountId,
+      payee: "Corner Coffee",
+      amount_cents: -675,
+      date: "2026-12-15",
+      note: "Added via MCP",
+    });
+    expect(added.isError).toBeUndefined();
+    expect(added.structuredContent!.amount).toEqual({ cents: -675, display: "-$6.75" });
+
+    const decTxns = await call(token, "list_transactions", { month: "2026-12", search: "corner coffee" });
+    expect(decTxns.structuredContent!.transactions).toContainEqual(
+      expect.objectContaining({ payee: "Corner Coffee", amount: { cents: -675, display: "-$6.75" } }),
+    );
+  });
 });
 
 describe("tokens over time", () => {
@@ -321,9 +367,21 @@ describe("protocol", () => {
     expect(res.status, body).toBe(200);
     const json = JSON.parse(body.startsWith("event:") || body.startsWith("data:") ? body.split("data: ")[1]!.split("\n")[0]! : body);
     const tools = json.result.tools as { name: string; annotations: { readOnlyHint: boolean } }[];
-    expect(tools.map((x) => x.name).sort()).toEqual(
-      ["budget_vs_actual", "get_budget", "get_decision", "list_budgets", "list_suggestions", "list_versions", "request_decision", "run_checkup"],
-    );
-    expect(tools.filter((x) => x.annotations.readOnlyHint).length).toBe(6);
+    expect(tools.map((x) => x.name).sort()).toEqual([
+      "add_transaction",
+      "budget_vs_actual",
+      "get_alerts",
+      "get_budget",
+      "get_decision",
+      "list_bills",
+      "list_budgets",
+      "list_goals",
+      "list_suggestions",
+      "list_transactions",
+      "list_versions",
+      "request_decision",
+      "run_checkup",
+    ]);
+    expect(tools.filter((x) => x.annotations.readOnlyHint).length).toBe(10);
   });
 });

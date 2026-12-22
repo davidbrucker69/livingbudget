@@ -10,8 +10,8 @@ import { appUrl } from "./services";
 // itself is the authorization server.
 
 export const issuer = () => appUrl();
-export const resourceUrl = () => `${appUrl()}/mcp`;
-export const resourceMetadataUrl = () => `${appUrl()}/.well-known/oauth-protected-resource/mcp`;
+export const resourceUrl = () => `${appUrl()}/api/mcp`;
+export const resourceMetadataUrl = () => `${appUrl()}/.well-known/oauth-protected-resource/api/mcp`;
 
 /** A resource parameter names this server when it matches, ignoring one trailing slash. */
 export const isOurResource = (r: string) => r.replace(/\/$/, "") === resourceUrl();
@@ -46,7 +46,7 @@ export function authorizationServerMetadata() {
 /** The OAuth and MCP endpoints take no cookies, so any origin may call them. */
 export const CORS = {
   "access-control-allow-origin": "*",
-  "access-control-allow-methods": "GET, POST, OPTIONS",
+  "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
   "access-control-allow-headers": "authorization, content-type, mcp-protocol-version, mcp-method, mcp-name",
   "access-control-expose-headers": "www-authenticate",
   "access-control-max-age": "86400",

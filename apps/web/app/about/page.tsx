@@ -291,6 +291,7 @@ export default function AboutPage() {
             <a href="/about" aria-current="page">
               About
             </a>
+            <a href="/mcp">AI Connector (MCP)</a>
             <a href="/signin">Sign in</a>
             <a href="/signup">{TRIAL_CTA}</a>
             <a href="/privacy">Privacy</a>
