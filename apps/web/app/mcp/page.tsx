@@ -360,6 +360,7 @@ export default function McpConnectorPage() {
             <a href="/business">Business</a>
             <a href="/about">About</a>
             <a href="/tools">Free tools</a>
+            <a href="/answers">Answers</a>
             <a href="/mcp" aria-current="page">
               AI Connector (MCP)
             </a>

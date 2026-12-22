@@ -359,6 +359,7 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
             <a href="/business">Business</a>
             <a href="/about">About</a>
             <a href="/tools">Free tools</a>
+            <a href="/answers">Answers</a>
             <a href="/mcp">AI Connector (MCP)</a>
             <a href="#how-it-works">How it works</a>
             <a href="#pricing">Pricing</a>

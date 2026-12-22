@@ -1,0 +1,96 @@
+# Living Budget
+
+> Living Budget (https://livingbudget.com) is a patent pending budget for households and businesses that updates itself with your math and your OK. It compares your plan with what really happened, proposes the update with the exact math behind it, and waits for you to accept it, change it, or keep things as they are. Locked bills, such as rent, insurance, and loans, stay at their exact amounts. Founded and invented by David W. Brucker, P.E., of Kansas City.
+
+Living Budget is a web app. It runs in any phone or computer browser with nothing to download or install.
+
+## Main pages
+
+- [Home](https://livingbudget.com/): overview of Living Budget.
+- [Living Budget for Personal](https://livingbudget.com/personal): budgets for households, with locked bills and monthly checkups.
+- [Living Budget for Business](https://livingbudget.com/business): budgets for operating companies, including single-entity and multi-entity plans.
+- [About](https://livingbudget.com/about): the founder and inventor, David W. Brucker, P.E.
+- [Answers](https://livingbudget.com/answers): 40 plain-English answers to personal and business budgeting questions.
+- [Free tools](https://livingbudget.com/tools): free browser tools.
+- [Budget Checkup and Drift Calculator](https://livingbudget.com/tools/budget-checkup): free calculator that shows monthly budget drift and a proposed next budget.
+- [AI connector (MCP)](https://livingbudget.com/mcp): connect Living Budget to Claude, ChatGPT, or Grok Bot.
+- [Pricing and signup](https://livingbudget.com/signup): plans and the 30-day free trial.
+
+## Pricing
+
+- Personal: $4.99/mo or $48.00/yr. Automatic bank and card sync is coming soon; 2 accounts included, +$1.00/mo or +$12.00/yr per extra account.
+- Business Single Entity: $29.00/mo or $278.00/yr.
+- Business Multi-Entity: $59.00/mo or $566.00/yr.
+- Every paid plan starts with a 30-day free trial. A card is required. Cancel anytime.
+
+## Getting transactions in
+
+- Type transactions by hand, or import CSV, Excel, OFX, QFX, or QIF files with up to 12 months of history. Automatic bank and card sync is coming soon.
+
+## AI assistants (MCP)
+
+- Server URL: https://livingbudget.com/api/mcp
+- OAuth 2.1 with PKCE (S256) and dynamic client registration. Each connection is limited to the one workspace the person chooses.
+- 13 tools: list_budgets, get_budget, budget_vs_actual, list_suggestions, list_versions, list_bills, list_goals, get_alerts, list_transactions, run_checkup, request_decision, get_decision, add_transaction.
+- Scopes: budget:read, checkup:run, decisions:request, transactions:write.
+- An assistant cannot accept a budget change. request_decision creates a single-use 15-minute confirmation link, and the person decides in Living Budget.
+
+## Answers
+
+### Personal Budgeting
+
+- [How do I budget with irregular income?](https://livingbudget.com/answers/budget-with-irregular-income)
+- [How do I avoid double-counting credit card payments in my budget?](https://livingbudget.com/answers/avoid-double-counting-credit-card-payments)
+- [How should I split shared household expenses?](https://livingbudget.com/answers/split-shared-household-expenses)
+- [How do I save for annual and irregular bills?](https://livingbudget.com/answers/save-for-annual-and-irregular-bills)
+- [How do I reset a budget that broke in the middle of the year?](https://livingbudget.com/answers/reset-a-broken-budget-mid-year)
+- [Why does my grocery and variable spending drift from my budget?](https://livingbudget.com/answers/grocery-and-variable-spending-drift)
+- [How much buffer should I keep if I live paycheck to paycheck?](https://livingbudget.com/answers/paycheck-to-paycheck-buffer)
+- [Should I import a bank CSV or wait for automatic bank sync?](https://livingbudget.com/answers/csv-bank-imports-vs-bank-sync)
+- [How do couples budget with separate and joint accounts?](https://livingbudget.com/answers/couples-budgeting-separate-and-joint-accounts)
+- [How do I track subscriptions and recurring bills?](https://livingbudget.com/answers/track-subscriptions-and-recurring-bills)
+
+### Business and Multi-Entity
+
+- [How do I keep a business budget accurate when costs change mid-year?](https://livingbudget.com/answers/business-budget-when-costs-change-mid-year)
+- [How do I budget multiple LLCs without mixing the books?](https://livingbudget.com/answers/separate-multiple-llcs-without-mixing-books)
+- [How do I track job or division margins alongside the entity budget?](https://livingbudget.com/answers/job-and-division-margins)
+- [How do I budget for quarterly taxes and owner draws?](https://livingbudget.com/answers/budget-for-quarterly-taxes-and-owner-draws)
+- [How do I handle seasonal cash flow swings in a business budget?](https://livingbudget.com/answers/seasonal-cash-flow-swings)
+- [How do I avoid double-counting transfers between my companies?](https://livingbudget.com/answers/avoid-double-counting-intercompany-transfers)
+- [How can I compare budget versus actual each month without spreadsheets?](https://livingbudget.com/answers/compare-budget-vs-actual-monthly-without-spreadsheets)
+- [How can I give a partner or bookkeeper read-only access to my budget?](https://livingbudget.com/answers/read-only-access-for-partners-and-bookkeepers)
+- [Should I set up a single-entity budget or a multi-entity budget?](https://livingbudget.com/answers/single-entity-vs-multi-entity-budget)
+- [Should software and SaaS subscriptions be in my business budget?](https://livingbudget.com/answers/business-software-and-saas-in-the-budget)
+
+### Locked Bills and Drift
+
+- [What is a locked bill?](https://livingbudget.com/answers/what-is-a-locked-bill)
+- [Why do traditional budgets fail when one cost rises?](https://livingbudget.com/answers/why-budgets-fail-when-one-cost-rises)
+- [What is budget drift, and how do I spot it early?](https://livingbudget.com/answers/what-is-budget-drift)
+- [How do I revise next month's budget without rewriting history?](https://livingbudget.com/answers/revise-next-months-budget-without-rewriting-history)
+- [How do I keep rent, insurance, and loans untouched when I rebalance my budget?](https://livingbudget.com/answers/keep-rent-insurance-loans-untouched)
+- [Can I see the history of my budget decisions and earlier versions?](https://livingbudget.com/answers/version-history-for-budget-decisions)
+- [What happens in a monthly budget checkup?](https://livingbudget.com/answers/monthly-budget-checkup)
+- [How much buffer should I keep when variable categories spike?](https://livingbudget.com/answers/how-much-buffer-when-categories-spike)
+- [Should I cut a category or raise the budget when spending runs over?](https://livingbudget.com/answers/cut-a-category-or-raise-the-budget)
+- [How should I handle a one-time unexpected expense versus ongoing drift?](https://livingbudget.com/answers/one-time-expense-vs-ongoing-drift)
+
+### AI and Setup
+
+- [How do I connect Living Budget to Claude with MCP?](https://livingbudget.com/answers/connect-living-budget-to-claude-mcp)
+- [How do I connect Living Budget to ChatGPT with MCP?](https://livingbudget.com/answers/connect-living-budget-to-chatgpt-mcp)
+- [How do I connect Living Budget to Grok Bot with MCP?](https://livingbudget.com/answers/connect-living-budget-to-grok-bot-mcp)
+- [What can Living Budget's AI assistant tools read and add?](https://livingbudget.com/answers/ai-assistant-tools-read-and-add)
+- [How do I stay in control when an AI assistant suggests a budget change?](https://livingbudget.com/answers/stay-in-control-of-budget-changes)
+- [Do I need to download or install Living Budget?](https://livingbudget.com/answers/browser-based-setup-nothing-to-install)
+- [How much does Living Budget cost, and how does the 30-day free trial work?](https://livingbudget.com/answers/pricing-and-30-day-free-trial)
+- [How do I export my budget to PDF or Excel, and how do I close my account?](https://livingbudget.com/answers/export-pdf-excel-and-close-account)
+- [How does Living Budget protect my privacy and security?](https://livingbudget.com/answers/privacy-and-security)
+- [Can I import a CSV, or does Living Budget sync with my bank automatically?](https://livingbudget.com/answers/import-csv-vs-automatic-bank-sync)
+
+## Contact
+
+- Support: support@livingbudget.com (a real person replies within one business day)
+- [Privacy](https://livingbudget.com/privacy)
+- [Terms](https://livingbudget.com/terms)

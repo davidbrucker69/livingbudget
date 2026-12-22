@@ -10,7 +10,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   // The landing page and the account pages bring their own header and footer.
   const path = pathname.replace(/\/+$/, "") || "/";
   // Video share pages (/watch/<slug>) bring their own marketing header and footer.
-  if (SELF_FRAMED.has(path) || path === "/watch" || path.startsWith("/watch/")) {
+  // Answer hub pages (/answers and /answers/<slug>) bring their own marketing header and footer.
+  if (SELF_FRAMED.has(path) || path === "/watch" || path.startsWith("/watch/") || path === "/answers" || path.startsWith("/answers/")) {
     return <>{children}</>;
   }
   return (

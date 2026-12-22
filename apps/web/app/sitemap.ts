@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { ALL_VIDEOS, watchUrl } from "../lib/videos";
+import { ANSWERS, answerUrl } from "../lib/answers";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -39,6 +40,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
+    {
+      url: "https://livingbudget.com/answers",
+      lastModified: new Date("2026-12-21"),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    ...ANSWERS.map((a) => ({
+      url: answerUrl(a.slug),
+      lastModified: new Date("2026-12-21"),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     {
       url: "https://livingbudget.com/about",
       lastModified: new Date("2026-12-19"),
