@@ -38,12 +38,12 @@ const INTERESTS: Record<string, { title: string; body: string }> = {
 export default async function SignUp({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; interest?: string; plan?: string; billing?: string; next?: string }>;
+  searchParams: Promise<{ error?: string; interest?: string; plan?: string; mode?: string; billing?: string; next?: string }>;
 }) {
   const q = await searchParams;
   const key = q.interest?.toLowerCase();
   const inquiry = key ? INTERESTS[key] : undefined;
-  const plan = publicPlan(q.plan);
+  const plan = publicPlan(q.plan) ?? publicPlan(q.mode);
   const billing: PublicBilling = publicBilling(q.billing) ?? "monthly";
   const waitlistOnly = !!inquiry && !plan;
   // Joining someone's budget from an invite: a free account, no plan to pick.
