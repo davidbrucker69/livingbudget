@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { LanguageSwitcher } from "@/app/components/language-switcher";
+import { languageAlternates } from "@/lib/i18n";
 import { TRIAL_CTA, TRIAL_PERIOD_DAYS } from "@/lib/offer";
 import { ANSWERS, ANSWER_CATEGORIES, answerUrl } from "@/lib/answers";
 import { AnswerBrowser } from "./answer-browser";
@@ -11,7 +13,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: URL_ },
+  alternates: languageAlternates("en", "answers"),
   openGraph: { title: TITLE, description: DESCRIPTION, url: URL_, siteName: "Living Budget", type: "website" },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
@@ -161,6 +163,7 @@ export default function AnswersHubPage() {
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
           </nav>
+          <LanguageSwitcher page="answers" current="en" />
           <p className="ed-footer-legal">Patent pending.</p>
         </div>
       </footer>

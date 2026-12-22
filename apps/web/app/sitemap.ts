@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { ALL_VIDEOS, watchUrl } from "../lib/videos";
 import { ANSWERS, answerUrl } from "../lib/answers";
+import { LOCALES, LOCALE_PAGES, localeUrl, languageAlternates } from "../lib/i18n";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -88,5 +89,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly",
       priority: 0.3,
     },
-  ];
+    ...LOCALES.flatMap((locale) =>
+    LOCALE_PAGES.map((page) => ({
+      url: localeUrl(locale, page),
+      lastModified: new Date("2026-12-21"),
+      changeFrequency: "weekly" as const,
+      priority: page === "home" ? 0.8 : 0.7,
+      alternates: { languages: languageAlternates(locale, page).languages },
+    })),
+  ),
+];
 }

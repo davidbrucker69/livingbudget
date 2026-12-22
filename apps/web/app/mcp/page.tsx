@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LanguageSwitcher } from "@/app/components/language-switcher";
 import { TRIAL_CTA, TRIAL_PERIOD_DAYS } from "@/lib/offer";
 import { CopyUrlButton } from "./copy-url-button";
 
@@ -369,6 +370,7 @@ export default function McpConnectorPage() {
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
           </nav>
+          <LanguageSwitcher page="home" current="en" />
           <p className="ed-footer-legal">Patent pending.</p>
         </div>
       </footer>

@@ -1,4 +1,5 @@
 import { HeroBusinessPreview } from "./hero-business-preview";
+import { LanguageSwitcher } from "@/app/components/language-switcher";
 import { HeroCheckupPreview } from "./hero-checkup-preview";
 import { PricingSection } from "./pricing-section";
 import { StickyMobileCta } from "./sticky-mobile-cta";
@@ -369,6 +370,7 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
           </nav>
+          <LanguageSwitcher page={path === "/" ? "home" : audience === "business" ? "business" : "personal"} current="en" />
           <p className="ed-footer-legal">Patent pending.</p>
         </div>
       </footer>

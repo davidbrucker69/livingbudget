@@ -11,7 +11,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const path = pathname.replace(/\/+$/, "") || "/";
   // Video share pages (/watch/<slug>) bring their own marketing header and footer.
   // Answer hub pages (/answers and /answers/<slug>) bring their own marketing header and footer.
-  if (SELF_FRAMED.has(path) || path === "/watch" || path.startsWith("/watch/") || path === "/answers" || path.startsWith("/answers/")) {
+  if (SELF_FRAMED.has(path) || path === "/watch" || path.startsWith("/watch/") || path === "/answers" || path.startsWith("/answers/") ||
+    // Localized pages (/es, /fr, /de, /pt and their personal, business, and answers pages).
+    /^\/(es|fr|de|pt)(\/(personal|business|answers))?$/.test(path)) {
     return <>{children}</>;
   }
   return (

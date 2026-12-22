@@ -94,3 +94,12 @@ Living Budget is a web app. It runs in any phone or computer browser with nothin
 - Support: support@livingbudget.com (a real person replies within one business day)
 - [Privacy](https://livingbudget.com/privacy)
 - [Terms](https://livingbudget.com/terms)
+
+## Languages
+
+Living Budget also has pages in Spanish, French, German, and Portuguese. Each language has an overview, a Personal page, a Business page, and a page with 10 common budgeting questions and answers.
+
+- Español: [Inicio](https://livingbudget.com/es), [Personal](https://livingbudget.com/es/personal), [Empresas](https://livingbudget.com/es/business), [Preguntas y respuestas](https://livingbudget.com/es/answers)
+- Français : [Accueil](https://livingbudget.com/fr), [Particuliers](https://livingbudget.com/fr/personal), [Entreprises](https://livingbudget.com/fr/business), [Questions et réponses](https://livingbudget.com/fr/answers)
+- Deutsch: [Startseite](https://livingbudget.com/de), [Privat](https://livingbudget.com/de/personal), [Unternehmen](https://livingbudget.com/de/business), [Fragen und Antworten](https://livingbudget.com/de/answers)
+- Português: [Início](https://livingbudget.com/pt), [Pessoal](https://livingbudget.com/pt/personal), [Empresas](https://livingbudget.com/pt/business), [Perguntas e respostas](https://livingbudget.com/pt/answers)
