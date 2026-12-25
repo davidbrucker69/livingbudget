@@ -162,6 +162,8 @@ export function checkAmount(cents: Cents): void {
  * Write one category's plan from a month to the end of the budget. A month someone edited by
  * hand is left alone and marked for review, unless this is that person's own manual edit.
  * Refuses an amount under the category's locked commitments in any month it writes.
+ * "setup" is the person's whole plan from the wizard or the debt plan: it writes every month
+ * and does not mark them as edited by hand, so later accepted checkups still carry forward.
  */
 export async function applyPlan(
   tx: Tx,
@@ -170,7 +172,7 @@ export async function applyPlan(
   categoryId: string,
   from: Month,
   cents: Cents,
-  how: "manual" | "proposal",
+  how: "manual" | "proposal" | "setup",
 ): Promise<{ written: Month[]; heldForReview: Month[] }> {
   checkAmount(cents);
   const months = budgetMonths(budget).filter((m) => m >= from);
@@ -223,4 +225,25 @@ export async function activateBudget(tx: Tx, c: Caller, budgetId: string): Promi
   await tx`UPDATE budgets SET status = 'active', activated_at = now() WHERE id = ${budgetId}`;
   await audit(tx, c, "budget.activate", { type: "budget", id: budgetId }, { status: "draft" }, { status: "active" });
   return writeVersionIfMoved(tx, c, budgetId, "activation", budgetMonths(budget)[0]!);
+}
+
+/** The household's active budgets that still have a month from `from` on, soonest year first. */
+export async function openBudgets(tx: Tx, from: Month): Promise<BudgetRow[]> {
+  const rows = await tx`SELECT id FROM budgets WHERE mode = 'personal' AND status = 'active' ORDER BY budget_year, id`;
+  const all = await Promise.all(rows.map((r) => loadBudget(tx, r.id as string, "personal")));
+  return all.filter((b) => budgetMonths(b)[11]! >= from);
+}
+
+/**
+ * Set several categories' plans at once, from a month on, in every active budget that still has
+ * months left. Each budget gets one version however many amounts moved.
+ */
+export async function setPlansFrom(tx: Tx, c: Caller, from: Month, plans: readonly { categoryId: string; cents: Cents }[]): Promise<void> {
+  requireEdit(c);
+  for (const b of await openBudgets(tx, from)) {
+    const first = budgetMonths(b)[0]!;
+    const start = from > first ? from : first;
+    for (const p of plans) await applyPlan(tx, c, b, p.categoryId, start, p.cents, "setup");
+    await writeVersionIfMoved(tx, c, b.id, "manual_edit", start);
+  }
 }

@@ -16,13 +16,15 @@ export type Feature =
   | "business_budget"
   | "multi_entity"
   | "assistant_connector"
-  | "alerts";
+  | "alerts"
+  | "payoff_forecast";
 
 // The assistant connector is on for every plan: through it a tool only does what the plan
 // already allows in the app (connector scope, 12/17/2026). A feature switch can turn it off.
 const FREE: Feature[] = ["manual_setup", "file_import", "checkup", "versions", "locked_commitments", "assistant_connector"];
-// Alerts and notices are Paid (spec feature table).
-const PERSONAL: Feature[] = [...FREE, "bank_link", "scheduled_reviews", "explanations", "shared_members", "alerts"];
+// Alerts and notices are Paid (spec feature table). Default: so are the debt payoff plan and the
+// forecast (setup wizard scope, 12/25/2026). Recording debts and the wizard are on every plan.
+const PERSONAL: Feature[] = [...FREE, "bank_link", "scheduled_reviews", "explanations", "shared_members", "alerts", "payoff_forecast"];
 const BUSINESS: Feature[] = [...PERSONAL, "business_budget"];
 
 /** What each plan opens. Entitlements are the only source of truth; a feature switch can still turn one off. */
