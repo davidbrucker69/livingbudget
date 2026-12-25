@@ -13,6 +13,7 @@ Living Budget is a web app. It runs in any phone or computer browser with nothin
 - [Answers](https://livingbudget.com/answers): 40 plain-English answers to personal and business budgeting questions.
 - [Free tools](https://livingbudget.com/tools): free browser tools.
 - [Budget Checkup and Drift Calculator](https://livingbudget.com/tools/budget-checkup): free calculator that shows monthly budget drift and a proposed next budget.
+- [New Year budget](https://livingbudget.com/new-year): how to start a household budget from scratch using what you really spend.
 - [AI connector (MCP)](https://livingbudget.com/mcp): connect Living Budget to Claude, ChatGPT, or Grok Bot.
 - [Pricing and signup](https://livingbudget.com/signup): plans and the 30-day free trial.
 
