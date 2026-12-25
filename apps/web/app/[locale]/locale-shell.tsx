@@ -49,7 +49,7 @@ export function LocaleShell({ locale, page, jsonLd, children }: { locale: Locale
       <footer className="ed-footer">
         <div className="ed-wrap ed-footer-inner">
           <div className="ed-footer-brand">
-            <strong>Living Budget</strong>
+            <strong>Living Budget.</strong>
             <span>{c.ui.tagline}</span>
           </div>
           <nav className="ed-footer-links" aria-label="Footer">
