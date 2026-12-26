@@ -39,3 +39,4 @@ export * from "./campaigns.js";
 export * from "./email-blocks.js";
 export * from "./audience.js";
 export * from "./automations.js";
+export * from "./dashboard.js";

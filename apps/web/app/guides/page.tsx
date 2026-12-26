@@ -17,6 +17,10 @@ export default function GuidesPage() {
     <LegalShell>
       <h1>Money guides</h1>
       <p className="legal-updated">Free. United States only. Facts last checked {GUIDES_CHECKED_TEXT}.</p>
+      <aside className="guide-notice" aria-label="Not legal advice">
+        <strong>These guides are not legal advice.</strong> They are general guides, for education only. They are not tax or credit advice either, and they aren&apos;t advice for your own situation. Living Budget does not contact creditors,
+        negotiate for you or handle debt payments.
+      </aside>
       <p className="legal-lead">Realistic goals, not financial prison. These guides explain how things generally work, so you can make your own calls.</p>
       <ul className="guide-list">
         {GUIDES.map((g) => (
@@ -28,10 +32,6 @@ export default function GuidesPage() {
           </li>
         ))}
       </ul>
-      <p>
-        These are general guides, for education only. They are not legal, tax or credit advice, and they aren&apos;t advice for your own situation. Living Budget does not contact creditors, negotiate for you or handle debt
-        payments.
-      </p>
     </LegalShell>
   );
 }

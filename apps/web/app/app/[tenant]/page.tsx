@@ -1,9 +1,13 @@
 import { addAccount, addBudget, addCategory } from "./actions";
+import type { Metadata } from "next";
 import { BusinessHome } from "./business-home";
+import { Dashboard } from "./dashboard";
 import { WelcomeBanner } from "./welcome-banner";
-import { budgetYearFor, canEditBudget, setupState } from "@livingbudget/core";
+import { budgetYearFor, canEditBudget, dashboard, setupState } from "@livingbudget/core";
 import { ErrorNote } from "@/lib/error";
 import { inTenant, todayIn } from "@/lib/server";
+
+export const metadata: Metadata = { title: "Your dashboard | Living Budget" };
 
 const KIND_LABEL: Record<string, string> = {
   income: "Income",
@@ -34,28 +38,33 @@ function BudgetCard({ href, name, year, status, note }: { href: string; name: st
 export default async function Household({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ error?: string; welcome?: string; joined?: string }> }) {
   const { tenant } = await params;
   const { error, welcome, joined } = await searchParams;
-  const data = await inTenant(tenant, async (tx, c) => ({
-    caller: c,
-    t: (await tx`SELECT name, mode, timezone FROM tenants`)[0]!,
-    accounts: await tx`SELECT id, name, type FROM accounts WHERE active ORDER BY name`,
-    categories: await tx`SELECT id, name, kind, flexible FROM categories WHERE active ORDER BY kind, name`,
-    budgets: await tx`SELECT b.id, b.name, b.budget_year, b.status, b.mode, e.name AS entity FROM budgets b LEFT JOIN legal_entities e ON e.id = b.entity_id
-      ORDER BY b.budget_year DESC, b.name`,
-    setup: await setupState(tx, c),
-    entities: await tx`SELECT id, name FROM legal_entities WHERE active ORDER BY name`,
-    // A Stripe customer is made at the first checkout, so a Free workspace without one never went through checkout.
-    checkoutStarted: (await tx`SELECT 1 FROM billing_customers LIMIT 1`).length > 0,
-  }));
+  const data = await inTenant(tenant, async (tx, c) => {
+    const t = (await tx`SELECT name, mode, timezone FROM tenants`)[0]!;
+    return {
+      caller: c,
+      t,
+      dash: await dashboard(tx, c, todayIn(t.timezone as string)),
+      accounts: await tx`SELECT id, name, type FROM accounts WHERE active ORDER BY name`,
+      categories: await tx`SELECT id, name, kind, flexible FROM categories WHERE active ORDER BY kind, name`,
+      budgets: await tx`SELECT b.id, b.name, b.budget_year, b.status, b.mode, e.name AS entity FROM budgets b LEFT JOIN legal_entities e ON e.id = b.entity_id
+        ORDER BY b.budget_year DESC, b.name`,
+      setup: await setupState(tx, c),
+      entities: await tx`SELECT id, name FROM legal_entities WHERE active ORDER BY name`,
+      // A Stripe customer is made at the first checkout, so a Free workspace without one never went through checkout.
+      checkoutStarted: (await tx`SELECT 1 FROM billing_customers LIMIT 1`).length > 0,
+    };
+  });
   const year = budgetYearFor(todayIn(data.t.timezone as string));
   if (data.t.mode === "business") {
     const plans = data.budgets.filter((b) => b.mode === "business");
+    const setup = canEditBudget(data.caller) && data.caller.features.has("business_budget") ? data.setup : null;
     return (
       <>
         {welcome === "1" ? <WelcomeBanner tenant={tenant} plan={data.caller.plan} checkoutStarted={data.checkoutStarted} /> : null}
-        <h1>{data.t.name as string}</h1>
         <ErrorNote error={error} />
-      {joined === "1" ? <p className="note">You joined {data.t.name as string}.</p> : null}
-        <BusinessHome tenant={tenant} budgets={plans} entities={data.entities} year={year} error={Boolean(error)} setup={canEditBudget(data.caller) && data.caller.features.has("business_budget") ? data.setup : null} />
+        {joined === "1" ? <p className="note">You joined {data.t.name as string}.</p> : null}
+        {data.dash ? <Dashboard data={data.dash} tenant={tenant} name={data.t.name as string} setup={setup} /> : <h1>{data.t.name as string}</h1>}
+        <BusinessHome tenant={tenant} budgets={plans} entities={data.entities} year={year} error={Boolean(error)} setup={setup} offerSetup={!data.dash?.isNew} />
       </>
     );
   }
@@ -83,11 +92,12 @@ export default async function Household({ params, searchParams }: { params: Prom
   return (
     <>
       {welcome === "1" ? <WelcomeBanner tenant={tenant} plan={data.caller.plan} checkoutStarted={data.checkoutStarted} /> : null}
-      <h1>{data.t.name as string}</h1>
       <ErrorNote error={error} />
       {joined === "1" ? <p className="note">You joined {data.t.name as string}.</p> : null}
+      {data.dash ? <Dashboard data={data.dash} tenant={tenant} name={data.t.name as string} setup={canEditBudget(data.caller) ? data.setup : null} /> : <h1>{data.t.name as string}</h1>}
 
-      {canEditBudget(data.caller) && data.setup !== "done" ? (
+      {/* A brand new dashboard already offers the setup at the top. */}
+      {canEditBudget(data.caller) && data.setup !== "done" && !data.dash?.isNew ? (
         <div className="card">
           <h2 style={{ marginTop: 0 }}>{data.setup === "open" ? "Pick up where you left off" : "Set up your plan, step by step"}</h2>
           <p>
