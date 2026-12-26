@@ -36,3 +36,4 @@ export { dateAfterMonths, MAX_GOALS, myWhys, setupPayoff, type MyWhy, type Setup
 export * from "./business-setup.js";
 export * from "./business-cash.js";
 export * from "./campaigns.js";
+export * from "./dashboard.js";

@@ -3,7 +3,7 @@ import type { AdminIncome, IncomePlan } from "@livingbudget/core";
 import { formatUsd } from "@livingbudget/money";
 import { stripeCustomerUrl, stripeUrl } from "@/lib/admin";
 import { setGoalAction } from "./actions";
-import type { Dial } from "./dials";
+import type { Dial } from "../components/dials";
 
 // The four dials on the admin Overview and the card behind each one. All numbers come from
 // adminIncome; nothing is worked out here but percentages.

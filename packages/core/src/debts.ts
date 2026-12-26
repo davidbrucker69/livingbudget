@@ -137,6 +137,12 @@ export async function addDebt(tx: Tx, c: Caller, input: DebtFields, today: strin
   return id;
 }
 
+/**
+ * Default chosen here: a balance changed on the day the debt was added, before any other, is a
+ * typing fix, not a payment. The starting balance moves with it, so it never reads as progress.
+ */
+const startAfter = (d: DebtRow, balanceCents: bigint, today: string): bigint => (d.balanceOn === today && d.balanceCents === d.startBalanceCents ? balanceCents : d.startBalanceCents);
+
 /** Change a debt. A new balance is dated today; the bill and the plan follow the payment. */
 export async function updateDebt(tx: Tx, c: Caller, id: string, input: DebtFields, today: string): Promise<void> {
   requireEdit(c);
@@ -156,7 +162,7 @@ export async function updateDebt(tx: Tx, c: Caller, id: string, input: DebtField
     await tx`UPDATE categories SET name = ${v.name} WHERE id = ${before.categoryId}`;
   }
   await tx`UPDATE debts SET name = ${v.name}, kind = ${v.kind}, rate_milli_pct = ${v.rateMilliPct}, past_due = ${v.pastDue ?? false},
-      balance_cents = ${v.balanceCents}, balance_on = ${v.balanceCents === before.balanceCents ? before.balanceOn : today} WHERE id = ${id}`;
+      balance_cents = ${v.balanceCents}, start_balance_cents = ${startAfter(before, v.balanceCents, today)}, balance_on = ${v.balanceCents === before.balanceCents ? before.balanceOn : today} WHERE id = ${id}`;
   await audit(tx, c, "debt.update", { type: "debt", id },
     { name: before.name, balanceCents: before.balanceCents, rateMilliPct: before.rateMilliPct, minimumCents: before.minimumCents },
     { name: v.name, balanceCents: v.balanceCents, rateMilliPct: v.rateMilliPct, minimumCents: v.minimumCents });
@@ -169,7 +175,7 @@ export async function updateDebtBalance(tx: Tx, c: Caller, id: string, balanceCe
   checkAmount(balanceCents);
   if (balanceCents === 0n) return closeDebt(tx, c, id, "paid", today);
   const before = await openDebt(tx, id);
-  await tx`UPDATE debts SET balance_cents = ${balanceCents}, balance_on = ${today} WHERE id = ${id}`;
+  await tx`UPDATE debts SET balance_cents = ${balanceCents}, start_balance_cents = ${startAfter(before, balanceCents, today)}, balance_on = ${today} WHERE id = ${id}`;
   await audit(tx, c, "debt.balance", { type: "debt", id }, { balanceCents: before.balanceCents }, { balanceCents });
 }
 
