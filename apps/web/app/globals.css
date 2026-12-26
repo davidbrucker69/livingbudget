@@ -93,6 +93,68 @@ a.btn-open-budget:hover, a.btn-open-budget:focus-visible { background: #a92a1e; 
 .admin-sort { white-space: nowrap; color: inherit; }
 .admin-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 
+/* Income dials on the admin Overview */
+.dials-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; margin-bottom: 12px; }
+.dials-title h2 { font-size: 1.4rem; margin: 0; }
+.dials { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.dial { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 14px 10px 10px; border: 2px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); font-weight: 500; line-height: 1.35; text-align: center; }
+.dial:hover, .dial[aria-expanded="true"] { border-color: var(--accent); }
+.dial:focus-visible, .dial-card a:focus-visible, .dial-card summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.dial-name { font-weight: 800; }
+.dial-face { position: relative; display: block; width: 100%; max-width: 190px; margin-top: 10px; container-type: inline-size; }
+.dial-face svg { display: block; width: 100%; }
+.dial-face path { fill: none; stroke-width: 14; stroke-linecap: round; }
+.dial-track { stroke: #d3e6e3; }
+.dial-fill { stroke: var(--accent); }
+.dial-value { position: absolute; left: 0; right: 0; bottom: 0; font-size: 1.4rem; font-size: 12.6cqw; font-weight: 900; line-height: 1; }
+.dial-value.long { font-size: 1.1rem; font-size: 10cqw; }
+.dial-of { margin-top: 10px; font-size: 0.95rem; font-weight: 700; }
+.dial-note { margin-top: 2px; font-size: 0.9rem; }
+.dial-cta { margin-top: auto; padding-top: 8px; font-weight: 700; color: var(--accent); text-decoration: underline; }
+.card.dial-card { border: 2px solid var(--accent); border-radius: 14px; padding: 16px 20px; }
+.dial-card h3 { margin: 0 0 8px; }
+.dial-card .muted { font-size: 0.9rem; }
+.dial-head, .dial-head > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.dial-head { justify-content: space-between; margin-bottom: 12px; }
+.dial-head h2 { margin: 0; }
+.dial-head strong { font-size: 1.25rem; }
+.dial-links { row-gap: 0; column-gap: 18px; }
+.dial-links > a, .dial-goal > summary, .dial-failed > li > a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.dial-goal > summary { text-decoration: underline; list-style: none; }
+.dial-goal > summary::-webkit-details-marker { display: none; }
+.dial-goal[open] { flex-basis: 100%; }
+.dial-goal form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-bottom: 8px; }
+.dial-goal input { width: 100%; max-width: 200px; }
+.dial-cols { display: flex; flex-wrap: wrap; gap: 24px 32px; }
+.dial-cols > div { flex: 1 1 290px; min-width: 0; }
+.dial-cols > div:first-child { flex-grow: 1.35; }
+.dial-table tr:last-child > * { border-bottom: 0; }
+.dial-table thead tr > * { border-bottom: 1px solid var(--line); color: var(--muted); }
+.dial-table tfoot tr > * { border-top: 2px solid var(--ink); font-weight: 800; }
+.dial-bars { display: flex; align-items: flex-end; gap: 10px; margin: 0 0 20px; padding: 0; list-style: none; }
+.dial-bars li { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.dial-bar { width: 100%; max-width: 44px; border-radius: 4px 4px 0 0; background: #8fbdb8; }
+.dial-bars li:last-child .dial-bar { background: var(--accent); }
+.dial-bar-text { margin-bottom: 4px; font-size: 0.85rem; font-weight: 700; }
+.dial-card .dial-bar-name { width: calc(100% + 10px); padding-top: 6px; border-top: 1px solid #b9a3b0; text-align: center; font-size: 0.85rem; white-space: nowrap; }
+.dial-steps { display: grid; gap: 10px; margin: 0 0 20px; padding: 0; list-style: none; }
+.dial-steps li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-weight: 700; }
+.dial-step-track { flex-basis: 100%; height: 12px; border-radius: 4px; background: #d3e6e3; overflow: hidden; }
+.dial-step-track span { display: block; height: 100%; background: var(--accent); }
+.dial-failed { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.dial-failed li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; padding: 6px 14px; border: 1px solid #f0c9c4; border-radius: 10px; background: #fbeceb; }
+.dials-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+@media (max-width: 760px) {
+  .dials { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .dials-foot { grid-template-columns: minmax(0, 1fr); }
+}
+
+.dials-foot > .card { margin: 0; }
+.dials-foot h2 { margin: 0 0 8px; font-size: 1.15rem; }
+.dials-foot ul { margin: 0 0 8px; padding-left: 20px; }
+.dials-foot p { margin: 0; }
+.dials-foot .admin-search { align-content: start; align-items: end; }
+
 /* Admin sign in by emailed code (/admin without the admin cookie) */
 .admin-signin { max-width: 440px; margin: 16px auto 0; }
 .admin-signin .card { padding: 24px; }

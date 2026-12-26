@@ -19,6 +19,7 @@ export * from "./plugin.js";
 export * from "./signup-mail.js";
 export * from "./admin.js";
 export * from "./admin-cleanup.js";
+export * from "./income.js";
 export * from "./exports.js";
 export * from "./members.js";
 export * from "./account.js";

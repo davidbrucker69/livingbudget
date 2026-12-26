@@ -54,9 +54,12 @@ export const planName = (plan: string | null | undefined) => (plan && PLANS[plan
 
 export const when = (d: Date | null | undefined) => (d ? centralTime(d) : "Never");
 
-/** The Stripe dashboard page for a customer, in test or live mode to match the server's key. */
-export function stripeCustomerUrl(customerId: string): string {
+/** A Stripe dashboard page, in test or live mode to match the server's key. */
+export function stripeUrl(path: string): string {
   const key = process.env.STRIPE_SECRET_KEY ?? "";
   const test = /^(sk|rk)_test_/.test(key);
-  return `https://dashboard.stripe.com/${test ? "test/" : ""}customers/${encodeURIComponent(customerId)}`;
+  return `https://dashboard.stripe.com/${test ? "test/" : ""}${path}`;
 }
+
+/** The Stripe dashboard page for a customer. */
+export const stripeCustomerUrl = (customerId: string) => stripeUrl(`customers/${encodeURIComponent(customerId)}`);
