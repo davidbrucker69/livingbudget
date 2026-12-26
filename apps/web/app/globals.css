@@ -72,7 +72,7 @@ a.btn-open-budget:hover, a.btn-open-budget:focus-visible { background: #a92a1e; 
 .admin-signout button.link { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
 .admin-search { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
 .admin-search label { flex: 1 1 220px; }
-.admin-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 16px; }
+.admin-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 16px; }
 .admin-stat-value { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .admin-table { overflow-x: auto; margin-bottom: 16px; }
 .admin-table table { font-size: 14px; }
@@ -143,10 +143,14 @@ a.btn-open-budget:hover, a.btn-open-budget:focus-visible { background: #a92a1e; 
 .dial-step-track span { display: block; height: 100%; background: var(--accent); }
 .dial-failed { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .dial-failed li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; padding: 6px 14px; border: 1px solid #f0c9c4; border-radius: 10px; background: #fbeceb; }
-.dials-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+.dials-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
 @media (max-width: 760px) {
   .dials { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .dials-foot { grid-template-columns: minmax(0, 1fr); }
+}
+/* On a phone the five-column plan table drops Pay monthly and Pay yearly, so the money always shows. */
+@media (max-width: 520px) {
+  .dial-table tr > :nth-child(3):nth-last-child(3), .dial-table tr > :nth-child(4):nth-last-child(2) { display: none; }
 }
 
 .dials-foot > .card { margin: 0; }
