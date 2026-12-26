@@ -140,6 +140,7 @@ export default function NewYearPage() {
               <HeroCheckupPreview />
             </div>
           </div>
+          <img src="/street.svg" alt="" className="street" />
         </section>
 
         <section className="ed-section" aria-labelledby="ny-free-title">
