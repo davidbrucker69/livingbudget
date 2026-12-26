@@ -1,8 +1,8 @@
 # Talking to the IRS when you can't pay
 
-> This guide is general information, not legal, tax or credit advice, and it may not cover your state's rules. Living Budget does not contact creditors, negotiate for you or handle debt payments, and we can't promise any result. If you have been sued, or are thinking about bankruptcy, talk to a lawyer before you call anyone.
+> This is a general guide, for education only. It is not legal, tax or credit advice, and it isn't advice for your own situation. It may not cover your state's rules. Living Budget does not contact creditors, negotiate for you or handle debt payments, and we can't promise any result. If you have been sued, or are thinking about bankruptcy, talk to a lawyer before you call anyone. For tax questions, talk to a tax professional.
 
-*Draft for legal review. Not published. Facts last checked: December 2026.*
+*Draft for legal review. Not published. Facts last checked: December 26, 2026.*
 
 The IRS has set options for people who can't pay in full, each with its own rules. This guide describes them so you know what to ask about. It doesn't tell you which one to choose. A tax professional or a Low Income Taxpayer Clinic can help with that.
 
@@ -24,7 +24,7 @@ Do [Before you call](1-before-you-call.md) first, so you know what you can pay e
 | **Short-term plan** | Up to 180 days to pay in full. Individuals can apply online if they owe less than $100,000 in tax, penalties and interest | $0 |
 | **Monthly payment plan** | Individuals can apply online if they owe $50,000 or less in tax, penalties and interest and have filed all required returns | Online: $29 with direct debit, $69 without. By phone, mail or in person: $107 or $178. Lower or waived for people with low income |
 | **Currently not collectible** | For people who can't pay both their taxes and basic living costs. The IRS may ask for a full picture of your finances | No setup fee listed on the IRS pages we checked |
-| **Offer in compromise** | The IRS agrees to take less than you owe. You must have filed all required returns, made required estimated payments, and not be in an open bankruptcy | $205, plus a first payment. Both are waived for individuals who meet the low income rules |
+| **Offer in compromise** | The IRS agrees to take less than you owe. You must have filed all required returns, made required estimated payments, and not be in an open bankruptcy | $205, plus a first payment. Individuals who meet the low income rules don't have to pay either one |
 | **Penalty relief** | May remove some penalties if you filed and paid on time for the past three years, or had a good reason | No fee listed on the IRS pages we checked |
 
 If you owe more than the online limits, you can still contact the IRS about a plan.
@@ -37,7 +37,7 @@ If you owe more than the online limits, you can still contact the IRS about a pl
 
 **Offer in compromise.** Approval isn't guaranteed. The IRS has a free [pre-qualifier tool](https://www.irs.gov/OICtool) to check whether you may be eligible. With a lump sum offer, you send 20% when you apply. With a periodic offer, you send the first payment and keep paying while the IRS decides. If the offer is accepted, you must file and pay on time for five years, or the original debt can come back. If it is rejected, you have 30 days to appeal.
 
-**Penalty relief.** This is changing. For 2025 and later tax years, the IRS is moving to automatic relief for people with three years of on-time filing and paying. During the change, some people who qualify may still get a penalty notice and can call to ask for "First Time Abate". You still owe the tax and the interest.
+**Penalty relief.** The IRS is replacing "First Time Abate", which you had to ask for, with automatic relief for people with three years of on-time filing and paying. The new relief is called Automatic Exemption from Penalty. It covers 2025 and later tax years, and quarterly returns from 2026 on. For returns first due on or after January 1, 2027, it replaces First Time Abate. For earlier returns, if you get a penalty notice and think you qualify, call the IRS and ask for First Time Abate. If you don't qualify for either one, you can ask for relief for a good reason, which the IRS calls reasonable cause. You still owe the tax and the interest.
 
 ## What to say
 
@@ -78,7 +78,7 @@ The IRS does use some private collection agencies. It first sends you a notice n
 
 Businesses can't apply for a plan online with the IRS today. Call 800-829-4933 or the number on the notice. Sole proprietors and independent contractors apply as individuals.
 
-The IRS lists a simple payment plan for businesses that owe $50,000 or less, or $25,000 or less if the debt includes payroll taxes withheld from employees.
+The IRS lists a simple payment plan for businesses that owe $50,000 or less. If the debt includes payroll taxes withheld from employees, the limit is generally $25,000 or less, or $50,000 or less for a sole proprietor who is out of business.
 
 **Treat withheld payroll taxes as urgent.** The IRS can hold the people responsible for paying them personally liable. If you get Letter 1153, which proposes that penalty, it has short deadlines to respond and appeal. Talk to a tax professional right away.
 
@@ -91,3 +91,5 @@ The IRS lists a simple payment plan for businesses that owe $50,000 or less, or 
 - IRS, [Administrative penalty relief](https://www.irs.gov/payments/administrative-penalty-relief) and [July 8, 2026 announcement](https://www.irs.gov/newsroom/irs-simplifies-penalty-relief-introduces-automatic-process-for-eligible-taxpayers)
 - IRS, [Publication 594, The IRS Collection Process](https://www.irs.gov/pub/irs-pdf/p594.pdf)
 - Taxpayer Advocate Service, [Currently Not Collectible](https://www.taxpayeradvocate.irs.gov/notices/currently-not-collectible/) and [Hearing requests](https://www.taxpayeradvocate.irs.gov/notices/taxpayer-requests-cdp-equivalent-hearing-or-cap/)
+
+> This is a general guide, for education only. It is not legal, tax or credit advice, and it isn't advice for your own situation. It may not cover your state's rules. Living Budget does not contact creditors, negotiate for you or handle debt payments, and we can't promise any result. If you have been sued, or are thinking about bankruptcy, talk to a lawyer before you call anyone. For tax questions, talk to a tax professional.
