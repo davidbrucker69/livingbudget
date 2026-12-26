@@ -1,6 +1,6 @@
 # Negotiation guides: drafts for legal review
 
-**Status: draft, not published.** Nothing here appears on livingbudget.com or in the app, and nothing will until a lawyer has reviewed it.
+**Status: draft, not published.** Nothing here appears on livingbudget.com or in the app, and nothing will until a licensed attorney has signed off.
 
 Living Budget is budgeting software for households and businesses. These guides would help customers make their own calls to people they owe, and help business customers collect what they are owed.
 
@@ -14,46 +14,54 @@ Living Budget is budgeting software for households and businesses. These guides 
 
 ## How the guides would be used
 
-- They would sit in the app and possibly on public pages. Whether they are free or part of a paid plan ($4.99/mo Personal, $29.00/mo or $59.00/mo Business) is not decided. See question 1.
+- They would sit in the app and possibly on public pages. Whether they are free or part of a paid plan ($4.99/mo Personal, $29.00/mo or $59.00/mo Business) is not decided. See answer 1.
 - The app already shows a customer what is left each month after bills, everyday spending and money for themselves. The guides would point to that number.
 - The customer makes every call and every payment. Living Budget does not contact creditors, negotiate, hold or move debt payments, or promise a result or a better credit score.
-- Each guide has a place to write down what was agreed. Whether the app should store those notes is question 9.
+- Each guide has a place to write down what was agreed. The app should not store those notes yet. See answer 9.
 - They cover United States federal rules only, in English only. State rules are mentioned but not explained.
 
-## Questions for Legal
+## Where the review stands
 
-**Whether we can offer these at all**
+Legal reviewed all five guides on December 25, 2026, and its edits are in these drafts. **Legal's review was not done by a licensed attorney.** The guides stay out of the app and off the site until the sign-offs below are done.
 
-1. **Debt relief services.** The FTC says the Telemarketing Sales Rule covers a for-profit program that claims or implies it can renegotiate, settle or change the terms of unsecured debt ([FTC guide](https://www.ftc.gov/business-guidance/resources/debt-relief-services-telemarketing-sales-rule-guide-business)). That guide does not address self-help guides inside software. Do these guides fall under the rule? Does the answer change if they are only in a paid plan, or if someone reaches us by phone?
-2. **State licensing.** Kansas regulates "debt management services" done for a fee, which include negotiating or offering to negotiate a consumer's debts and offering to improve a credit record ([K.S.A. 50-1117](https://ksrevisor.gov/statutes/chapters/ch50/050_011_0017.html)). Do the guides trigger that law or a similar one in another state? Are there states where we should not show them?
-3. **Tax advice.** IRS Publication 947 lists giving a client written tax advice on a federal tax matter as practice before the IRS ([Publication 947](https://www.irs.gov/publications/p947)). Guide 4 describes the options and the IRS's own limits, and does not tell a reader which to choose. Is that enough distance?
-4. **Practicing law.** Do the scripts, the sample letter wording, or the parts on old debts and lawsuits go too far for a company that is not a law firm?
+### Still needed before publishing
 
-**The wording**
+- [ ] **A consumer finance attorney** signs off on the debt relief rules, state licensing, and whether the guides come too close to practicing law (answers 1, 2 and 4). No one has checked states other than Kansas and Missouri.
+- [ ] **A CPA or enrolled agent** reviews guide 4, The IRS.
+- [ ] **An attorney** reviews the construction lien paragraph in guide 5.
+- [ ] **Terms of Service:** Dave decides whether to add "Any guides in Living Budget, including guides about talking to creditors, collectors, the IRS or customers, are general information only."
+- [ ] **A named person** owns rechecking the facts.
 
-5. **Disclaimer.** Each guide opens with a notice like the one below. Is it enough, and does it need to appear anywhere else, such as beside each script? Should the [Terms of Service](https://livingbudget.com/terms) mention the guides?
-6. **Old debts.** Guide 3 tells readers that a payment or written acknowledgment can restart the time limit in some states. The CFPB withdrew several debt collection guidance documents in May 2025, including one on old debts ([CFPB report](https://files.consumerfinance.gov/f/documents/cfpb_2026_FDCPA_Annual_Report_12.16.26.pdf)). Is our wording still right?
-7. **Collecting from customers.** Guide 5 says the federal debt collection law generally does not cover a business collecting its own debts in its own name, but unfair or deceptive conduct is still illegal. It asks owners to follow the stricter collector rules with consumers as a good habit. Is that right, and which state laws cover original creditors? Are there call and text consent rules to add?
-8. **Late fees, work stoppage and liens.** Guide 5 says to charge a late fee, or stop work, only if the contract and the law allow it. It says nothing on lien rights except to ask a lawyer early. Is more needed for contractors?
+### Legal's answers, in short
 
-**How the app would handle it**
+| Question | Answer |
+| --- | --- |
+| 1. Are these a debt relief service under FTC rules? | Probably not as written, because the customer does everything. Not settled, above all for a paid plan |
+| 2. Do state licensing laws apply? | As written, they point away from the Kansas and Missouri laws. Other states not checked |
+| 3. Is guide 4 tax advice? | Reasonable distance, as long as it never says which option fits the reader |
+| 4. Is this practicing law? | The scripts are on the right side of the line. Don't add dispute letters, lawsuit answers or state time limits |
+| 5. Is the notice enough? | Reworded, and now at the top and bottom of each guide |
+| 6. Is the old debt wording right? | Yes. The script in guide 3 was changed so a reader doesn't admit to an old debt by accident |
+| 7. Is guide 5 right about collecting your own debts? | Yes. Lines on automated calls and recording were added. State laws not checked |
+| 8. Late fees, stopping work and liens? | Contractor paragraph expanded, with no deadlines stated |
+| 9. Can the app save call notes? | Not until the Privacy Policy covers them. Keep them out of anonymous totals, let users delete them, and share them with no one |
+| 10. Can a script show the customer's own number? | Yes, labeled "Your plan shows $____ left this month. You decide what to offer." Never suggest or fill in an offer |
+| 11. How often to recheck? | At least twice a year, when a source changes, and a yearly check of IRS figures by a tax professional |
 
-9. **Saved call notes.** If the app stores who a customer spoke to, what they owe and what was agreed, does that create privacy, retention or disclosure duties?
-10. **Personal numbers.** If the app puts a customer's own monthly amount into a script, does the guide become individual advice?
-11. **Keeping current.** IRS limits and fees change. Is a "last checked" date on each guide, with a check at least twice a year, a reasonable standard?
+### Rules for the app and for marketing
 
-## The notice at the top of guides 1 to 4
-
-Guide 5 has its own version, written for a business that is owed money.
-
-> This guide is general information, not legal, tax or credit advice, and it may not cover your state's rules. Living Budget does not contact creditors, negotiate for you or handle debt payments, and we can't promise any result. If you have been sued, or are thinking about bankruptcy, talk to a lawyer before you call anyone.
+- Frame every guide as general education, not advice. Each one says it's a general guide and isn't advice for your own situation. (Dave, December 26, 2026)
+- Never say or imply that Living Budget negotiates, settles, lowers payments or improves credit.
+- Don't advertise the guides as debt settlement or negotiation help, and don't discuss a customer's debts with them by phone.
+- Take out the "Draft for legal review" line when a guide is published, and keep the full "last checked" date.
 
 ## How the facts were checked
 
-- Facts come from the government pages linked at the end of each guide, read in December 2026. The CFPB credit card page is one the CFPB has archived. One source in guide 5 is SCORE, a small business mentoring group, not a government agency.
-- The pages were read with a tool that summarizes them, not line by line. Please check any legal limit, deadline or fee against its source before approving it.
-- Statements marked **[Legal to confirm]** are ours and have no source behind them yet. The marks come out before publishing.
-- The call scripts, checklists and suggested timings are also ours.
+- Facts come from the pages linked at the end of each guide, read in December 2026 with a tool that summarizes pages. Legal then checked them separately.
+- We rechecked the facts Legal changed, and differ from its suggested wording in two places:
+  - **Guide 1, debt settlement.** Legal could only open an archived FTC page and thought "many people have trouble making the payments long enough" was not the FTC's wording. The current [FTC page](https://consumer.ftc.gov/articles/how-get-out-debt) does say it, so the line stays.
+  - **Guide 4, penalty relief.** Legal's wording left out that people can still ask for First Time Abate on earlier returns. The [IRS page](https://www.irs.gov/payments/administrative-penalty-relief) says they can, so the guide does too.
+- The call scripts, checklists and suggested timings are ours.
 
 ## Not covered yet
 
