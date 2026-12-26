@@ -23,7 +23,7 @@ const BACKUP = "/tmp/lb-render/original-videos";
 const VIDEOS = [
   {
     id: "livingbudget-personal-demo",
-    duration: 56.649,
+    duration: 55.306,
     posterScene: "p-intro",
     scenes: [
       { id: "p-intro", until: 8.513 },
@@ -33,12 +33,12 @@ const VIDEOS = [
       { id: "p-version", until: 41.741 },
       { id: "p-price", until: 50.003 },
       { id: "p-trial", until: 52.338 },
-      { id: "p-outro", until: 56.649 },
+      { id: "p-outro", until: 55.306 },
     ],
   },
   {
     id: "livingbudget-business-demo",
-    duration: 75.984,
+    duration: 76.875,
     posterScene: "b-intro",
     scenes: [
       { id: "b-intro", until: 10.598 },
@@ -48,51 +48,51 @@ const VIDEOS = [
       { id: "b-price", until: 53.132 },
       { id: "b-werks", until: 67.639 },
       { id: "b-trial", until: 71.051 },
-      { id: "b-outro", until: 75.984 },
+      { id: "b-outro", until: 76.875 },
     ],
   },
   {
     id: "snippet-1-personal-and-business",
-    duration: 33.726,
+    duration: 28.296,
     posterScene: "s1-split",
     scenes: [
       { id: "s1-split", until: 10.347 },
       { id: "s1-biz", until: 21.919 },
       { id: "s1-trial", until: 25.331 },
-      { id: "s1-outro", until: 33.726 },
+      { id: "s1-outro", until: 28.296 },
     ],
   },
   {
     id: "snippet-2-locked-bills",
-    duration: 24.796,
+    duration: 23.396,
     posterScene: "s2-locked",
     scenes: [
       { id: "s2-locked", until: 7.371 },
       { id: "s2-adjust", until: 18.057 },
       { id: "s2-trial", until: 20.392 },
-      { id: "s2-outro", until: 24.796 },
+      { id: "s2-outro", until: 23.396 },
     ],
   },
   {
     id: "snippet-3-version-history",
-    duration: 19.039,
+    duration: 17.726,
     posterScene: "s3-history",
     scenes: [
       { id: "s3-history", until: 7.285 },
       { id: "s3-v2", until: 12.414 },
       { id: "s3-trial", until: 14.749 },
-      { id: "s3-outro", until: 19.039 },
+      { id: "s3-outro", until: 17.726 },
     ],
   },
   {
     id: "snippet-4-you-decide",
-    duration: 23.206,
+    duration: 21.886,
     posterScene: "s4-math",
     scenes: [
       { id: "s4-math", until: 8.530 },
       { id: "s4-decide", until: 16.547 },
       { id: "s4-trial", until: 18.882 },
-      { id: "s4-outro", until: 23.206 },
+      { id: "s4-outro", until: 21.886 },
     ],
   },
 ];
@@ -402,7 +402,7 @@ const SCENES = {
       `${header("personal", "Personal", "livingbudget.com")}
       <div class="outro">
         <h1>Living Budget.</h1>
-        <p class="slogan">Because your budget should keep up with real life.</p>
+        <p class="slogan">Built for Life.</p>
         <p class="lead" style="margin-top:28px">livingbudget.com</p>
       </div>
       <img class="street" src="./street.svg" alt="">`,
@@ -531,7 +531,8 @@ const SCENES = {
       `${header("business", "Business", "livingbudget.com")}
       <div class="outro">
         <h1>Living Budget.</h1>
-        <p class="slogan">Your costs change. Your budget should too.</p>
+        <p class="slogan">Built for Life.</p>
+        <p class="lead" style="margin-top:28px">Your costs change. Your budget should too.</p>
         <p class="lead" style="margin-top:28px">livingbudget.com</p>
       </div>`,
       "outro-slide",
@@ -596,18 +597,13 @@ const SCENES = {
   "s1-outro": () =>
     page(
       "personal",
-      `<div class="split">
-        <div class="pane p" style="display:flex;flex-direction:column;justify-content:center">
-          <div class="brand" style="margin-bottom:24px"><img src="./icon.svg" alt=""><div class="brand-name">Living Budget</div></div>
-          <h2>Living Budget.</h2>
-          <p class="lead">Because your budget should keep up with real life.</p>
-        </div>
-        <div class="pane b" style="display:flex;flex-direction:column;justify-content:center">
-          <div class="brand" style="margin-bottom:24px"><img src="./icon.svg" alt=""><div class="brand-name">Living Budget</div></div>
-          <h2>Living Budget.</h2>
-          <p class="lead">Your costs change. Your budget should too.</p>
-        </div>
-      </div>`,
+      `${header("personal", "", "livingbudget.com")}
+      <div class="outro">
+        <h1>Living Budget.</h1>
+        <p class="slogan">Built for Life.</p>
+        <p class="lead" style="margin-top:28px">livingbudget.com</p>
+      </div>
+      <img class="street" src="./street.svg" alt="">`,
     ),
 
   "s2-locked": () =>
@@ -784,7 +780,8 @@ async function renderScenes(page) {
 
 function encodeVideo(video) {
   const audio = join(WORK, `${video.id}.m4a`);
-  // Narration rebuilt December 26, 2026 (same Ava voice, 9% faster). Falls back to the shipped track.
+  // Narration rebuilt December 26, 2026 (same Ava voice, 9% faster). "Built for Life." is
+  // spliced from words in the earlier recordings. Falls back to the shipped track.
   const newAudio = join(ROOT, "scripts/marketing-video/audio", `${video.id}.m4a`);
   if (existsSync(newAudio)) copyFileSync(newAudio, audio);
   else {
