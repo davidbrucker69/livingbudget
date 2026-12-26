@@ -85,3 +85,19 @@ textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line); bord
 .table-scroll { overflow-x: auto; }
 table.forecast { font-size: 0.85rem; }
 table.forecast td { white-space: nowrap; }
+/* On a phone each month is its own block, with the month and its ending cash on top, so nothing
+   sits off the side. The page sets table roles, which these display values would otherwise drop. */
+@media (max-width: 600px) {
+  table.forecast, table.forecast tbody { display: block; }
+  table.forecast thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table.forecast tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  table.forecast tr:last-child { border-bottom: 0; }
+  table.forecast td { display: block; padding: 0; border: 0; text-align: left; }
+  table.forecast td[data-label]::before { content: attr(data-label); display: block; font-size: 0.8rem; font-weight: 400; color: var(--muted); }
+  table.forecast td.month { order: -2; grid-column: span 2; font-size: 1.05rem; font-weight: 700; }
+  table.forecast td.end { order: -1; font-size: 1rem; font-weight: 700; }
+}
+@media (max-width: 359px) {
+  table.forecast tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  table.forecast td.month { grid-column: auto; white-space: normal; }
+}

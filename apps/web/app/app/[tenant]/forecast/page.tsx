@@ -54,41 +54,41 @@ export default async function ForecastPage({ params, searchParams }: { params: P
           <div className="card">
             <h2>Month by month</h2>
             <div className="table-scroll">
-              <table className="forecast">
-                <thead>
-                  <tr>
-                    <th>Month</th>
-                    <th className="num">Coming in</th>
-                    <th className="num">Bills</th>
-                    <th className="num">Spending</th>
-                    {debts ? <th className="num">Debt payments</th> : null}
-                    <th className="num">Savings</th>
-                    {hasChanges ? <th className="num">Changes</th> : null}
-                    <th className="num">Cash at end</th>
-                    <th className="num">Lowest</th>
-                    {debts ? <th className="num">Debt left</th> : null}
+              <table className="forecast" role="table">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th role="columnheader">Month</th>
+                    <th className="num" role="columnheader">Coming in</th>
+                    <th className="num" role="columnheader">Bills</th>
+                    <th className="num" role="columnheader">Spending</th>
+                    {debts ? <th className="num" role="columnheader">Debt payments</th> : null}
+                    <th className="num" role="columnheader">Savings</th>
+                    {hasChanges ? <th className="num" role="columnheader">Changes</th> : null}
+                    <th className="num" role="columnheader">Cash at end</th>
+                    <th className="num" role="columnheader">Lowest</th>
+                    {debts ? <th className="num" role="columnheader">Debt left</th> : null}
                   </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                   {v.plan.map((m) => (
-                    <tr key={m.month}>
-                      <td>
+                    <tr key={m.month} role="row">
+                      <td className="month" role="cell">
                         {monthLabel(m.month)}
                         {m.partial ? <span className="muted"> (rest of)</span> : null}
                       </td>
-                      <td className="num">{usd(m.incomeCents)}</td>
-                      <td className="num">{usd(m.billsCents)}</td>
-                      <td className="num">{usd(m.spendingCents)}</td>
-                      {debts ? <td className="num">{usd(m.debtCents)}</td> : null}
-                      <td className="num">{usd(m.savingsCents)}</td>
-                      {hasChanges ? <td className="num">{usd(m.changesCents)}</td> : null}
-                      <td className={`num ${m.endCashCents < 0n ? "bad" : ""}`}>{usd(m.endCashCents)}</td>
-                      <td className={`num ${m.lowCents < 0n ? "bad" : "muted"}`}>
+                      <td className="num" role="cell" data-label="Coming in">{usd(m.incomeCents)}</td>
+                      <td className="num" role="cell" data-label="Bills">{usd(m.billsCents)}</td>
+                      <td className="num" role="cell" data-label="Spending">{usd(m.spendingCents)}</td>
+                      {debts ? <td className="num" role="cell" data-label="Debt payments">{usd(m.debtCents)}</td> : null}
+                      <td className="num" role="cell" data-label="Savings">{usd(m.savingsCents)}</td>
+                      {hasChanges ? <td className="num" role="cell" data-label="Changes">{usd(m.changesCents)}</td> : null}
+                      <td className={`num end ${m.endCashCents < 0n ? "bad" : ""}`} role="cell" data-label="Cash at end">{usd(m.endCashCents)}</td>
+                      <td className={`num ${m.lowCents < 0n ? "bad" : "muted"}`} role="cell" data-label="Lowest">
                         {usd(m.lowCents)}
                         <br />
                         <span className="muted">{shortDate(m.lowOn)}</span>
                       </td>
-                      {debts ? <td className="num">{usd(m.debtLeftCents)}</td> : null}
+                      {debts ? <td className="num" role="cell" data-label="Debt left">{usd(m.debtLeftCents)}</td> : null}
                     </tr>
                   ))}
                 </tbody>
