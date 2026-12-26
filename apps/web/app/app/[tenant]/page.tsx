@@ -37,7 +37,7 @@ export default async function Household({ params, searchParams }: { params: Prom
         <p className="muted">
           Plan: {data.caller.plan.replace("_", " ")}. Your role: {data.caller.role.replace("_", " ")}.
         </p>
-        <BusinessHome tenant={tenant} budgets={data.budgets.filter((b) => b.mode === "business")} entities={data.entities} />
+        <BusinessHome tenant={tenant} budgets={data.budgets.filter((b) => b.mode === "business")} entities={data.entities} setup={canEditBudget(data.caller) && data.caller.features.has("business_budget") ? data.setup : null} />
       </>
     );
   }

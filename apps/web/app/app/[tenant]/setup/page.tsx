@@ -22,6 +22,7 @@ import { ErrorNote } from "@/lib/error";
 import { usd } from "@/lib/money";
 import { inTenant, messageOf, todayIn } from "@/lib/server";
 import { beginSetup, finish, takeFix } from "./actions";
+import { BusinessSetup } from "./business";
 import { toForm } from "./form-answers";
 import { StepForm } from "./step-form";
 
@@ -39,17 +40,18 @@ const TITLE: Record<SetupStep, { short: string; long: string }> = {
   review: { short: "Finish", long: "Your plan" },
 };
 
-export default async function SetupPage({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ step?: string; error?: string }> }) {
+export default async function SetupPage({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ step?: string; error?: string; loaded?: string }> }) {
   const { tenant } = await params;
   const q = await searchParams;
+  const mode = await inTenant(tenant, async (tx) => (await tx`SELECT mode FROM tenants`)[0]!.mode as string);
+  if (mode === "business") return <BusinessSetup tenant={tenant} q={q} />;
   const data = await inTenant(tenant, async (tx, c) => {
-    const [t] = await tx`SELECT timezone, mode FROM tenants`;
+    const [t] = await tx`SELECT timezone FROM tenants`;
     const today = todayIn(t!.timezone as string);
     const run = await openSetup(tx, c);
     return {
       today,
       caller: c,
-      mode: t!.mode as string,
       edit: canEditBudget(c),
       run,
       state: await setupState(tx, c),
@@ -58,11 +60,11 @@ export default async function SetupPage({ params, searchParams }: { params: Prom
   });
   const home = `/app/${tenant}`;
 
-  if (data.mode !== "personal" || !data.edit) {
+  if (!data.edit) {
     return (
       <>
         <h1>Set up your plan</h1>
-        <p>{data.mode === "personal" ? "Only an owner or editor can set up this budget." : "This setup is for a household. Your business budget starts from its own home page."}</p>
+        <p>Only an owner or editor can set up this budget.</p>
         <p>
           <a href={home}>Back</a>
         </p>
