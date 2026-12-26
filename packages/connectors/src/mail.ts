@@ -26,6 +26,7 @@ export class SendGridMailer implements Mailer {
     private readonly key: string,
     private readonly from: { email: string; name: string },
     f?: Fetch,
+    private readonly replyTo?: string,
   ) {
     this.f = f ?? (globalThis.fetch as unknown as Fetch);
   }
@@ -39,6 +40,7 @@ export class SendGridMailer implements Mailer {
       body: JSON.stringify({
         personalizations: [{ to: [{ email: m.to }] }],
         from: this.from,
+        ...(this.replyTo ? { reply_to: { email: this.replyTo, name: this.from.name } } : {}),
         subject: m.subject,
         content,
         // Sign in links must not be rewritten by click tracking.
@@ -67,7 +69,8 @@ export function mailerFromEnv(env: Record<string, string | undefined> = process.
   const key = env.SENDGRID_API_KEY;
   const from = env.MAIL_FROM;
   if (!key || !from || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(from)) return new NoMailer();
-  return new SendGridMailer(key, { email: from, name: env.MAIL_FROM_NAME || "Living Budget" }, f);
+  // Many emails say "reply to this email", and MAIL_FROM is a noreply address, so replies go to support.
+  return new SendGridMailer(key, { email: from, name: env.MAIL_FROM_NAME || "Living Budget" }, f, env.MAIL_REPLY_TO || "support@livingbudget.com");
 }
 
 const ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
