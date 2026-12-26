@@ -147,3 +147,16 @@ table.categories th, table.categories td { padding: 8px 32px 8px 6px; }
 
 /* Page not found and page broken. */
 .error-page { max-width: 640px; margin: 0 auto; padding: 24px 20px; }
+
+/* Connected assistants: one block per assistant, with a connect button once its listing is live. */
+.assistant-connect { margin: 0 0 32px; }
+.assistant-connect h2 { margin-top: 0; }
+.assistant-steps { margin: 0 0 16px; }
+.assistant-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 16px 24px; max-width: 640px; }
+.assistant-item { flex: 0 1 auto; }
+.assistant-item { display: grid; gap: 4px; justify-items: start; }
+.assistant-name { margin: 0; font-weight: 700; }
+.assistant-waiting { margin: 0; }
+a.btn-connect { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 24px; border-radius: 10px; background: #c93426; border: 1px solid #c93426; color: #fff; font-size: 1rem; font-weight: 700; text-decoration: none; }
+a.btn-connect:hover, a.btn-connect:focus-visible { background: #a92a1e; border-color: #a92a1e; color: #fff; }
+.assistant-address code { overflow-wrap: anywhere; }
