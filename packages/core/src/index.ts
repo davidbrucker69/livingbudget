@@ -30,3 +30,7 @@ export * from "./rules.js";
 export * from "./debts.js";
 export * from "./forecast.js";
 export * from "./setup-wizard.js";
+export { dateAfterMonths, MAX_GOALS, myWhys, setupPayoff, type MyWhy, type SetupChange, type SetupDebt, type SetupGoal, type SharedAnswers } from "./setup-shared.js";
+export * from "./business-setup.js";
+export * from "./business-cash.js";
+export * from "./campaigns.js";

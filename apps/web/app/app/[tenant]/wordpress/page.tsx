@@ -27,7 +27,8 @@ export default async function WordPress({ params, searchParams }: { params: Prom
       {q.checkout === "done" ? <p className="note">Thanks. Pro turns on for your sites as soon as the payment goes through.</p> : null}
       <p>
         The Living Budget plugin shows your budget and its checkup inside WordPress, and on a WooCommerce store it sends your orders here as sales.
-        Install the plugin, then give it a site key from this page.
+        <a href="/downloads/living-budget.zip">Download the plugin</a>, add it in WordPress under Plugins, Add Plugin, Upload Plugin, then give it a site key from
+        this page. <a href="/wordpress">See the steps</a>.
       </p>
       <p className="muted">
         The key stays on your WordPress server and is never sent to a browser. The plugin acts with your role here, and every checkup and decision runs in

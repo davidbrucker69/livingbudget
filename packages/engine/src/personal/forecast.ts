@@ -4,7 +4,7 @@ import { addMonths, monthOf } from "../months.js";
 import type { PayoffResult } from "./debt.js";
 import { dueDates, type Frequency } from "./recurring.js";
 
-// The household forecast: cash day by day from today, shown a month at a time, with the debts
+// The forecast, for a household or a business: cash day by day from today, shown a month at a time, with the debts
 // and savings alongside. Pure: callers pass today and every figure, all from the person's plan.
 
 /** A payday or a bill with real dates. */
@@ -24,6 +24,17 @@ export interface ForecastLine {
   plannedCents: readonly Cents[];
   /** Paydays or bills inside the line. The rest of the plan is spread evenly over the days. */
   dated: readonly DatedAmount[];
+  /** Adds the line up under this name in each month's `groups`. Spending lines only. */
+  group?: string;
+}
+
+/** Money already worked out for each day, such as customers paying for past work. */
+export interface ForecastFlow {
+  name: string;
+  /** Goes out rather than comes in, under this group. */
+  group?: string;
+  out?: boolean;
+  on: ReadonlyMap<string, Cents>;
 }
 
 export interface ForecastSaving {
@@ -64,6 +75,7 @@ export interface ForecastInput {
   /** The payoff from next month on. */
   payoff: PayoffResult | null;
   changes: readonly ForecastChange[];
+  flows?: readonly ForecastFlow[];
 }
 
 export interface ForecastMonth {
@@ -87,6 +99,8 @@ export interface ForecastMonth {
   debtLeftCents: Cents;
   /** Put into savings since the forecast began. */
   savedCents: Cents;
+  /** What went out for each named group, when the lines are grouped. */
+  groups: Record<string, Cents>;
 }
 
 const CYCLE_DAYS: Record<Frequency, number> = { weekly: 7, biweekly: 14, semimonthly: 16, monthly: 31, quarterly: 92, yearly: 366 };
@@ -134,6 +148,10 @@ export function runForecast(input: ForecastInput): ForecastMonth[] {
       short: null,
       debtLeftCents: 0n,
       savedCents: 0n,
+      groups: {},
+    };
+    const tally = (group: string | undefined, cents: Cents) => {
+      if (group) row.groups[group] = (row.groups[group] ?? 0n) + cents;
     };
 
     // What falls on real dates, and what is spread over the days.
@@ -158,6 +176,7 @@ export function runForecast(input: ForecastInput): ForecastMonth[] {
         for (const day of dueDates(d, open, end)) {
           pushOut(day, d.name, d.amountCents);
           row.billsCents += d.amountCents;
+          tally(l.group, d.amountCents);
         }
 
     const paid = i === 0 ? null : input.payoff?.schedule[i - 1];
@@ -190,7 +209,8 @@ export function runForecast(input: ForecastInput): ForecastMonth[] {
     }
 
     const evenIn = sum(input.income.map(rest));
-    const evenOut = sum(input.spending.map(rest));
+    // Each group is spread on its own, so its days add up to its own total.
+    const evenOut = [...new Set(input.spending.map((l) => l.group))].map((group) => ({ group, cents: sum(input.spending.filter((l) => l.group === group).map(rest)) }));
     let changeIn = 0n;
     let changeOut = 0n;
     for (const ch of input.changes) {
@@ -212,13 +232,26 @@ export function runForecast(input: ForecastInput): ForecastMonth[] {
     for (let d = from; d <= days; d++) {
       const day = dayOf(month, d);
       const inEven = share(evenIn, d);
-      const outEven = share(evenOut, d);
+      let outEven = 0n;
+      for (const e of evenOut) {
+        const v = share(e.cents, d);
+        outEven += v;
+        tally(e.group, v);
+      }
+      let flowIn = 0n;
+      for (const f of input.flows ?? []) {
+        const v = f.on.get(day) ?? 0n;
+        if (f.out) {
+          outEven += v;
+          tally(f.group, v);
+        } else flowIn += v;
+      }
       const chIn = share(changeIn, d);
       const chOut = share(changeOut, d);
-      row.incomeCents += inEven;
+      row.incomeCents += inEven + flowIn;
       row.spendingCents += outEven;
       row.changesCents += chIn - chOut;
-      cash += (inOn.get(day) ?? 0n) + inEven + chIn;
+      cash += (inOn.get(day) ?? 0n) + inEven + flowIn + chIn;
       const note = (because: string | null) => {
         if (cash < row.lowCents) {
           row.lowCents = cash;

@@ -15,6 +15,7 @@ Living Budget is a web app. It runs in any phone or computer browser with nothin
 - [Budget Checkup and Drift Calculator](https://livingbudget.com/tools/budget-checkup): free calculator that shows monthly budget drift and a proposed next budget.
 - [New Year budget](https://livingbudget.com/new-year): how to start a household budget from scratch using what you really spend.
 - [AI connector (MCP)](https://livingbudget.com/mcp): connect Living Budget to Claude, ChatGPT, or Grok Bot.
+- [WordPress and WooCommerce plugin](https://livingbudget.com/wordpress): the budget and its checkup in WordPress, and store orders sent to Living Budget as sales. Free, or Pro at $99.00 per site per year.
 - [Pricing and signup](https://livingbudget.com/signup): the Free household plan (no card), paid plans, and the 30-day free trial.
 
 ## Pricing

@@ -55,7 +55,7 @@ export default async function Household({ params, searchParams }: { params: Prom
         <h1>{data.t.name as string}</h1>
         <ErrorNote error={error} />
       {joined === "1" ? <p className="note">You joined {data.t.name as string}.</p> : null}
-        <BusinessHome tenant={tenant} budgets={plans} entities={data.entities} year={year} error={Boolean(error)} />
+        <BusinessHome tenant={tenant} budgets={plans} entities={data.entities} year={year} error={Boolean(error)} setup={canEditBudget(data.caller) && data.caller.features.has("business_budget") ? data.setup : null} />
       </>
     );
   }

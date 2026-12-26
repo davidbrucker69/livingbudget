@@ -86,12 +86,18 @@ export async function businessFigures(tx: Tx, budgetId: string): Promise<Record<
     WHERE budget_id = ${budgetId} AND active ORDER BY id`;
   const lines = await tx`SELECT id, kind, name, amount_cents, owner_pay FROM budget_overhead_lines
     WHERE budget_id = ${budgetId} AND active ORDER BY id`;
-  const [inputs] = await tx`SELECT pricing_adjustment_cents FROM business_budget_inputs WHERE budget_id = ${budgetId}`;
+  const [inputs] = await tx`SELECT pricing_adjustment_cents, job_equipment_cents, rentals_cents, burden_estimate_percent::text AS burden, target_margin_percent::text AS margin
+    FROM business_budget_inputs WHERE budget_id = ${budgetId}`;
+  const crew = await tx`SELECT l.id, r.name, l.pay_type, l.headcount, l.hours_per_person, l.wage_cents, l.salary_cents FROM budget_labor_lines l JOIN labor_roles r ON r.id = l.role_id
+    WHERE l.budget_id = ${budgetId} AND l.active ORDER BY l.id`;
   const str = (v: unknown) => (v === null || v === undefined ? null : String(v));
   return {
     divisions: Object.fromEntries(divisions.map((d) => [d.id, { name: d.name, sales: str(d.forecast_sales_cents), materials: str(d.materials_cents), subs: str(d.subs_cents) }])),
     overhead: Object.fromEntries(lines.map((l) => [l.id, { kind: l.kind, name: l.name, amount: str(l.amount_cents), ownerPay: l.owner_pay }])),
     pricingAdjustment: str(inputs?.pricing_adjustment_cents),
+    // Only when the guided setup filled them in, so a plan without them keeps its version as it is.
+    ...(crew.length ? { crew: Object.fromEntries(crew.map((l) => [l.id, { name: l.name, payType: l.pay_type, count: l.headcount, hours: l.hours_per_person, wage: str(l.wage_cents), salary: str(l.salary_cents) }])) } : {}),
+    ...Object.fromEntries(([["jobEquipment", inputs?.job_equipment_cents], ["rentals", inputs?.rentals_cents], ["burdenPercent", inputs?.burden], ["targetMarginPercent", inputs?.margin]] as const).flatMap(([k, v]) => (v === null || v === undefined ? [] : [[k, String(v)]]))),
   };
 }
 

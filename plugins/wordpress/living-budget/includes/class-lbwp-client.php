@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class LBWP_Client {
 	const CACHE = 'lbwp_overview';
+	const DOWN  = 'lbwp_down';
 
 	/**
 	 * Call the API. Returns the decoded body, or a WP_Error with Living Budget's message.
@@ -20,20 +21,23 @@ class LBWP_Client {
 	 * @param string     $path   Path under /api/v1.
 	 * @param array|null $body   JSON body for POST.
 	 * @param string     $key    A key to try instead of the saved one.
+	 * @param int        $timeout Seconds to wait.
 	 */
-	public static function call( $method, $path, $body = null, $key = '' ) {
+	public static function call( $method, $path, $body = null, $key = '', $timeout = 30 ) {
 		$key = '' !== $key ? $key : LBWP_Settings::key();
 		if ( '' === $key ) {
 			return new WP_Error( 'lbwp_no_key', __( 'Add your site key from Living Budget first.', 'living-budget' ) );
 		}
 		$args = array(
 			'method'      => $method,
-			'timeout'     => 20,
+			'timeout'     => $timeout,
 			'redirection' => 0,
+			// WordPress puts the site's address in its own user agent; this one leaves it out.
+			'user-agent'  => 'LivingBudget-WordPress/' . LBWP_VERSION,
 			'headers'     => array(
-				'Authorization'        => 'Bearer ' . $key,
-				'Accept'               => 'application/json',
-				'X-LB-Plugin-Version'  => LBWP_VERSION,
+				'Authorization'       => 'Bearer ' . $key,
+				'Accept'              => 'application/json',
+				'X-LB-Plugin-Version' => LBWP_VERSION,
 			),
 		);
 		if ( null !== $body ) {
@@ -53,37 +57,35 @@ class LBWP_Client {
 		return new WP_Error( 'lbwp_api_' . $code, $message, array( 'status' => $code ) );
 	}
 
-	/** The site's overview, kept five minutes so pages do not call the API each time. */
-	public static function overview( $fresh = false ) {
-		if ( ! $fresh ) {
-			$hit = get_transient( self::CACHE );
-			if ( is_array( $hit ) ) {
-				return $hit;
-			}
-		}
-		$data = self::call( 'GET', '/plugin/site' );
-		if ( ! is_wp_error( $data ) ) {
+	/** The site's overview, asked for now. The admin screen uses this, so decisions are never stale. */
+	public static function overview( $timeout = 30 ) {
+		$data = self::call( 'GET', '/plugin/site', null, '', $timeout );
+		if ( is_wp_error( $data ) ) {
+			set_transient( self::DOWN, 1, MINUTE_IN_SECONDS );
+		} else {
 			set_transient( self::CACHE, $data, 5 * MINUTE_IN_SECONDS );
+			delete_transient( self::DOWN );
 		}
 		return $data;
 	}
 
-	public static function forget() {
-		delete_transient( self::CACHE );
-		delete_transient( 'lbwp_license' );
-	}
-
-	/** 'pro' or 'free', kept twelve hours. Living Budget checks again on every call anyway. */
-	public static function tier() {
-		$hit = get_transient( 'lbwp_license' );
-		if ( 'pro' === $hit || 'free' === $hit ) {
+	/**
+	 * The overview for the block and shortcode: kept five minutes, and after a failure not
+	 * asked for again for a minute, so a slow answer never holds up every page of the site.
+	 */
+	public static function cached_overview() {
+		$hit = get_transient( self::CACHE );
+		if ( is_array( $hit ) ) {
 			return $hit;
 		}
-		$data = self::call( 'GET', '/plugin/license' );
-		$tier = ( ! is_wp_error( $data ) && isset( $data['tier'] ) && 'pro' === $data['tier'] ) ? 'pro' : 'free';
-		if ( ! is_wp_error( $data ) ) {
-			set_transient( 'lbwp_license', $tier, 12 * HOUR_IN_SECONDS );
+		if ( get_transient( self::DOWN ) ) {
+			return new WP_Error( 'lbwp_unreachable', __( 'Living Budget could not be reached. Try again in a minute.', 'living-budget' ) );
 		}
-		return $tier;
+		return self::overview( 5 );
+	}
+
+	public static function forget() {
+		delete_transient( self::CACHE );
+		delete_transient( self::DOWN );
 	}
 }

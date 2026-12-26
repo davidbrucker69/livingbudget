@@ -14,6 +14,7 @@ class LBWP_Settings {
 	const OPTION_KEY      = 'lbwp_site_key';
 	const OPTION_SETTINGS = 'lbwp_settings';
 	const DEFAULT_API     = 'https://livingbudget.com';
+	const DEFAULT_ACCENT  = '#0a5f5b';
 
 	/** The site key, from a LIVING_BUDGET_SITE_KEY constant in wp-config.php or the option. */
 	public static function key() {
@@ -52,11 +53,11 @@ class LBWP_Settings {
 		return wp_parse_args(
 			is_array( $saved ) ? $saved : array(),
 			array(
-				'api_url'     => self::DEFAULT_API,
-				'audience'    => 'manage_options',
-				'title'       => __( 'Our budget', 'living-budget' ),
-				'accent'      => '#1f7a4d',
-				'woo_sync'    => 1,
+				'audience' => 'manage_options',
+				'title'    => __( 'Our budget', 'living-budget' ),
+				'accent'   => self::DEFAULT_ACCENT,
+				// Orders are sent only after an admin turns this on.
+				'woo_sync' => 0,
 			)
 		);
 	}
@@ -66,11 +67,13 @@ class LBWP_Settings {
 		return isset( $all[ $name ] ) ? $all[ $name ] : null;
 	}
 
-	/** The API's address, https only (http only to this machine, for development). */
+	/** The API's address: livingbudget.com, or LIVING_BUDGET_API_URL in wp-config.php for development. */
 	public static function api_url() {
-		$url = defined( 'LIVING_BUDGET_API_URL' ) ? LIVING_BUDGET_API_URL : self::get( 'api_url' );
-		$url = untrailingslashit( (string) $url );
-		$host = wp_parse_url( $url, PHP_URL_HOST );
+		if ( ! defined( 'LIVING_BUDGET_API_URL' ) ) {
+			return self::DEFAULT_API;
+		}
+		$url    = untrailingslashit( (string) LIVING_BUDGET_API_URL );
+		$host   = wp_parse_url( $url, PHP_URL_HOST );
 		$scheme = wp_parse_url( $url, PHP_URL_SCHEME );
 		if ( 'https' === $scheme || ( 'http' === $scheme && in_array( $host, array( 'localhost', '127.0.0.1', 'host.docker.internal' ), true ) ) ) {
 			return $url;

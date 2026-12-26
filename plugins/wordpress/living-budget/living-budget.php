@@ -12,6 +12,7 @@
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       living-budget
  * WC requires at least: 8.0
+ * WC tested up to:      11.3
  *
  * The plugin is a client of the Living Budget API. The site key is kept in this site's
  * database and sent only from this server to Living Budget; it never goes to a browser.
@@ -41,6 +42,7 @@ add_action(
 	static function () {
 		if ( class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
 			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', LBWP_FILE, true );
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', LBWP_FILE, true );
 		}
 	}
 );
@@ -49,5 +51,4 @@ LBWP_Admin::init();
 LBWP_Widget::init();
 LBWP_Woo::init();
 
-register_activation_hook( __FILE__, array( 'LBWP_Woo', 'activate' ) );
 register_deactivation_hook( __FILE__, array( 'LBWP_Woo', 'deactivate' ) );

@@ -22,7 +22,7 @@ import {
   setPlan,
 } from "@livingbudget/core";
 import type { CategoryKind } from "@livingbudget/engine";
-import { readDelimited, readProfitAndLossByMonth, readXlsx } from "@livingbudget/ingest";
+import { readBooksFile } from "@/lib/books-file";
 import { dollarsToCents } from "@/lib/money";
 import { inTenant, messageOf, todayIn } from "@/lib/server";
 
@@ -174,20 +174,11 @@ export async function addBusinessBudget(tenant: string, f: FormData) {
 
 export async function importBooksAction(tenant: string, f: FormData) {
   const path = `/app/${tenant}/books`;
-  const file = f.get("file");
-  if (!(file instanceof File) || file.size === 0) go(path, { error: "Choose a file to import." });
   let note = "";
   await attempt(path, async () => {
-    const upload = file as File;
-    if (upload.size > 10 * 1024 * 1024) throw badInput("Files up to 10 MB can be imported.");
-    const bytes = new Uint8Array(await upload.arrayBuffer());
-    const xlsx = /\.xlsx$/i.test(upload.name);
-    const rows = xlsx ? await readXlsx(bytes) : readDelimited(new TextDecoder().decode(bytes));
-    const pl = readProfitAndLossByMonth(rows);
-    const r = await inTenant(tenant, (tx, c) =>
-      importBooks(tx, c, { entityId: text(f, "entity"), fileName: upload.name, format: xlsx ? "xlsx" : "csv", months: pl.months, rejected: pl.rejected.length }),
-    );
-    note = `Loaded ${r.accounts} accounts over ${pl.monthsFound.length} months.${pl.rejected.length ? ` ${pl.rejected.length} lines could not be read.` : ""}`;
+    const { monthsFound, ...book } = await readBooksFile(f.get("file"));
+    const r = await inTenant(tenant, (tx, c) => importBooks(tx, c, { entityId: text(f, "entity"), ...book }));
+    note = `Loaded ${r.accounts} accounts over ${monthsFound} months.${book.rejected ? ` ${book.rejected} lines could not be read.` : ""}`;
   });
   go(path, { note });
 }

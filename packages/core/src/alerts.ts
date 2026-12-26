@@ -146,13 +146,22 @@ function unsubKey(raw = process.env.LB_SEAL_KEY): Buffer | null {
 export function unsubscribeUrl(appUrl: string, userId: string, tenantId: string, kind: NoticeKind, raw?: string): string | null {
   const key = unsubKey(raw);
   if (!key) return null;
-  const body = `${userId}.${tenantId}.${kind}`;
+  return signedUnsubscribe(appUrl, key, `${userId}.${tenantId}.${kind}`);
+}
+
+/** A link that turns news (campaign) emails off for one person, or null without a key. */
+export function newsUnsubscribeUrl(appUrl: string, userId: string, raw?: string): string | null {
+  const key = unsubKey(raw);
+  return key ? signedUnsubscribe(appUrl, key, `${userId}.all.news`) : null;
+}
+
+function signedUnsubscribe(appUrl: string, key: Buffer, body: string): string {
   const sig = createHmac("sha256", key).update(body).digest("base64url").slice(0, 32);
   return `${appUrl.replace(/\/$/, "")}/unsubscribe?t=${Buffer.from(body).toString("base64url")}.${sig}`;
 }
 
 /** Use an unsubscribe link. Returns what was turned off, or null for a bad link. */
-export async function unsubscribe(sql: Sql, token: string, raw?: string): Promise<{ kind: NoticeKind; tenantName: string } | null> {
+export async function unsubscribe(sql: Sql, token: string, raw?: string): Promise<{ kind: NoticeKind | "news"; tenantName: string } | null> {
   const key = unsubKey(raw);
   const [b64, sig] = token.split(".");
   if (!key || !b64 || !sig) return null;
@@ -160,7 +169,12 @@ export async function unsubscribe(sql: Sql, token: string, raw?: string): Promis
   const want = createHmac("sha256", key).update(body).digest("base64url").slice(0, 32);
   if (want.length !== sig.length || !timingSafeEqual(Buffer.from(want), Buffer.from(sig))) return null;
   const [userId, tenantId, kind] = body.split(".");
-  if (!userId || !tenantId || !isNoticeKind(kind)) return null;
+  if (!userId || !tenantId) return null;
+  if (tenantId === "all" && kind === "news") {
+    const [o] = await sql`SELECT lb_marketing_optout(${userId}) AS ok`;
+    return o?.ok ? { kind, tenantName: "" } : null;
+  }
+  if (!isNoticeKind(kind)) return null;
   const [r] = await sql`SELECT lb_notice_unsubscribe(${userId}, ${tenantId}, ${kind}) AS name`;
   return r?.name ? { kind, tenantName: r.name as string } : null;
 }

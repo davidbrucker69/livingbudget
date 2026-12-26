@@ -39,6 +39,12 @@ export default function PrivacyPage() {
           they can be compared against your plan.
         </li>
         <li>
+          <strong>The WordPress plugin, only if you connect a site.</strong> The site&apos;s name and address, the plugin&apos;s version, and
+          the WordPress username of an admin who accepts or declines a suggestion there. If you turn on order sending, each
+          WooCommerce order&apos;s number, date, status, currency, item total, and refunds. The plugin never sends your customers&apos;
+          names, addresses, emails, or payment details.
+        </li>
+        <li>
           <strong>Billing.</strong> Paid plans start with a 30-day trial. Our payment processor
           handles your card details. We keep your plan, billing status, and invoices, not your full card number.
         </li>
@@ -58,6 +64,10 @@ export default function PrivacyPage() {
         <li>To run your Living Budget checkups and show you what drifted, with the math.</li>
         <li>To keep your dated budget versions and history.</li>
         <li>To keep your account secure, send account emails, and handle billing.</li>
+        <li>
+          To send you occasional news emails about Living Budget. Every one has an unsubscribe link,
+          and turning them off does not change your account emails.
+        </li>
         <li>To fix problems and improve the service.</li>
       </ul>
 

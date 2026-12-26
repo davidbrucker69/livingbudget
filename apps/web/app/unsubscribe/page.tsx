@@ -8,6 +8,7 @@ const WHAT: Record<string, string> = {
   checkup_ready: "checkup ready emails",
   spending_alerts: "spending alerts",
   bank_alerts: "bank sign in alerts",
+  bill_reminders: "bill reminders",
 };
 
 // The link opens this page and the button turns the emails off, so mail scanners that open
@@ -16,7 +17,12 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
   const q = await searchParams;
   return (
     <AuthShell page="signin">
-      {q.done ? (
+      {q.done === "news" ? (
+        <>
+          <h1>You are unsubscribed</h1>
+          <p className="auth-sub">You will not get news emails from Living Budget anymore. Emails about your own account and budgets are not changed.</p>
+        </>
+      ) : q.done ? (
         <>
           <h1>You are unsubscribed</h1>
           <p className="auth-sub">
