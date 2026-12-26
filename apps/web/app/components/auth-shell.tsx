@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { HeaderLogo, FooterLogo } from "@/app/components/brand-logo";
 
 // Shared frame for the signed-out account pages (/signup, /signin, /forgot, /reset).
 // Matches the warm-paper and stark-ink editorial aesthetic of the landing page.
@@ -15,8 +16,7 @@ export function AuthShell({
       <header className="lp-header">
         <div className="lp-header-inner">
           <a href="/" className="lp-wordmark">
-            <img src="/icon.svg" alt="" width={30} height={30} className="lp-wordmark-icon" />
-            <span>Living Budget</span>
+            <HeaderLogo />
           </a>
           <nav className="lp-nav" aria-label="Account">
             {onSignIn ? (
@@ -38,6 +38,7 @@ export function AuthShell({
         </p>
       </main>
       <footer className="auth-footer">
+        <FooterLogo />
         <span>Living Budget. Patent pending.</span>
         <nav className="auth-footer-links" aria-label="Legal">
           <a href="/about">About</a>

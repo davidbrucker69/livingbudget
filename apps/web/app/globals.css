@@ -305,3 +305,10 @@ a.btn-plain { display: inline-flex; align-items: center; justify-content: center
 .skip-link { position: absolute; left: 12px; top: -100px; z-index: 1000; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: 10px; background: #0a5f5b; color: #fff8f1; font-size: 1rem; font-weight: 800; text-decoration: none; }
 .skip-link:focus, .skip-link:focus-visible { top: 12px; outline: 3px solid #c93426; outline-offset: 2px; }
 main[tabindex="-1"]:focus { outline: none; }
+/* Living Budget logo in the signed-in header and footer, and in admin. */
+header.top .lb-logo { display: block; height: 40px; width: auto; }
+header.top .lb-logo-dark { display: none; }
+footer .lb-footer-logo { display: block; height: 40px; width: auto; margin: 0 auto 8px; }
+@media (max-width: 390px) {
+  header.top .lb-logo { height: 32px; }
+}

@@ -35,9 +35,9 @@ class LBWP_Admin {
 		add_options_page( __( 'Living Budget', 'living-budget' ), __( 'Living Budget', 'living-budget' ), self::CAP, 'living-budget-settings', array( __CLASS__, 'settings_page' ) );
 	}
 
-	/** Three houses, one color: WordPress recolors it to match the admin color scheme. */
+	/** The Living Budget mark (the L with two houses), one color: WordPress recolors it to match the admin color scheme. */
 	private static function menu_icon() {
-		$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 52 48"><path fill="black" d="M8 53V37L15.500 30.400L23 37V53ZM24.500 53V26L32 19.400L39.500 26V53ZM41 53V17L48.500 10.400L56 17V53Z"/></svg>';
+		$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 352 376"><path fill="black" d="M0 30A30 30 0 0 1 30 0H32A30 30 0 0 1 62 30V266A14 14 0 0 0 76 280H290A30 32 0 0 1 320 312A30 32 0 0 1 290 344H34A34 34 0 0 1 0 310Z"/><path fill="black" d="M121.6 144.4Q128 138 134.4 144.4L172.4 182.4Q177 187 177 193.5L177 250.4Q177 260 167.4 260L88.6 260Q79 260 79 250.4L79 193.5Q79 187 83.6 182.4Z"/><path fill="black" fill-rule="evenodd" d="M247.8 31.3Q256.5 23 265.2 31.3L314.4 78.6Q320 84 320 91.8L320 250.4Q320 260 310.4 260L202.6 260Q193 260 193 250.4L193 91.8Q193 84 198.6 78.6Z M233 260V198A24 24 0 0 1 281 198V260Z"/></svg>';
 		return 'data:image/svg+xml;base64,' . base64_encode( $svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- How WordPress takes an SVG menu icon.
 	}
 

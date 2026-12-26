@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { HeaderLogo, FooterLogo } from "@/app/components/brand-logo";
 import { LOCALE_COPY, type Locale, type LocalePage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/app/components/language-switcher";
 import { WerksLinkText } from "@/app/components/landing/werks-link-text";
@@ -17,8 +18,7 @@ export function LocaleShell({ locale, page, jsonLd, children }: { locale: Locale
       <header className="lp-header">
         <div className="lp-header-inner">
           <a href={base} className="lp-wordmark">
-            <img src="/icon.svg" alt="" width={30} height={30} className="lp-wordmark-icon" />
-            <span>Living Budget</span>
+            <HeaderLogo />
             <span className="lp-wordmark-tag">{c.pending}</span>
           </a>
           <nav className="lp-nav" aria-label={c.ui.nav.primary}>
@@ -50,6 +50,7 @@ export function LocaleShell({ locale, page, jsonLd, children }: { locale: Locale
       <footer className="ed-footer">
         <div className="ed-wrap ed-footer-inner">
           <div className="ed-footer-brand">
+            <FooterLogo />
             <strong>Living Budget.</strong>
             <span>{c.ui.tagline}</span>
           </div>

@@ -1,5 +1,5 @@
 import type { Sql } from "@livingbudget/db";
-import { escapeHtml, type Mail, type Mailer } from "@livingbudget/connectors";
+import { escapeHtml, EMAIL_LOGO_HTML, type Mail, type Mailer } from "@livingbudget/connectors";
 
 // Signup emails (105A): an internal alert when someone creates an account and when a trial
 // checkout finishes, and one welcome email to each new person. Every send is best effort:
@@ -67,6 +67,7 @@ function alertMail(to: string, subject: string, heading: string, d: AlertDetails
   const text = [heading, "", ...rows.map(([k, v]) => `${k}: ${v}`), "", "Living Budget. Patent pending."].join("\n");
   const html = [
     `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#3d1645;max-width:560px">`,
+    EMAIL_LOGO_HTML,
     `<p style="font-size:20px;font-weight:600">${escapeHtml(heading)}</p>`,
     `<table style="border-collapse:collapse;font-size:16px">`,
     ...rows.map(
@@ -121,6 +122,7 @@ export function welcomeMail(to: string, o: WelcomeOptions): Mail {
   const text = [...lines, "", `${button.label}: ${button.url}`, "", "Living Budget. Patent pending."].join("\n");
   const html = [
     `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.6;color:#3d1645;max-width:560px">`,
+    EMAIL_LOGO_HTML,
     ...lines.map((l, i) =>
       i === 1
         ? `<p style="font-size:22px;font-weight:600;color:#0a5f5b">${escapeHtml(l)}</p>`

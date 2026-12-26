@@ -4415,9 +4415,10 @@ a.lang-switch-link:hover { background: #e6f4f2; text-decoration: underline; }
 
 /* Rubber-stamp seal on the corner of the hero visual (/, /personal, /business) */
 .ed-hero-visual { position: relative; }
+/* Moved down from -70px so the stamp stays below the Personal/Business switch at desktop widths. */
 .ed-seal {
   position: absolute;
-  top: -70px;
+  top: -26px;
   right: -36px;
   z-index: 3;
   display: block;
@@ -4457,3 +4458,29 @@ a.lang-switch-link:hover { background: #e6f4f2; text-decoration: underline; }
   .lp-root a.lp-btn-ink.is-header { padding: 0 10px; }
   .lp-menu-button { padding: 0 8px; }
 }
+
+/* Living Budget logo (December 2026): single-line lockup in every header, at least 32px tall. */
+.lb-logo {
+  display: block;
+  height: 40px;
+  width: auto;
+  flex-shrink: 0;
+}
+.lb-logo-dark { display: none; }
+.lp-root[data-audience="business"] .lb-logo-light { display: none; }
+.lp-root[data-audience="business"] .lb-logo-dark { display: block; }
+.lp-wordmark .lp-wordmark-tag { align-self: center; }
+@media (max-width: 760px) {
+  .lb-logo { height: 34px; }
+}
+@media (max-width: 390px) {
+  .lb-logo { height: 32px; }
+}
+.lb-footer-logo {
+  display: block;
+  height: 40px;
+  width: auto;
+  flex-shrink: 0;
+}
+.ed-footer-brand { align-items: center; }
+.auth-footer .lb-footer-logo { display: inline-block; vertical-align: middle; margin-right: 10px; height: 40px; }
