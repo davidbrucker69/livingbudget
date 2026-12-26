@@ -14,6 +14,23 @@ const KIND_LABEL: Record<string, string> = {
   goal: "Goal",
 };
 
+const STATUS_LABEL: Record<string, string> = { draft: "Draft", active: "Active", archived: "Archived" };
+
+/** A budget card: the name once, a status only when it is not the usual active one, and the whole card opens it. */
+function BudgetCard({ href, name, year, status, note }: { href: string; name: string; year?: string; status?: string; note?: string }) {
+  const showYear = year !== undefined && !name.includes(year);
+  const showStatus = status !== undefined && status !== "active";
+  return (
+    <div className="card card-link">
+      <a href={href}>{name}</a>
+      {showYear || showStatus ? (
+        <span className="muted">{[showYear ? year : null, showStatus ? (STATUS_LABEL[status!] ?? status) : null].filter(Boolean).join(", ")}</span>
+      ) : null}
+      {note ? <span className="muted">{note}</span> : null}
+    </div>
+  );
+}
+
 export default async function Household({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ error?: string; welcome?: string; joined?: string }> }) {
   const { tenant } = await params;
   const { error, welcome, joined } = await searchParams;
@@ -26,32 +43,49 @@ export default async function Household({ params, searchParams }: { params: Prom
       ORDER BY b.budget_year DESC, b.name`,
     setup: await setupState(tx, c),
     entities: await tx`SELECT id, name FROM legal_entities WHERE active ORDER BY name`,
+    // A Stripe customer is made at the first checkout, so a Free workspace without one never went through checkout.
+    checkoutStarted: (await tx`SELECT 1 FROM billing_customers LIMIT 1`).length > 0,
   }));
+  const year = budgetYearFor(todayIn(data.t.timezone as string));
   if (data.t.mode === "business") {
+    const plans = data.budgets.filter((b) => b.mode === "business");
     return (
       <>
-        {welcome === "1" ? <WelcomeBanner tenant={tenant} plan={data.caller.plan} /> : null}
+        {welcome === "1" ? <WelcomeBanner tenant={tenant} plan={data.caller.plan} checkoutStarted={data.checkoutStarted} /> : null}
         <h1>{data.t.name as string}</h1>
         <ErrorNote error={error} />
       {joined === "1" ? <p className="note">You joined {data.t.name as string}.</p> : null}
-        <p className="muted">
-          Plan: {data.caller.plan.replace("_", " ")}. Your role: {data.caller.role.replace("_", " ")}.
-        </p>
-        <BusinessHome tenant={tenant} budgets={data.budgets.filter((b) => b.mode === "business")} entities={data.entities} setup={canEditBudget(data.caller) && data.caller.features.has("business_budget") ? data.setup : null} />
+        <BusinessHome tenant={tenant} budgets={plans} entities={data.entities} year={year} error={Boolean(error)} setup={canEditBudget(data.caller) && data.caller.features.has("business_budget") ? data.setup : null} />
       </>
     );
   }
-  const year = budgetYearFor(todayIn(data.t.timezone as string));
   const home = `/app/${tenant}`;
+  const startForm = (
+    <form className="stack" action={addBudget.bind(null, tenant)}>
+      <label>
+        Year
+        <input name="year" type="number" defaultValue={year} min={2000} max={2200} required />
+      </label>
+      <label>
+        Name
+        <input name="name" maxLength={80} placeholder={`Budget ${year}`} />
+      </label>
+      <p className="muted">Monthly plan for each category ($ per month). Leave one blank to start it at $0.00.</p>
+      {data.categories.map((c) => (
+        <label key={c.id as string}>
+          {c.name as string} ($ per month)
+          <input name={`plan:${c.id}`} inputMode="decimal" placeholder="0.00" />
+        </label>
+      ))}
+      <button type="submit">Start the budget</button>
+    </form>
+  );
   return (
     <>
-      {welcome === "1" ? <WelcomeBanner tenant={tenant} plan={data.caller.plan} /> : null}
+      {welcome === "1" ? <WelcomeBanner tenant={tenant} plan={data.caller.plan} checkoutStarted={data.checkoutStarted} /> : null}
       <h1>{data.t.name as string}</h1>
       <ErrorNote error={error} />
       {joined === "1" ? <p className="note">You joined {data.t.name as string}.</p> : null}
-      <p className="muted">
-        Plan: {data.caller.plan.replace("_", " ")}. Your role: {data.caller.role.replace("_", " ")}.
-      </p>
 
       {canEditBudget(data.caller) && data.setup !== "done" ? (
         <div className="card">
@@ -71,22 +105,19 @@ export default async function Household({ params, searchParams }: { params: Prom
       <h2>Budgets</h2>
       {data.budgets.length === 0 ? <p className="muted">No budget yet. Add your categories, then start one below.</p> : null}
       {data.budgets.map((b) => (
-        <div className="card" key={b.id as string}>
-          <a href={`/app/${tenant}/budget/${b.id}`}>{b.name as string}</a> <span className="muted">{String(b.budget_year)}, {b.status as string}</span>
-        </div>
+        <BudgetCard key={b.id as string} href={`/app/${tenant}/budget/${b.id}`} name={b.name as string} year={String(b.budget_year)} status={b.status as string} />
       ))}
 
-      <p>
-        <a href={`${home}/forecast`}>Forecast</a> · <a href={`${home}/debts`}>Debts</a> · <a href={`${home}/goals`}>Goals</a> · <a href={`${home}/bills`}>Bills</a>
-        {data.setup === "done" && canEditBudget(data.caller) ? (
-          <>
-            {" "}
-            · <a href={`${home}/setup`}>Go through setup again</a>
-          </>
-        ) : null}
-      </p>
+      <nav className="link-list" aria-label="Your money">
+        <a href={`${home}/forecast`}>Forecast</a>
+        <a href={`${home}/debts`}>Debts</a>
+        <a href={`${home}/goals`}>Goals</a>
+        <a href={`${home}/bills`}>Bills</a>
+        {data.setup === "done" && canEditBudget(data.caller) ? <a href={`${home}/setup`}>Go through setup again</a> : null}
+      </nav>
 
       <h2>Accounts</h2>
+      {data.accounts.length === 0 ? <p className="muted">No accounts yet.</p> : null}
       {data.accounts.map((a) => (
         <div key={a.id as string}>
           {a.name as string} <span className="muted">({a.type as string})</span>
@@ -108,33 +139,47 @@ export default async function Household({ params, searchParams }: { params: Prom
             <option value="other">Other</option>
           </select>
         </label>
-        <button type="submit">Add account</button>
+        <button type="submit" className="plain">Add account</button>
       </form>
-      <p>
+      <nav className="link-list" aria-label="Accounts and settings">
         <a href={`/app/${tenant}/banks`}>Link a bank</a>
         {data.accounts.length ? (
           <>
-            {" "}
-            · <a href={`/app/${tenant}/import`}>Import a bank file</a> · <a href={`/app/${tenant}/transactions`}>Transactions</a> · <a href={`/app/${tenant}/rules`}>Category rules</a>
+            <a href={`/app/${tenant}/import`}>Import a bank file</a>
+            <a href={`/app/${tenant}/transactions`}>Transactions</a>
+            <a href={`/app/${tenant}/rules`}>Category rules</a>
           </>
-        ) : null}{" "}
-        · <a href={`/app/${tenant}/billing`}>Plan and billing</a> · <a href={`/app/${tenant}/assistants`}>Connected assistants</a> · <a href={`/app/${tenant}/wordpress`}>WordPress</a> · <a href={`/app/${tenant}/alerts`}>Alerts</a> · <a href={`/app/${tenant}/people`}>People</a> · <a href={`/app/${tenant}/settings`}>Account settings</a>
-      </p>
+        ) : null}
+        <a href={`/app/${tenant}/billing`}>Plan and billing</a>
+        <a href={`/app/${tenant}/assistants`}>Connected assistants</a>
+        <a href={`/app/${tenant}/wordpress`}>WordPress</a>
+        <a href={`/app/${tenant}/alerts`}>Alerts</a>
+        <a href={`/app/${tenant}/people`}>People</a>
+        <a href={`/app/${tenant}/settings`}>Account settings</a>
+      </nav>
 
       <h2>Categories</h2>
-      <table>
-        <tbody>
-          {data.categories.map((c) => (
-            <tr key={c.id as string}>
-              <td>{c.name as string}</td>
-              <td className="muted">
-                {KIND_LABEL[c.kind as string]}
-                {c.flexible ? ", flexible" : ""}
-              </td>
+      {data.categories.length === 0 ? <p className="muted">No categories yet.</p> : (
+        <table className="categories">
+          <thead>
+            <tr>
+              <th scope="col">Category</th>
+              <th scope="col">Kind</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.categories.map((c) => (
+              <tr key={c.id as string}>
+                <td>{c.name as string}</td>
+                <td className="muted">
+                  {KIND_LABEL[c.kind as string]}
+                  {c.flexible ? ", flexible" : ""}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       <form className="row" action={addCategory.bind(null, tenant)} style={{ marginTop: 10 }}>
         <label>
           Category
@@ -150,34 +195,25 @@ export default async function Household({ params, searchParams }: { params: Prom
             ))}
           </select>
         </label>
-        <label style={{ display: "flex", gap: 6, alignItems: "center" }}>
+        <label className="check-inline">
           <input type="checkbox" name="flexible" /> Flexible
         </label>
-        <button type="submit">Add category</button>
+        <button type="submit" className="plain">Add category</button>
       </form>
 
       {data.categories.length ? (
-        <>
-          <h2>Start a budget</h2>
-          <form className="stack" action={addBudget.bind(null, tenant)}>
-            <label>
-              Year
-              <input name="year" type="number" defaultValue={year} min={2000} max={2200} required />
-            </label>
-            <label>
-              Name
-              <input name="name" maxLength={80} placeholder={`Budget ${year}`} />
-            </label>
-            <p className="muted">Monthly plan for each category ($ per month). Leave one blank to start it at $0.00.</p>
-            {data.categories.map((c) => (
-              <label key={c.id as string}>
-                {c.name as string} ($ per month)
-                <input name={`plan:${c.id}`} inputMode="decimal" placeholder="0.00" />
-              </label>
-            ))}
-            <button type="submit">Start the budget</button>
-          </form>
-        </>
+        data.budgets.length ? (
+          // Once a budget exists, starting another is the exception, so the long form waits behind a disclosure.
+          <details className="start-more" open={Boolean(error) || undefined}>
+            <summary>Start another budget</summary>
+            {startForm}
+          </details>
+        ) : (
+          <>
+            <h2>Start a budget</h2>
+            {startForm}
+          </>
+        )
       ) : null}
     </>
   );

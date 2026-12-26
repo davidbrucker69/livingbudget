@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { WelcomeBanner, WELCOME_SYNCING_TEXT, WELCOME_TEXT } from "../app/app/[tenant]/welcome-banner";
+import { WelcomeBanner, WELCOME_FREE_TEXT, WELCOME_SYNCING_TEXT, WELCOME_TEXT } from "../app/app/[tenant]/welcome-banner";
 
 const WORKSPACE = "apps/web/app/app/[tenant]/page.tsx";
 const BILLING_PAGE = "apps/web/app/app/[tenant]/billing/page.tsx";
@@ -25,15 +25,23 @@ describe("104A post-checkout welcome", () => {
   });
 
   it("says confirmation is on its way, without blocking setup, while the Stripe webhook is still syncing", () => {
-    const html = renderToStaticMarkup(createElement(WelcomeBanner, { tenant: "t1", plan: "free" }));
+    const html = renderToStaticMarkup(createElement(WelcomeBanner, { tenant: "t1", plan: "free", checkoutStarted: true }));
     expect(html.replaceAll("&#x27;", "'").replaceAll("&#39;", "'")).toContain(WELCOME_TEXT);
     expect(html).toContain(WELCOME_SYNCING_TEXT);
+  });
+
+  it("welcomes a Free household that never went through checkout without mentioning a trial or Stripe", () => {
+    const html = renderToStaticMarkup(createElement(WelcomeBanner, { tenant: "t1", plan: "free", checkoutStarted: false }));
+    expect(html.replaceAll("&#x27;", "'")).toContain(WELCOME_FREE_TEXT);
+    expect(html).not.toContain("trial");
+    expect(html).not.toContain("Stripe");
+    expect(html).not.toContain(WELCOME_SYNCING_TEXT);
   });
 
   it("shows the banner on ?welcome=1 for both Personal and Business workspaces", () => {
     const page = readFileSync(WORKSPACE, "utf8");
     expect(page).toContain("welcome?: string");
-    expect(page.split('welcome === "1" ? <WelcomeBanner tenant={tenant} plan={data.caller.plan} /> : null').length - 1).toBe(2);
+    expect(page.split('welcome === "1" ? <WelcomeBanner tenant={tenant} plan={data.caller.plan} checkoutStarted={data.checkoutStarted} /> : null').length - 1).toBe(2);
     // The workspace only checks sign in and membership, never billing, so a pending webhook cannot redirect it.
     expect(page).not.toContain("/billing?checkout");
     expect(page).not.toMatch(/redirect\(/);
@@ -68,7 +76,7 @@ describe("104A post-checkout welcome", () => {
   });
 
   it("uses no em or en dashes in the new copy", () => {
-    for (const text of [WELCOME_TEXT, WELCOME_SYNCING_TEXT, readFileSync("apps/web/app/app/[tenant]/welcome-banner.tsx", "utf8")]) {
+    for (const text of [WELCOME_TEXT, WELCOME_SYNCING_TEXT, WELCOME_FREE_TEXT, readFileSync("apps/web/app/app/[tenant]/welcome-banner.tsx", "utf8")]) {
       expect(text).not.toMatch(/[\u2013\u2014]/);
     }
   });

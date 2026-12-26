@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { SubmitGuard } from "./submit-guard";
 
 const SELF_FRAMED = new Set(["/", "/personal", "/business", "/signup", "/signin", "/forgot", "/reset", "/privacy", "/terms", "/about", "/mcp", "/wordpress", "/tools", "/tools/budget-checkup", "/new-year", "/invite", "/signin/code", "/verify", "/unsubscribe"]);
 
@@ -27,9 +28,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <a href="/app">My budgets</a> <a href="/account">My account</a>
         </nav>
       </header>
-      {path === "/app" || path.startsWith("/app/") ? <img src="/street-wide.svg" alt="" className="street app-street" /> : null}
       <main>{children}</main>
       <footer>Living Budget. Patent pending.</footer>
+      <SubmitGuard />
     </>
   );
 }
