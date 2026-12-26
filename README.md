@@ -45,5 +45,5 @@ Both stay off until their variables exist. Start with sandbox and test keys.
 
 ### Email (SendGrid)
 
-- `SENDGRID_API_KEY` (mail send permission only) and `MAIL_FROM`, an address on a domain verified in SendGrid. `MAIL_FROM_NAME` is optional.
+- `SENDGRID_API_KEY` (mail send permission only) and `MAIL_FROM`, an address on a domain verified in SendGrid. `MAIL_FROM_NAME` is optional. Replies go to support@livingbudget.com unless `MAIL_REPLY_TO` is set.
 - Without them nothing is sent: password reset links and the scheduled checkup notice stay quiet.

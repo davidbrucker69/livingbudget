@@ -161,6 +161,6 @@ describe("mail", () => {
     expect(await m.send(mail)).toBe("sent");
     expect(sent[0]!.url).toBe("https://api.sendgrid.com/v3/mail/send");
     expect(sent[0]!.auth).toBe("Bearer SG.test");
-    expect(sent[0]!.body).toMatchObject({ from: { email: "hello@example.test", name: "Living Budget" }, tracking_settings: { click_tracking: { enable: false } } });
+    expect(sent[0]!.body).toMatchObject({ from: { email: "hello@example.test", name: "Living Budget" }, reply_to: { email: "support@livingbudget.com" }, tracking_settings: { click_tracking: { enable: false } } });
   });
 });
