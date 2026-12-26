@@ -120,7 +120,7 @@ export default async function SetupPage({ params, searchParams }: { params: Prom
       </ol>
       <ErrorNote error={q.error} />
       {step === "check" ? (
-        <CheckStep tenant={tenant} a={a} totals={data.totals} today={data.today} next={to("settings")} back={back!} to={to} />
+        <CheckStep tenant={tenant} a={a} totals={data.totals} today={data.today} forecast={data.caller.features.has("payoff_forecast")} next={to("settings")} back={back!} to={to} />
       ) : step === "review" ? (
         <Review tenant={tenant} a={a} totals={data.totals} payoff={setupPayoff(data.caller, a, data.today)} missing={missing(a, data.today, data.totals.reality.fits)} back={back!} to={to} />
       ) : (
@@ -130,7 +130,7 @@ export default async function SetupPage({ params, searchParams }: { params: Prom
           step={step}
           answers={toForm(a)}
           back={back}
-          choices={{ starterBills: STARTER_BILLS, starterSpending: STARTER_SPENDING, reminders: data.caller.features.has("alerts"), checkups: data.caller.features.has("scheduled_reviews") }}
+          choices={{ starterBills: STARTER_BILLS, starterSpending: STARTER_SPENDING, reminders: data.caller.features.has("alerts"), checkups: data.caller.features.has("scheduled_reviews"), forecast: data.caller.features.has("payoff_forecast"), sharing: data.caller.features.has("shared_members") }}
         />
       )}
     </>
@@ -190,7 +190,7 @@ function MonthTable({ a, t }: { a: SetupAnswers; t: Totals }) {
   );
 }
 
-function CheckStep({ tenant, a, totals: t, today, next, back, to }: { tenant: string; a: SetupAnswers; totals: Totals; today: string; next: string; back: string; to: (s: SetupStep) => string }) {
+function CheckStep({ tenant, a, totals: t, today, forecast, next, back, to }: { tenant: string; a: SetupAnswers; totals: Totals; today: string; forecast: boolean; next: string; back: string; to: (s: SetupStep) => string }) {
   const r = t.reality;
   const short = -r.leftCents;
   const act = takeFix.bind(null, tenant);
@@ -204,6 +204,11 @@ function CheckStep({ tenant, a, totals: t, today, next, back, to }: { tenant: st
         <h2>A normal month</h2>
         <MonthTable a={a} t={t} />
       </div>
+      {t.usualMoreCents > 0n ? (
+        <p className="note">
+          This is your lowest month. A usual one brings {usd(t.usualMoreCents)} more, which would leave {usd(r.leftCents + t.usualMoreCents)}. Put some of a good month aside for a slow one.
+        </p>
+      ) : null}
       {t.aheadCents !== 0n ? (
         <p className="muted">
           Not counted above: the monthly changes you listed, {usd(t.aheadCents < 0n ? -t.aheadCents : t.aheadCents)} a month {t.aheadCents < 0n ? "going out" : "coming in"} once they have started.{" "}
@@ -213,6 +218,18 @@ function CheckStep({ tenant, a, totals: t, today, next, back, to }: { tenant: st
       {r.fits ? (
         <>
           <p className="note">{r.leftCents === 0n ? "It fits, right to the dollar." : `It fits, with ${usd(r.leftCents)} to spare each month.`}</p>
+          {r.leftCents > 0n ? (
+            <p className="muted">
+              Keep it as a cushion, or give some of it a job: <a href={to("goals")}>a goal</a>
+              {a.debts.length ? (
+                <>
+                  {" "}
+                  or <a href={to("debts")}>an extra debt payment</a>
+                </>
+              ) : null}
+              .
+            </p>
+          ) : null}
           <div className="row setup-nav">
             <a className="btn-open-budget" href={next}>
               Continue
@@ -295,7 +312,7 @@ function CheckStep({ tenant, a, totals: t, today, next, back, to }: { tenant: st
                 Keep it as it is for now
               </button>
             </form>
-            <p className="muted">You can keep a plan that is over. The forecast will show when money runs short, so you can see it coming.</p>
+            <p className="muted">You can keep a plan that is over and come back to it. {forecast ? "The forecast will show when money runs short, so you can see it coming." : ""}</p>
           </div>
           <p>
             <a href={back}>Back</a>
@@ -324,8 +341,7 @@ function Review({
   to: (s: SetupStep) => string;
 }) {
   const names = [...a.incomes.map((s) => ({ name: s.name, cents: incomeMonthly(s) })), ...a.bills.map((b) => ({ name: b.name, cents: billMonthly(b) })), ...a.spending.map((s) => ({ name: s.name, cents: BigInt(s.amount) }))];
-  const chosen = payoff?.[a.order];
-  const saved = chosen?.interestCents != null && payoff?.minimumsOnly.interestCents != null ? payoff.minimumsOnly.interestCents - chosen.interestCents : null;
+  const saved = payoff?.interestSavedCents ?? 0n;
   return (
     <>
       <div className="card">
@@ -346,25 +362,19 @@ function Review({
           <p className="muted">Pay and bills that do not come monthly are shown as a monthly average.</p>
         </details>
       </div>
-      {a.debts.length ? (
+      {payoff ? (
         <div className="card">
           <h2>Debt payoff</h2>
-          {chosen ? (
-            <p>
-              {chosen.payoffMonth ? (
-                <>
-                  Debt free in <strong>{monthName(chosen.payoffMonth)}</strong>
-                  {saved && saved > 0n ? `, with about ${usd(saved)} less interest than paying only the minimums` : ""}. This is an estimate.
-                </>
-              ) : (
-                "At these payments the balance does not go down to zero. Even a small extra amount can change that."
-              )}
-            </p>
-          ) : (
-            <p className="muted">
-              Your debts and payments go into the plan. The payoff date and forecast are part of the Personal plan. <a href={`/app/${tenant}/billing`}>See plans</a>
-            </p>
-          )}
+          <p>
+            {payoff.payoffMonth ? (
+              <>
+                Debt free in <strong>{monthName(payoff.payoffMonth)}</strong>
+                {saved > 0n ? `, with about ${usd(saved)} less interest than paying only the minimums` : ""}. This is an estimate.
+              </>
+            ) : (
+              "At these payments the balance does not go down to zero. It takes more than the required payments to bring it down."
+            )}
+          </p>
         </div>
       ) : null}
       {missing ? (

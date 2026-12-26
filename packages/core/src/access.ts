@@ -22,8 +22,9 @@ export type Feature =
 // The assistant connector is on for every plan: through it a tool only does what the plan
 // already allows in the app (connector scope, 12/17/2026). A feature switch can turn it off.
 const FREE: Feature[] = ["manual_setup", "file_import", "checkup", "versions", "locked_commitments", "assistant_connector"];
-// Alerts and notices are Paid (spec feature table). Default: so are the debt payoff plan and the
-// forecast (setup wizard scope, 12/25/2026). Recording debts and the wizard are on every plan.
+// Alerts and notices are Paid (spec feature table). So are the payoff comparison and the forecast.
+// The wizard, recording debts, saving a payoff order and its debt-free date are on every plan
+// (12/25/2026).
 const PERSONAL: Feature[] = [...FREE, "bank_link", "scheduled_reviews", "explanations", "shared_members", "alerts", "payoff_forecast"];
 const BUSINESS: Feature[] = [...PERSONAL, "business_budget"];
 

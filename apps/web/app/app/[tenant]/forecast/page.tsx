@@ -49,10 +49,13 @@ export default async function ForecastPage({ params, searchParams }: { params: P
       ) : (
         <>
           {v.cash ? null : <p className="note">Add the cash you have today, so the forecast starts in the right place. For now it starts at $0.00.</p>}
-          {firstShort ? (
+          {v.usualMoreCents > 0n ? (
+            <p className="note">This counts on your lowest month every month, so it is the careful version. A usual month brings {usd(v.usualMoreCents)} more.</p>
+          ) : null}
+          {firstShort && v.cash ? (
             <p className="note">
               Cash could run short around <strong>{longDate(firstShort.short!.on)}</strong>
-              {firstShort.short!.because ? `, when ${firstShort.short!.because} is due` : ", from everyday spending"}. You have time to plan for it: move a due date, trim a little before then, or hold off on extra payments that month.
+              {firstShort.short!.because ? `, when ${firstShort.short!.because} is due` : ", from everyday spending"}. {firstShort.partial ? "That is soon, so hold off on anything that can wait, and keep home, lights, food and the way to work first." : "You can see it coming: move a due date, trim a little before then, or hold off on extra payments that month."}
             </p>
           ) : v.cash ? (
             <p className="note">Cash stays above zero every month of this forecast.</p>

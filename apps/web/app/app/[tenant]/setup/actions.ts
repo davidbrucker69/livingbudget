@@ -71,7 +71,7 @@ function readStep(step: SetupStep, raw: unknown): Partial<SetupAnswers> {
         cash: money(r.cash) || null,
       };
     case "bills":
-      return { bills: list(r.bills).map((b) => ({ ref: ref(b.ref), name: str(b.name), amount: money(b.amount), frequency: str(b.frequency, 20), nextOn: str(b.nextOn, 10), locked: b.locked === true, paidBy: str(b.paidBy, 60) })) };
+      return { bills: list(r.bills).map((b) => ({ ref: ref(b.ref), name: str(b.name), amount: money(b.amount), frequency: str(b.frequency, 20), nextOn: str(b.nextOn, 10), locked: b.locked === true, paidBy: str(b.paidBy, 60), late: b.late === true })) };
     case "spending":
       return { spending: list(r.spending).map((s) => ({ name: str(s.name), amount: money(s.amount), flexible: s.flexible === true })) };
     case "personal": {

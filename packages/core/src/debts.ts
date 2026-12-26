@@ -3,6 +3,7 @@ import {
   addMonths,
   extraToFinishBy,
   minimumPaysDown,
+  monthlyInterest,
   monthOf,
   runPayoff,
   type DebtInput,
@@ -37,6 +38,8 @@ export interface DebtRow extends DebtInput {
   pastDue: boolean;
   /** False when the required payment does not cover the interest. */
   paysDown: boolean;
+  /** Interest for a month at today's balance. */
+  interestCents: bigint;
 }
 
 export interface DebtFields {
@@ -94,6 +97,7 @@ export async function listDebts(tx: Tx): Promise<DebtRow[]> {
       dueOn: r.due_on as string,
       pastDue: r.past_due as boolean,
       paysDown: minimumPaysDown(base),
+      interestCents: monthlyInterest(base.balanceCents, base.rateMilliPct),
     };
   });
 }
@@ -238,6 +242,14 @@ export interface PayoffView {
   chosen: PayoffResult;
   /** Set when the date is later than the one saved with the plan: what it takes to get back. */
   moved: { from: Month; to: Month | null; extraToReturnCents: bigint | null } | null;
+}
+
+/** The debt-free month with the saved plan, on every plan. Null: no debts, or not at this pace. */
+export async function debtFreeMonth(tx: Tx, today: string): Promise<Month | null> {
+  const debts = await listDebts(tx);
+  if (!debts.length) return null;
+  const saved = await debtPlan(tx);
+  return runPayoff({ debts, order: saved?.order ?? "smallest", extraCents: saved?.extraCents ?? 0n, startMonth: payoffStart(today) }).payoffMonth;
 }
 
 /** The payoff side by side, with the saved plan or with an order and extra being tried. */

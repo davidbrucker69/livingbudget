@@ -152,6 +152,8 @@ export interface ForecastView {
   payoffMonth: Month | null;
   changes: PlannedChange[];
   hasIncome: boolean;
+  /** How much more a usual month brings than the lowest one the plan uses. */
+  usualMoreCents: bigint;
 }
 
 export async function forecastView(tx: Tx, c: Caller, today: string, attempt: { extraCents?: bigint } = {}): Promise<ForecastView> {
@@ -208,6 +210,7 @@ export async function forecastView(tx: Tx, c: Caller, today: string, attempt: { 
     order,
     payoffMonth: payoff.payoffMonth,
     changes,
+    usualMoreCents: sources.reduce((t, s) => t + (s.varies && s.usualCents !== null ? s.usualCents - s.amountCents : 0n), 0n),
     hasIncome: income.some((l) => l.plannedCents.some((v) => v > 0n)),
   };
 }

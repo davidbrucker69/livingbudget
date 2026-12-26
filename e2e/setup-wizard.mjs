@@ -80,6 +80,7 @@ try {
   assert.match(bills, /Visa \$126\.00/);
   await page.goto(`${home}/debts`);
   assert.match(await page.innerText("main"), /\$4,200\.00 in all/);
+  assert.match(await page.innerText("main"), /debt free in [A-Z][a-z]+ \d{4}/);
   await page.goto(`${home}/forecast`);
   assert.match(await page.innerText("main"), /part of the Personal plan/);
   step("the budget, bills, debt and reason are in place, and the forecast says which plan has it");

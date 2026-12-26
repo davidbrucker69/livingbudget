@@ -11,6 +11,8 @@ export interface Choices {
   starterSpending: readonly { name: string; flexible: boolean }[];
   reminders: boolean;
   checkups: boolean;
+  forecast: boolean;
+  sharing: boolean;
 }
 
 const FREQ: [string, string][] = [
@@ -145,6 +147,11 @@ export function StepForm({ tenant, step, answers, choices, back }: { tenant: str
                 </label>
               ))}
             </div>
+            {partner ? (
+              <p className="note">
+                One of you can set up the whole plan. {choices.sharing ? "When it is done, invite the other from People." : "Giving each of you a sign in is part of the Personal plan."}
+              </p>
+            ) : null}
             {a.situations.includes("business") ? (
               <p className="note">
                 This setup is for your household. Your business gets its own budget: start one from <a href="/app">My budgets</a>, and count only what you pay yourself as income here.
@@ -256,6 +263,9 @@ export function StepForm({ tenant, step, answers, choices, back }: { tenant: str
                   <Check checked={b.locked} set={(locked) => set({ locked })}>
                     Must pay. A checkup never suggests going below it.
                   </Check>
+                  <Check checked={!!b.late} set={(late) => set({ late })}>
+                    I still owe the last one (past due)
+                  </Check>
                 </>
               )}
             </Rows>
@@ -338,7 +348,7 @@ export function StepForm({ tenant, step, answers, choices, back }: { tenant: str
       case "changes":
         return (
           <>
-            <p className="muted">Add what you know is coming, with your best guess at the amount. It shows in your forecast on its date.</p>
+            <p className="muted">Add what you know is coming, with your best guess at the amount. {choices.forecast ? "It shows in your forecast on its date." : "The reality check tells you if it would put you over. Seeing it month by month in the forecast is part of the Personal plan."}</p>
             <Rows rows={a.changes} set={(changes) => put({ changes })} blank={newChange} add="+ Add a change" name={(x, i) => x.name || `Change ${i + 1}`}>
               {(x, set) => (
                 <div className="row">

@@ -1,5 +1,5 @@
 import type { Tx } from "@livingbudget/db";
-import { addMonths, goalPace, monthOf, realityCheck, runPayoff, type PayoffOrder, type PayoffResult, type RealityResult } from "@livingbudget/engine";
+import { addMonths, goalPace, monthOf, realityCheck, runPayoff, type Month, type RealityResult } from "@livingbudget/engine";
 import { requireEdit, type Caller } from "./access.js";
 import { audit, track } from "./audit.js";
 import { addBill, isFrequency, listBills, stopBill, updateBill } from "./bills.js";
@@ -41,7 +41,7 @@ export const STARTER_SPENDING: readonly { name: string; flexible: boolean }[] = 
 // from when the person runs setup again.
 export interface SetupGoal { key: string; ref: string | null; kind: "savings" | "debt" | "steady"; name: string; why: string; target: string; date: string; saved: string }
 export interface SetupIncome { ref: string | null; name: string; amount: string; frequency: string; nextOn: string; varies: boolean; usual: string; best: string }
-export interface SetupBill { ref: string | null; name: string; amount: string; frequency: string; nextOn: string; locked: boolean; paidBy: string }
+export interface SetupBill { ref: string | null; name: string; amount: string; frequency: string; nextOn: string; locked: boolean; paidBy: string; /** One payment is owed from before; it counts today in the forecast. */ late?: boolean }
 export interface SetupSpending { name: string; amount: string; flexible: boolean }
 export interface SetupDebt { ref: string | null; name: string; kind: string; balance: string; rate: number; minimum: string; dueOn: string; pastDue: boolean }
 export interface SetupChange { ref: string | null; name: string; amount: string; startsOn: string; endsOn: string; once: boolean }
@@ -152,6 +152,7 @@ export function cleanStep(step: SetupStep, a: SetupAnswers, today: string): Setu
       cents(b.amount, `Enter the amount for ${name}.`, 1n);
       if (!isFrequency(b.frequency)) throw badInput(`Pick how often ${name} is due.`);
       if (!isDate(b.nextOn)) throw badInput(`Pick the next due date for ${name}.`);
+      if (!b.ref && b.nextOn < today) throw badInput(`That due date for ${name} has passed. Pick the next one, and tick past due if you still owe the last.`);
       return { ...b, name, paidBy: b.paidBy.trim().slice(0, 60) };
     });
   } else if (step === "spending") {
@@ -166,6 +167,7 @@ export function cleanStep(step: SetupStep, a: SetupAnswers, today: string): Setu
   } else if (step === "debts") {
     out.debts = rows(a.debts).map((d) => {
       const v = cleanDebt({ name: d.name, kind: d.kind, balanceCents: big(d.balance), rateMilliPct: d.rate, minimumCents: big(d.minimum), dueOn: d.dueOn, pastDue: d.pastDue });
+      if (!d.ref && d.dueOn < today) throw badInput(`That due date for ${v.name} has passed. Pick the next one, and tick past due if you missed the last.`);
       return { ...d, name: v.name };
     });
     if (!isPayoffOrder(a.order)) throw badInput("Pick which debt to pay first.");
@@ -289,6 +291,8 @@ export const billMonthly = (b: SetupBill) => monthlyEquivalent(big(b.amount), b.
 
 export interface SetupTotals {
   incomeCents: bigint;
+  /** How much more a usual month brings than the lowest one the plan uses. */
+  usualMoreCents: bigint;
   billsCents: bigint;
   debtMinimumsCents: bigint;
   spendingCents: bigint;
@@ -320,6 +324,7 @@ export async function setupTotals(tx: Tx, a: SetupAnswers, today: string): Promi
   }
   return {
     incomeCents,
+    usualMoreCents: total(a.incomes.filter((s) => s.varies && s.usual).map((s) => big(s.usual) - big(s.amount))),
     billsCents,
     debtMinimumsCents,
     spendingCents: total(a.spending.map((s) => big(s.amount))),
@@ -374,13 +379,18 @@ export async function applySetupFix(tx: Tx, c: Caller, fix: SetupFix, today: str
   await save("goals", { goals: a.goals.map(change) });
 }
 
-/** The payoff three ways from the answers so far, or null without debts or the paid plan. */
-export function setupPayoff(c: Caller, a: SetupAnswers, today: string): (Record<PayoffOrder, PayoffResult> & { minimumsOnly: PayoffResult }) | null {
-  if (!a.debts.length || !c.features.has("payoff_forecast")) return null;
+/**
+ * The debt-free month from the answers so far, and with the paid plan the interest it saves next
+ * to paying only the minimums. Null without debts.
+ */
+export function setupPayoff(c: Caller, a: SetupAnswers, today: string): { payoffMonth: Month | null; interestSavedCents: bigint | null } | null {
+  if (!a.debts.length) return null;
   const debts = a.debts.map((d, i) => ({ id: String(i), name: d.name, balanceCents: big(d.balance), rateMilliPct: d.rate, minimumCents: big(d.minimum) }));
-  const base = { debts, startMonth: payoffStart(today) };
-  const run = (order: PayoffOrder) => runPayoff({ ...base, order, extraCents: big(a.extra) });
-  return { smallest: run("smallest"), highest_rate: run("highest_rate"), minimumsOnly: runPayoff({ ...base, order: a.order, extraCents: 0n, rollOver: false }) };
+  const base = { debts, order: a.order, startMonth: payoffStart(today) };
+  const plan = runPayoff({ ...base, extraCents: big(a.extra) });
+  const least = runPayoff({ ...base, extraCents: 0n, rollOver: false });
+  const both = c.features.has("payoff_forecast") && plan.interestCents !== null && least.interestCents !== null;
+  return { payoffMonth: plan.payoffMonth, interestSavedCents: both ? least.interestCents! - plan.interestCents! : null };
 }
 
 /** Write the whole setup into the budget, all or nothing. Returns the budget it belongs to. */
@@ -534,6 +544,9 @@ export async function finishSetup(tx: Tx, c: Caller, today: string): Promise<{ b
   for (const id of a.had.changes) if ((await listPlannedChanges(tx)).some((x) => x.id === id)) await removePlannedChange(tx, c, id);
   for (const x of a.changes) await addPlannedChange(tx, c, { name: x.name, amountCents: BigInt(x.amount), startsOn: x.startsOn, endsOn: x.endsOn || null, once: x.once });
 
+  // A payment missed before setup is owed now, on top of the next one.
+  for (const b of a.bills) if (b.late) await addPlannedChange(tx, c, { name: `Past due: ${b.name}`.slice(0, 60).trim(), amountCents: -big(b.amount), startsOn: today, once: true });
+
   const budget = (await openBudgets(tx, from))[0]!;
   if (c.features.has("scheduled_reviews")) await setScheduledCheckups(tx, c, budget.id, { on: a.checkups, frequency: "monthly", runDay: a.runDay });
   if (c.features.has("alerts")) await setNoticePref(tx, c, "bill_reminders", a.reminders);
@@ -557,6 +570,12 @@ export async function myWhys(tx: Tx, c: Caller): Promise<MyWhy[]> {
   const rows = await tx`SELECT w.kind, w.goal_id, w.why, g.name FROM goal_whys w LEFT JOIN savings_goals g ON g.id = w.goal_id
     WHERE w.user_id = ${c.userId} AND w.active AND (g.id IS NULL OR g.status = 'active') ORDER BY w.created_at, w.id`;
   return rows.map((r) => ({ kind: r.kind as MyWhy["kind"], goalId: (r.goal_id as string | null) ?? null, goal: (r.name as string | null) ?? null, why: r.why as string }));
+}
+
+/** Bills marked past due the last time this person finished setup. */
+export async function lateAtSetup(tx: Tx, c: Caller): Promise<{ name: string; amountCents: bigint }[]> {
+  const [r] = await tx`SELECT answers FROM setup_runs WHERE user_id = ${c.userId} AND finished_at IS NOT NULL ORDER BY finished_at DESC LIMIT 1`;
+  return ((r?.answers as Partial<SetupAnswers> | undefined)?.bills ?? []).filter((b) => b.late).map((b) => ({ name: b.name, amountCents: big(b.amount) }));
 }
 
 /** Whether this person has finished setup, for the home page. */

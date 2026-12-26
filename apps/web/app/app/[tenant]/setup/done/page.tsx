@@ -1,4 +1,4 @@
-import { listBills, listDebts, listGoals, myWhys, openBudgets, setupState, payoffView, upcomingBills } from "@livingbudget/core";
+import { lateAtSetup, listBills, listDebts, listGoals, myWhys, openBudgets, setupState, debtFreeMonth, upcomingBills } from "@livingbudget/core";
 import { longDate, monthName } from "@/lib/dates";
 import { usd } from "@/lib/money";
 import { inTenant, todayIn } from "@/lib/server";
@@ -21,8 +21,9 @@ export default async function SetupDone({ params }: { params: Promise<{ tenant: 
       whys: await myWhys(tx, c),
       debts,
       upcoming: (await upcomingBills(tx, today, bills)).filter((u) => !u.paid && u.dueOn >= today),
-      payoff: debts.length && c.features.has("payoff_forecast") ? (await payoffView(tx, c, today)).chosen.payoffMonth : null,
+      payoff: await debtFreeMonth(tx, today),
       forecast: c.features.has("payoff_forecast"),
+      lateBills: await lateAtSetup(tx, c),
       transactions: Number(n!.n),
     };
   });
@@ -38,13 +39,15 @@ export default async function SetupDone({ params }: { params: Promise<{ tenant: 
   const late = data.debts.find((d) => d.pastDue);
   const next = data.upcoming.find((u) => u.billId !== late?.billId);
   const goal = data.goals.find((g) => g.schedule);
+  // Home, lights and the way to work come before cards and loans, even late ones.
   const todo = [
-    late ? <>Put {late.name} first this week. It is past due, and its required payment is {usd(late.minimumCents)}.</> : null,
+    data.lateBills.length ? <>Catch up on {data.lateBills.map((b) => `${b.name} (${usd(b.amountCents)})`).join(", ")} first.</> : null,
     next ? (
       <>
         Set aside {usd(next.amountCents)} for {next.name}, due {longDate(next.dueOn)}.
       </>
     ) : null,
+    late ? <>Then make the {usd(late.minimumCents)} payment on {late.name}, which is past due.</> : null,
     data.transactions === 0 ? (
       <>
         <a href={`${home}/banks`}>Link a bank</a> or import a bank file, so real spending shows next to the plan.

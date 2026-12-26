@@ -1,4 +1,4 @@
-import { canEditBudget, debtPlan, isPayoffOrder, listDebts, myWhys, payoffView, type DebtRow } from "@livingbudget/core";
+import { canEditBudget, debtFreeMonth, debtPlan, isPayoffOrder, listDebts, myWhys, payoffView, type DebtRow } from "@livingbudget/core";
 import { endDebt, saveBalance, saveDebt, saveNewDebt, savePayoff } from "../debt-actions";
 import { longDate, monthName } from "@/lib/dates";
 import { ErrorNote } from "@/lib/error";
@@ -33,6 +33,7 @@ export default async function DebtsPage({ params, searchParams }: { params: Prom
     return {
       debts: await listDebts(tx),
       saved: await debtPlan(tx),
+      freeMonth: await debtFreeMonth(tx, today),
       view: paid ? await payoffView(tx, c, today, trying) : null,
       whys: await myWhys(tx, c),
       edit: canEditBudget(c),
@@ -80,12 +81,17 @@ export default async function DebtsPage({ params, searchParams }: { params: Prom
                 </tr>
               </thead>
               <tbody>
-                {(
-                  [
+                {/* With one debt there is no order to compare. */}
+                {(data.debts.length === 1
+                  ? ([
+                      ["Only the required payment", v.minimumsOnly, false],
+                      ...(v.plan.extraCents > 0n ? ([[`${usd(v.plan.extraCents)} extra`, v.chosen, true]] as const) : []),
+                    ] as const)
+                  : ([
                     ["Only the required payments", v.minimumsOnly, false],
                     [`${ORDER_LABEL.smallest}${v.plan.extraCents > 0n ? `, ${usd(v.plan.extraCents)} extra` : ""}`, v.smallest, v.plan.order === "smallest"],
                     [`${ORDER_LABEL.highest_rate}${v.plan.extraCents > 0n ? `, ${usd(v.plan.extraCents)} extra` : ""}`, v.highestRate, v.plan.order === "highest_rate"],
-                  ] as const
+                  ] as const)
                 ).map(([name, r, picked]) => (
                   <tr key={name}>
                     <td>{picked ? <strong>{name}</strong> : name}</td>
@@ -97,17 +103,7 @@ export default async function DebtsPage({ params, searchParams }: { params: Prom
             </table>
           </div>
           <form className="row" method="get" style={{ marginTop: 14 }}>
-            <label>
-              Pay first
-              <select name="order" defaultValue={v.plan.order}>
-                <option value="smallest">Smallest balance</option>
-                <option value="highest_rate">Highest rate</option>
-              </select>
-            </label>
-            <label>
-              Extra each month
-              <input name="extra" inputMode="decimal" defaultValue={dollars(v.plan.extraCents)} style={{ width: 120 }} />
-            </label>
+            <PlanInputs order={v.plan.order} extraCents={v.plan.extraCents} />
             <button type="submit" className="plain">
               Try it
             </button>
@@ -133,9 +129,27 @@ export default async function DebtsPage({ params, searchParams }: { params: Prom
           </details>
         </div>
       ) : data.debts.length ? (
-        <p className="note">
-          The payoff date, the side by side and the 12 month forecast are part of the Personal plan. <a href={`/app/${tenant}/billing`}>See plans</a>
-        </p>
+        <div className="card">
+          <h2>Your payoff plan</h2>
+          <p>
+            {data.freeMonth ? (
+              <>
+                You will be debt free in <strong>{monthName(data.freeMonth)}</strong> if you stay with this plan. This is an estimate, with no new charges.
+              </>
+            ) : (
+              "At these payments, the balances do not go down to zero. It takes more than the required payments to bring them down."
+            )}
+          </p>
+          {data.edit ? (
+            <form className="row" action={savePayoff.bind(null, tenant)}>
+              <PlanInputs order={saved?.order ?? "smallest"} extraCents={saved?.extraCents ?? 0n} />
+              <button type="submit">Save this plan</button>
+            </form>
+          ) : null}
+          <p className="muted">
+            The Personal plan compares both orders and the interest each one costs, lets you try amounts before you save, and adds the 12 month forecast. <a href={`/app/${tenant}/billing`}>See plans</a>
+          </p>
+        </div>
       ) : null}
 
       <div className="card">
@@ -160,7 +174,7 @@ export default async function DebtsPage({ params, searchParams }: { params: Prom
               {KIND_LABEL[d.kind]}. Balance as of {longDate(d.balanceOn)}
               {d.startBalanceCents > d.balanceCents ? `, down ${usd(d.startBalanceCents - d.balanceCents)} since you started.` : "."}
             </p>
-            {d.paysDown ? null : <p className="bad">The required payment does not cover the interest, so this balance grows. Any extra here counts.</p>}
+            {d.paysDown ? null : <p className="bad">The required payment does not cover the interest, about {usd(d.interestCents)} a month right now, so this balance grows until you pay more than that.</p>}
             {data.edit ? (
               <>
                 <form className="row" action={saveBalance.bind(null, tenant)}>
@@ -210,6 +224,24 @@ export default async function DebtsPage({ params, searchParams }: { params: Prom
           <p className="muted">Only an owner or editor can change debts.</p>
         )}
       </div>
+    </>
+  );
+}
+
+function PlanInputs({ order, extraCents }: { order: string; extraCents: bigint }) {
+  return (
+    <>
+      <label>
+        Pay first
+        <select name="order" defaultValue={order}>
+          <option value="smallest">Smallest balance</option>
+          <option value="highest_rate">Highest rate</option>
+        </select>
+      </label>
+      <label>
+        Extra each month
+        <input name="extra" inputMode="decimal" defaultValue={dollars(extraCents)} style={{ width: 120 }} />
+      </label>
     </>
   );
 }

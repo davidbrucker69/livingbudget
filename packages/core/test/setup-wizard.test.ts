@@ -3,15 +3,19 @@ import { withTenant, type Tx } from "@livingbudget/db";
 import { testDatabase, type TestDb } from "@livingbudget/db/testing";
 import type { Plaid } from "@livingbudget/connectors";
 import {
+  addDebt,
   addPlannedChange,
   applySetupFix,
   callerIn,
   closeTenant,
   createTenant,
+  debtFreeMonth,
   debtPlan,
+  emptyAnswers,
   exportTenantData,
   finishSetup,
   forecastView,
+  lateAtSetup,
   listBills,
   listDebts,
   listGoals,
@@ -24,6 +28,7 @@ import {
   plansOver,
   saveDebtPlan,
   saveSetupStep,
+  setupPayoff,
   setupState,
   setupTotals,
   signUp,
@@ -128,6 +133,7 @@ describe("a draft", () => {
     await expect(save("spending", { spending: [{ name: "rent", amount: "100", flexible: false }] })).rejects.toThrow(/used twice/);
     await expect(save("personal", { personal: null })).rejects.toThrow(/amount for yourself/);
     await expect(save("debts", { debts: [{ ...answers.debts![0]!, minimum: "0" }] })).rejects.toThrow(/required monthly payment/);
+    await expect(save("bills", { bills: [{ ...answers.bills![0]!, nextOn: "2026-11-01" }] })).rejects.toThrow(/has passed/);
     await expect(save("bills", { bills: [{ ...answers.bills![0]!, amount: "-5" }] })).rejects.toThrow(/amount for Rent/);
   });
 
@@ -219,7 +225,15 @@ describe("finishing", () => {
 });
 
 describe("the payoff plan and forecast", () => {
-  it("is part of the paid plan", async () => {
+  it("shows the debt-free month on Free, and keeps the comparison and forecast to the paid plan", async () => {
+    await inHome(other, partner, (tx, c) => addDebt(tx, c, { name: "Card", kind: "credit_card", balanceCents: 100_000n, rateMilliPct: 0, minimumCents: 10_000n, dueOn: "2026-11-20" }, today));
+    await inHome(other, partner, (tx, c) => saveDebtPlan(tx, c, { order: "smallest", extraCents: 10_000n }, today));
+    expect(await inHome(other, partner, (tx) => debtFreeMonth(tx, today))).toBe("2027-04");
+    const draft = { ...emptyAnswers(), debts: answers.debts!, extra: "10000" };
+    const free = await inHome(other, partner, async (_tx, c) => setupPayoff(c, draft, today));
+    const paidPlan = await as(owner, async (_tx, c) => setupPayoff(c, draft, today));
+    expect(free).toEqual({ payoffMonth: paidPlan!.payoffMonth, interestSavedCents: null });
+    expect(paidPlan!.interestSavedCents! > 0n).toBe(true);
     await expect(inHome(other, partner, (tx, c) => payoffView(tx, c, today))).rejects.toThrow();
     await expect(inHome(other, partner, (tx, c) => forecastView(tx, c, today))).rejects.toThrow();
   });
@@ -300,6 +314,17 @@ describe("running it again", () => {
     expect(await as(owner, listDebts)).toHaveLength(0);
     expect(p["Extra debt payment"]).toBe(0n);
     expect(await as(owner, myWhys)).toHaveLength(0);
+  });
+
+  it("counts a missed bill payment now, once, on top of the next one", async () => {
+    const { answers: a } = await as(owner, (tx, c) => startSetup(tx, c, today));
+    const before = (await as(owner, (tx, c) => forecastView(tx, c, today))).plan[0]!.endCashCents;
+    await save("situation", { situations: ["behind"] });
+    await save("bills", { bills: a.bills.map((b) => ({ ...b, late: true })) });
+    await as(owner, (tx, c) => finishSetup(tx, c, today));
+    expect(await as(owner, lateAtSetup)).toEqual([{ name: "Rent", amountCents: 150_000n }]);
+    expect((await as(owner, (tx, c) => forecastView(tx, c, today))).plan[0]!.endCashCents).toBe(before - 150_000n);
+    expect((await as(owner, (tx, c) => startSetup(tx, c, today))).answers.bills[0]!.late).toBeFalsy();
   });
 
   it("in December plans the year ahead and carries the rest of the plan over", async () => {
