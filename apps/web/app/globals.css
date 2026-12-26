@@ -35,6 +35,8 @@ details summary { cursor: pointer; color: var(--accent); }
 details.start-more > summary { display: flex; align-items: center; min-height: 44px; font-size: 1.15rem; font-weight: 700; margin: 28px 0 10px; }
 details.start-more[open] > summary { margin-bottom: 10px; }
 .price { font-size: 1.5rem; font-weight: 700; }
+.footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; margin-bottom: 4px; }
+.footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
 footer { text-align: center; color: var(--muted); font-size: 1rem; padding: 24px; }
 @media (max-width: 600px) { th.hide, td.hide { display: none; } }
 fieldset { border: 1px solid var(--line); }
@@ -142,3 +144,6 @@ table.categories th, table.categories td { padding: 8px 32px 8px 6px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Page not found and page broken. */
+.error-page { max-width: 640px; margin: 0 auto; padding: 24px 20px; }

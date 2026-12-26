@@ -256,6 +256,7 @@ export default function WordPressPluginPage() {
               WordPress plugin
             </a>
             <a href="/signin">Sign in</a>
+            <a href="/help">Help</a>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
           </nav>

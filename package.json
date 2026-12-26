@@ -11,7 +11,7 @@
     "db:deploy": "pnpm --filter @livingbudget/db run setup",
     "start:web": "pnpm --filter @livingbudget/web start",
     "billing:setup": "pnpm --filter @livingbudget/connectors run billing-setup",
-    "e2e": "node e2e/free-tier.mjs && node e2e/setup-wizard.mjs && node e2e/business-setup.mjs"
+    "e2e": "node e2e/free-tier.mjs && node e2e/setup-wizard.mjs && node e2e/business-setup.mjs && node e2e/website-basics.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

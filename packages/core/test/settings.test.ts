@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { withTenant, type Tx } from "@livingbudget/db";
 import { testDatabase, type TestDb } from "@livingbudget/db/testing";
-import { callerIn, createTenant, dataSharing, recordSignupInterest, requirePostalCode, setDataSharing, setPostalCode, signUp, tenantPostalCode } from "../src/index.js";
+import { callerIn, createTenant, dataSharing, recordSignupInterest, renameTenant, requirePostalCode, setDataSharing, setPostalCode, signUp, tenantPostalCode } from "../src/index.js";
 
 // The anonymous totals switch (owners and co-owners only, audited) and the "tell me when it
 // is ready" interests from the landing page. Made up data.
@@ -65,6 +65,21 @@ describe("optional postal code", () => {
     await expect(as(viewer, async (tx) => setPostalCode(tx, await callerIn(tx, viewer, home), "00000"))).rejects.toThrow(/owner/);
     await expect(as(owner, async (tx) => setPostalCode(tx, await callerIn(tx, owner, home), "12345678901234567"))).rejects.toThrow(/16/);
     expect(await as(owner, (tx) => tenantPostalCode(tx))).toBe("66204");
+  });
+});
+
+describe("household name", () => {
+  it("lets an owner rename it with an audit row, and refuses a viewer, a blank or a long name", async () => {
+    const nameNow = async () => (await db.owner`SELECT name FROM tenants WHERE id = ${home}`)[0]!.name;
+    await as(owner, async (tx) => renameTenant(tx, await callerIn(tx, owner, home), "  The Lakes  "));
+    await as(owner, async (tx) => renameTenant(tx, await callerIn(tx, owner, home), "The Lakes"));
+    expect(await nameNow()).toBe("The Lakes");
+    const rows = await db.owner`SELECT before, after FROM audit_log WHERE tenant_id = ${home} AND action = 'settings.name'`;
+    expect(rows.map((r) => [r.before, r.after])).toEqual([[{ name: "Home" }, { name: "The Lakes" }]]);
+    await expect(as(viewer, async (tx) => renameTenant(tx, await callerIn(tx, viewer, home), "Mine"))).rejects.toThrow(/owner/);
+    await expect(as(owner, async (tx) => renameTenant(tx, await callerIn(tx, owner, home), "  "))).rejects.toThrow(/Enter a name/);
+    await expect(as(owner, async (tx) => renameTenant(tx, await callerIn(tx, owner, home), "x".repeat(121)))).rejects.toThrow(/120/);
+    expect(await nameNow()).toBe("The Lakes");
   });
 });
 

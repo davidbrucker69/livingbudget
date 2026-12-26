@@ -2,7 +2,7 @@ import type { Sql, Tx } from "@livingbudget/db";
 import type { Caller } from "./access.js";
 import { postalCodeOf } from "./auth.js";
 import { audit } from "./audit.js";
-import { forbidden } from "./errors.js";
+import { badInput, forbidden } from "./errors.js";
 
 /** Products a visitor can ask to hear about before they are built. */
 export const SIGNUP_INTERESTS = ["plugin", "licensing"] as const;
@@ -27,6 +27,19 @@ export async function dataSharing(tx: Tx): Promise<{ anonymousAggregates: boolea
 }
 
 export const canChangeDataSharing = (c: Caller) => c.role === "owner" || c.role === "co_owner";
+
+/** Owners and co-owners can rename the household or business. Each change is in the audit log. */
+export async function renameTenant(tx: Tx, c: Caller, raw: string): Promise<void> {
+  if (!canChangeDataSharing(c)) throw forbidden("Only an owner or co-owner can change this.");
+  const next = raw.trim();
+  if (!next) throw badInput("Enter a name.");
+  if (next.length > 120) throw badInput("Use a name of 120 characters or fewer.");
+  const [r] = await tx`SELECT name FROM tenants WHERE id = ${c.tenantId}`;
+  const before = r!.name as string;
+  if (before === next) return;
+  await tx`UPDATE tenants SET name = ${next} WHERE id = ${c.tenantId}`;
+  await audit(tx, c, "settings.name", { type: "tenant", id: c.tenantId }, { name: before }, { name: next });
+}
 
 /** The tenant ZIP or postal code, or null when none is saved. */
 export async function tenantPostalCode(tx: Tx): Promise<string | null> {

@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { SubmitGuard } from "./submit-guard";
 
-const SELF_FRAMED = new Set(["/", "/personal", "/business", "/signup", "/signin", "/forgot", "/reset", "/privacy", "/terms", "/about", "/mcp", "/wordpress", "/tools", "/tools/budget-checkup", "/new-year", "/invite", "/signin/code", "/verify", "/unsubscribe"]);
+const SELF_FRAMED = new Set(["/", "/personal", "/business", "/signup", "/signin", "/forgot", "/reset", "/privacy", "/terms", "/help", "/about", "/mcp", "/wordpress", "/tools", "/tools/budget-checkup", "/new-year", "/invite", "/signin/code", "/verify", "/unsubscribe"]);
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -25,11 +25,19 @@ export function AppShell({ children }: { children: ReactNode }) {
           Living Budget
         </a>
         <nav>
-          <a href="/app">My budgets</a> <a href="/account">My account</a>
+          <a href="/app">My budgets</a> <a href="/account">My account</a> <a href="/help">Help</a>
         </nav>
       </header>
       <main>{children}</main>
-      <footer>Living Budget. Patent pending.</footer>
+      <footer>
+        <nav className="footer-links" aria-label="Footer">
+          <a href="/help">Help</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="mailto:support@livingbudget.com">support@livingbudget.com</a>
+        </nav>
+        Living Budget. Patent pending.
+      </footer>
       <SubmitGuard />
     </>
   );

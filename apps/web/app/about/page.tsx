@@ -297,6 +297,7 @@ export default function AboutPage() {
             <a href="/mcp">AI Connector (MCP)</a>
             <a href="/signin">Sign in</a>
             <a href="/signup">{FREE_CTA}</a>
+            <a href="/help">Help</a>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
           </nav>

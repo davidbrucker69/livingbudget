@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { signInAction } from "../actions";
 import { ErrorNote } from "@/lib/error";
 import { AuthShell } from "../components/auth-shell";
+import { PasswordField } from "../components/password-field";
 import { safeNext } from "@/lib/server";
 
 export const metadata: Metadata = {
@@ -25,10 +26,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
           Email
           <input name="email" type="email" autoComplete="email" required />
         </label>
-        <label>
-          Password
-          <input name="password" type="password" autoComplete="current-password" required />
-        </label>
+        <PasswordField label="Password" name="password" autoComplete="current-password" required />
         <button type="submit">Sign in</button>
       </form>
       <p className="auth-links">

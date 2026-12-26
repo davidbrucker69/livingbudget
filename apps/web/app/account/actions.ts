@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
+  changeName,
   changePassword,
   closeTenant,
   confirmTwoStep,
@@ -63,6 +64,16 @@ export async function changeEmailAction(f: FormData) {
     go("/account", { error: messageOf(e) }, "#security");
   }
   go("/account", { note: r === "sent" ? `Check ${text(f, "email").trim()} for a link. Your email changes when you use it.` : "Email is not set up yet, so no link was sent." }, "#security");
+}
+
+export async function changeNameAction(f: FormData) {
+  const { userId } = await requireUser("/account");
+  try {
+    await changeName(sql(), userId, text(f, "name"));
+  } catch (e) {
+    go("/account", { error: messageOf(e) });
+  }
+  go("/account", { note: "Your name is saved." });
 }
 
 export async function changePasswordAction(f: FormData) {

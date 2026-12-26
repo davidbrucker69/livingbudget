@@ -37,6 +37,7 @@ export function LegalShell({ children }: { children: ReactNode }) {
           <nav className="ed-footer-links" aria-label="Footer">
             <a href="/">Home</a>
             <a href="/about">About</a>
+            <a href="/help">Help</a>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
             <a href="/signin">Sign in</a>
