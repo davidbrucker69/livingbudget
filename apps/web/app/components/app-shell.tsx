@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { SignOutButton } from "./sign-out";
 import { SubmitGuard } from "./submit-guard";
 
 const SELF_FRAMED = new Set(["/", "/personal", "/business", "/signup", "/signin", "/forgot", "/reset", "/privacy", "/terms", "/help", "/about", "/mcp", "/wordpress", "/tools", "/tools/budget-checkup", "/new-year", "/invite", "/signin/code", "/verify", "/unsubscribe"]);
@@ -27,6 +28,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav>
           <a href="/app">My budgets</a> <a href="/account">My account</a> <a href="/help">Help</a>
         </nav>
+        {path === "/offline" ? null : <SignOutButton />}
       </header>
       <main>{children}</main>
       <footer>

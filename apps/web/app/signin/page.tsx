@@ -11,13 +11,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/signin" },
 };
 
-export default async function SignIn({ searchParams }: { searchParams: Promise<{ error?: string; reset?: string; next?: string }> }) {
-  const { error, reset, next } = await searchParams;
+export default async function SignIn({ searchParams }: { searchParams: Promise<{ error?: string; reset?: string; signedout?: string; next?: string }> }) {
+  const { error, reset, signedout, next } = await searchParams;
   const back = safeNext(next);
   return (
     <AuthShell page="signin">
       <h1>Sign in</h1>
       <ErrorNote error={error} />
+      {signedout ? <p className="note">You are signed out.</p> : null}
       {reset ? <p className="note">Your new password is set. Sign in with it.</p> : null}
       {back?.startsWith("/oauth/") ? <p className="note">Sign in to connect your AI assistant to Living Budget.</p> : null}
       <form className="stack" action={signInAction}>

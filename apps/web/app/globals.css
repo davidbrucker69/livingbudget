@@ -18,7 +18,13 @@ button { font: inherit; min-height: 44px; padding: 8px 14px; border-radius: 8px;
 button.plain { background: #fff; border-color: var(--accent); color: var(--accent); }
 /* Outlined, so a delete never looks like the brick main action. */
 button.danger { background: #fff; border-color: var(--bad); color: var(--bad); }
-header.top nav { display: flex; gap: 16px; }
+header.top nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+/* Sign out is a real button at the right end; on phones it sits beside the logo, links below. */
+header.top nav { margin-left: auto; }
+main .signout { margin-top: 14px; }
+@media (max-width: 620px) {
+  header.top nav { order: 3; flex-basis: 100%; margin-left: 0; }
+}
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { asUser } from "@livingbudget/db";
 import { DELETE_PHRASE, myTenants, openSessions, ownedTenantCount, twoStepStatus } from "@livingbudget/core";
 import { changeEmailAction, changeNameAction, changePasswordAction, deleteAccountAction, disableTwoStepAction, resendConfirmAction, signOutOthersAction, startTwoStepAction } from "./actions";
-import { signOutAction } from "../actions";
+import { SignOutButton } from "../components/sign-out";
 import { NewRecoveryCodes } from "./recovery-form";
 import { ErrorNote } from "@/lib/error";
 import { requireUser, sql } from "@/lib/server";
@@ -45,11 +45,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             <button type="submit">Save name</button>
           </form>
         </details>
-        <form action={signOutAction}>
-          <button className="plain" type="submit">
-            Sign out
-          </button>
-        </form>
+        <SignOutButton />
       </div>
 
       <div className="card" id="security">

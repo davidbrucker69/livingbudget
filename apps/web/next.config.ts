@@ -10,6 +10,7 @@ const config: NextConfig = {
     const to = (destination: string, ...sources: string[]) => sources.map((source) => ({ source, destination, permanent: false }));
     return [
       ...to("/signin", "/login", "/log-in", "/sign-in"),
+      ...to("/account", "/logout", "/log-out", "/sign-out"),
       ...to("/signup", "/register", "/sign-up"),
       ...to("/forgot", "/forgot-password"),
       ...to("/#pricing", "/pricing"),

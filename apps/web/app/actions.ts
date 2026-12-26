@@ -2,9 +2,9 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { createTenant, finishPasswordReset, myTenants, notifyNewSignup, recordSignupInterest, requestPasswordReset, requirePostalCode, finishTwoStepSignIn, sendEmailConfirmation, signIn, signInStep, signOut, signUp, startCheckout } from "@livingbudget/core";
+import { createTenant, finishPasswordReset, myTenants, notifyNewSignup, recordSignupInterest, requestPasswordReset, requirePostalCode, finishTwoStepSignIn, sendEmailConfirmation, signIn, signInStep, signUp, startCheckout } from "@livingbudget/core";
 import { intervalOf, publicBilling, publicPlan, wantsFree } from "@livingbudget/connectors";
-import { messageOf, requireUser, safeNext, SESSION_COOKIE, setSession, sql } from "@/lib/server";
+import { messageOf, requireUser, safeNext, setSession, sql } from "@/lib/server";
 import { appUrl, mailer, stripe } from "@/lib/services";
 
 /** The visitor's address as Railway's edge reports it. Not x-forwarded-for, whose first entry a visitor can write. */
@@ -202,13 +202,6 @@ export async function resetAction(f: FormData) {
   }
   if (!ok) redirect(`/forgot?error=${encodeURIComponent("That link has ended or was already used. Ask for a new one.")}`);
   redirect("/signin?reset=1");
-}
-
-export async function signOutAction() {
-  const { userId, token } = await requireUser();
-  await signOut(sql(), userId, token);
-  (await cookies()).delete(SESSION_COOKIE);
-  redirect("/");
 }
 
 export async function createTenantAction(f: FormData) {

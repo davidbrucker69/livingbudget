@@ -55,7 +55,7 @@ try {
   const importOnce = async () => {
     await page.goto(`${tenantUrl}/import`);
     await page.setInputFiles("input[name=file]", file);
-    await page.click("button[type=submit]");
+    await page.click("main button[type=submit]");
     await page.waitForURL(/note=/);
     return (await page.textContent(".note")) ?? "";
   };
@@ -107,12 +107,27 @@ try {
   assert.ok(!billingText.includes("Free is free forever"), "billing page should not sell a Free forever tier");
   step("still unpaid until checkout, trial copy is shown");
 
+  // Sign out is in the header of every signed in page.
+  for (const url of [`${base}/app`, tenantUrl, `${tenantUrl}/settings`, budgetUrl]) {
+    await page.goto(url);
+    assert.ok(await page.isVisible("header.top button:text-is('Sign out')"), `no Sign out on ${url}`);
+  }
   await page.goto(`${base}/account`);
-  await page.click("button:text-is('Sign out')");
-  await page.waitForURL(`${base}/`);
+  assert.ok(await page.isVisible("main button:text-is('Sign out')"), "My account should have its own Sign out");
+  await page.goto(`${base}/logout`);
+  assert.equal(page.url(), `${base}/account`, "opening /logout shows the button and signs no one out");
+  const cross = await page.request.post(`${base}/signout`, { headers: { "sec-fetch-site": "cross-site" }, maxRedirects: 0 });
+  assert.equal(cross.headers().location, "/account", "another site cannot sign someone out");
+  const old = await page.context().cookies();
+  await page.goto(`${base}/app`);
+  await page.click("header.top button:text-is('Sign out')");
+  await page.waitForSelector("text=You are signed out.");
   await page.goto(`${base}/account`);
   assert.match(page.url(), /\/signin\?next=/, "after signing out, My account should ask for sign in");
-  step("signed out from My account");
+  await page.context().addCookies(old);
+  await page.goto(`${base}/account`);
+  assert.match(page.url(), /\/signin\?next=/, "the old session should be over on the server too");
+  step("signed out from the header; the session is over");
   console.log("Trial signup acceptance passed.");
 } catch (e) {
   await page.screenshot({ path: "e2e-failure.png", fullPage: true }).catch(() => {});
