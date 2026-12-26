@@ -110,7 +110,7 @@ export default async function WatchPage({ params }: WatchParams) {
         </div>
       </header>
 
-      <main>
+      <main id="main" tabIndex={-1}>
         <section className="ed-section watch-hero">
           <div className="ed-wrap watch-wrap">
             <p className="ed-section-index">Living Budget video</p>
@@ -122,6 +122,7 @@ export default async function WatchPage({ params }: WatchParams) {
             <figure className="watch-player" id={video.id}>
               <video controls playsInline preload="metadata" poster={video.poster} aria-label={video.title}>
                 <source src={video.src} type="video/mp4" />
+        <track kind="captions" srcLang="en" label="English" src={video.src.replace("/videos/", "/videos/captions/").replace(".mp4", ".vtt")} />
               </video>
             </figure>
 

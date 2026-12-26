@@ -110,6 +110,7 @@ html {
 }
 
 .lp-wordmark {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -2288,6 +2289,10 @@ html {
 }
 
 .auth-plan-option-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
   font-weight: 700;
   color: var(--money);
 }
@@ -4434,3 +4439,6 @@ a.lang-switch-link:hover { background: #e6f4f2; text-decoration: underline; }
 @media (max-width: 1040px) {
   .lp-root[data-audience="business"] .ed-hero-visual { margin-top: 44px; }
 }
+
+/* Guide titles are tap targets: at least 44px tall. */
+.legal-doc .guide-list li > a { display: flex !important; align-items: center; min-height: 44px; }

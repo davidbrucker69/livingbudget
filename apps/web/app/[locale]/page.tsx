@@ -62,8 +62,8 @@ export default async function LocaleHome({ params }: Props) {
           <p className="about-lead">{h.lead}</p>
           <p className="about-lead loc-webapp">{h.webapp}</p>
           <div className="about-actions">
-            <a href="/signup" className="lp-btn-ink is-lg">
-              {c.ui.cta.trial}
+            <a href="/signup?plan=free" className="lp-btn-ink is-lg">
+              {c.ui.cta.free}
             </a>
             <a href={"/" + locale + "/personal"} className="lp-btn-outline is-lg">
               {c.ui.cta.personal}

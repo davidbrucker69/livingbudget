@@ -2,7 +2,7 @@ import type { Audience } from "@/lib/videos";
 
 export function AudienceSwitch({ audience }: { audience: Audience }) {
   return (
-    <div className="ed-audience-bar">
+    <nav className="ed-audience-bar" aria-label="Choose Personal or Business">
       <div className="ed-wrap ed-audience-inner">
         <div className="ed-audience-lead">
           <p className="ed-audience-label">I am budgeting for</p>
@@ -46,6 +46,6 @@ export function AudienceSwitch({ audience }: { audience: Audience }) {
           </a>
         </div>
       </div>
-    </div>
+    </nav>
   );
 }

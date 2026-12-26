@@ -101,7 +101,7 @@ export default async function AnswerPage({ params }: { params: Promise<{ slug: s
         </div>
       </header>
 
-      <main>
+      <main id="main" tabIndex={-1}>
         <article className="ans-article">
           <section className="ed-section about-hero ans-hero">
             <div className="ed-wrap ans-wrap">

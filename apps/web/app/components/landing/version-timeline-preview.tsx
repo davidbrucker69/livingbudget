@@ -174,7 +174,7 @@ export function VersionTimelinePreview({ lockedMode }: { lockedMode?: Mode }) {
         </div>
 
         <div className="ed-ver-grid">
-          <div className="ed-ver-list" role="list" aria-label="Dated budget versions">
+          <div className="ed-ver-list" role="group" aria-label="Dated budget versions">
             {versions.map((v, i) => (
               <button
                 key={v.id}

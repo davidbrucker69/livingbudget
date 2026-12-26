@@ -57,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={nunito.variable}>
       <body>
+        <a className="skip-link" href="#main">Skip to main content</a>
         <AppShell>{children}</AppShell>
         <ServiceWorker />
       </body>

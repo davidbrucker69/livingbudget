@@ -191,7 +191,7 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
 
       <AudienceSwitch audience={audience} />
 
-      <main>
+      <main id="main" tabIndex={-1}>
         <section className="ed-hero">
           <div className="ed-wrap ed-hero-grid">
             <div className="ed-hero-copy">

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Rebuild the six Living Budget marketing videos and poster thumbnails
- * in the Main Street look. Reuses the existing AAC narration tracks.
+ * in the Main Street look. Uses the narration tracks in scripts/marketing-video/audio when present.
  *
  * Usage: node scripts/marketing-video/render.mjs
  */
@@ -23,76 +23,76 @@ const BACKUP = "/tmp/lb-render/original-videos";
 const VIDEOS = [
   {
     id: "livingbudget-personal-demo",
-    duration: 82.566667,
+    duration: 56.649,
     posterScene: "p-intro",
     scenes: [
-      { id: "p-intro", until: 9.6 },
-      { id: "p-import", until: 19.6 },
-      { id: "p-checkup", until: 29.6 },
-      { id: "p-decide", until: 37.6 },
-      { id: "p-version", until: 51.6 },
-      { id: "p-price", until: 67.6 },
-      { id: "p-trial", until: 76.8 },
-      { id: "p-outro", until: 82.566667 },
+      { id: "p-intro", until: 8.513 },
+      { id: "p-import", until: 16.340 },
+      { id: "p-checkup", until: 26.453 },
+      { id: "p-decide", until: 32.288 },
+      { id: "p-version", until: 41.741 },
+      { id: "p-price", until: 50.003 },
+      { id: "p-trial", until: 52.338 },
+      { id: "p-outro", until: 56.649 },
     ],
   },
   {
     id: "livingbudget-business-demo",
-    duration: 107.7,
+    duration: 75.984,
     posterScene: "b-intro",
     scenes: [
-      { id: "b-intro", until: 8.6 },
-      { id: "b-setup", until: 17.6 },
-      { id: "b-checkup", until: 35.6 },
-      { id: "b-decide", until: 51.6 },
-      { id: "b-price", until: 67.6 },
-      { id: "b-werks", until: 89.6 },
-      { id: "b-trial", until: 101.8 },
-      { id: "b-outro", until: 107.7 },
+      { id: "b-intro", until: 10.598 },
+      { id: "b-setup", until: 18.954 },
+      { id: "b-checkup", until: 28.775 },
+      { id: "b-decide", until: 36.799 },
+      { id: "b-price", until: 53.132 },
+      { id: "b-werks", until: 67.639 },
+      { id: "b-trial", until: 71.051 },
+      { id: "b-outro", until: 75.984 },
     ],
   },
   {
     id: "snippet-1-personal-and-business",
-    duration: 36.433333,
+    duration: 33.726,
     posterScene: "s1-split",
     scenes: [
-      { id: "s1-split", until: 14.2 },
-      { id: "s1-biz", until: 26.2 },
-      { id: "s1-trial", until: 32.2 },
-      { id: "s1-outro", until: 36.433333 },
+      { id: "s1-split", until: 10.347 },
+      { id: "s1-biz", until: 21.919 },
+      { id: "s1-trial", until: 25.331 },
+      { id: "s1-outro", until: 33.726 },
     ],
   },
   {
     id: "snippet-2-locked-bills",
-    duration: 32.566667,
+    duration: 24.796,
     posterScene: "s2-locked",
     scenes: [
-      { id: "s2-locked", until: 12.2 },
-      { id: "s2-adjust", until: 20.2 },
-      { id: "s2-trial", until: 27.4 },
-      { id: "s2-outro", until: 32.566667 },
+      { id: "s2-locked", until: 7.371 },
+      { id: "s2-adjust", until: 18.057 },
+      { id: "s2-trial", until: 20.392 },
+      { id: "s2-outro", until: 24.796 },
     ],
   },
   {
     id: "snippet-3-version-history",
-    duration: 29.733333,
+    duration: 19.039,
     posterScene: "s3-history",
     scenes: [
-      { id: "s3-history", until: 9.2 },
-      { id: "s3-v2", until: 18.2 },
-      { id: "s3-trial", until: 25.2 },
-      { id: "s3-outro", until: 29.733333 },
+      { id: "s3-history", until: 7.285 },
+      { id: "s3-v2", until: 12.414 },
+      { id: "s3-trial", until: 14.749 },
+      { id: "s3-outro", until: 19.039 },
     ],
   },
   {
     id: "snippet-4-you-decide",
-    duration: 31.8,
+    duration: 23.206,
     posterScene: "s4-math",
     scenes: [
-      { id: "s4-math", until: 11.2 },
-      { id: "s4-decide", until: 21.2 },
-      { id: "s4-trial", until: 27.4 },
-      { id: "s4-outro", until: 31.8 },
+      { id: "s4-math", until: 8.530 },
+      { id: "s4-decide", until: 16.547 },
+      { id: "s4-trial", until: 18.882 },
+      { id: "s4-outro", until: 23.206 },
     ],
   },
 ];
@@ -390,9 +390,9 @@ const SCENES = {
       `${header("personal", "Personal", "livingbudget.com")}
       <div class="wrap">
         <div class="kicker">Also available for business budgets</div>
-        <h1>Start your 30-day free trial at livingbudget.com</h1>
-        <div class="cta">Start your 30-day free trial</div>
-        <p class="lead">Card on file. Rolls into your chosen paid plan after 30 days. Cancel anytime.</p>
+        <h1>Start free at livingbudget.com</h1>
+        <div class="cta">Start free</div>
+        <p class="lead">No card needed. Upgrade anytime.</p>
       </div>
       <img class="street" src="./street.svg" alt="">`,
     ),
@@ -653,9 +653,9 @@ const SCENES = {
       `${header("personal", "", "livingbudget.com")}
       <div class="wrap">
         <div class="kicker">Fixed bills stay locked</div>
-        <h1>Start your 30-day free trial at livingbudget.com</h1>
-        <div class="cta">Start your 30-day free trial</div>
-        <p class="lead">Card on file. Rolls into your chosen paid plan after 30 days. Cancel anytime.</p>
+        <h1>Start free at livingbudget.com</h1>
+        <div class="cta">Start free</div>
+        <p class="lead">No card needed. Upgrade anytime.</p>
       </div>
       ${foot("Patent pending.")}`,
     ),
@@ -696,9 +696,9 @@ const SCENES = {
       `${header("personal", "", "livingbudget.com")}
       <div class="wrap">
         <div class="kicker">Complete audit trail</div>
-        <h1>Start your 30-day free trial at livingbudget.com</h1>
-        <div class="cta">Start your 30-day free trial</div>
-        <p class="lead">Card on file. Rolls into your chosen paid plan after 30 days. Cancel anytime.</p>
+        <h1>Start free at livingbudget.com</h1>
+        <div class="cta">Start free</div>
+        <p class="lead">No card needed. Upgrade anytime.</p>
       </div>
       ${foot("Patent pending.")}`,
     ),
@@ -740,9 +740,9 @@ const SCENES = {
       `${header("personal", "", "livingbudget.com")}
       <div class="wrap">
         <div class="kicker">You decide every change</div>
-        <h1>Start your 30-day free trial at livingbudget.com</h1>
-        <div class="cta">Start your 30-day free trial</div>
-        <p class="lead">Card on file. Rolls into your chosen paid plan after 30 days. Cancel anytime.</p>
+        <h1>Start free at livingbudget.com</h1>
+        <div class="cta">Start free</div>
+        <p class="lead">No card needed. Upgrade anytime.</p>
       </div>
       ${foot("Patent pending.")}`,
     ),
@@ -784,8 +784,13 @@ async function renderScenes(page) {
 
 function encodeVideo(video) {
   const audio = join(WORK, `${video.id}.m4a`);
-  const srcMp4 = join(BACKUP, `${video.id}.mp4`);
-  run("ffmpeg", ["-y", "-v", "error", "-i", srcMp4, "-vn", "-c:a", "copy", audio]);
+  // Narration rebuilt December 26, 2026 (same Ava voice, 9% faster). Falls back to the shipped track.
+  const newAudio = join(ROOT, "scripts/marketing-video/audio", `${video.id}.m4a`);
+  if (existsSync(newAudio)) copyFileSync(newAudio, audio);
+  else {
+    const srcMp4 = join(BACKUP, `${video.id}.mp4`);
+    run("ffmpeg", ["-y", "-v", "error", "-i", srcMp4, "-vn", "-c:a", "copy", audio]);
+  }
 
   const concat = [];
   let prev = 0;

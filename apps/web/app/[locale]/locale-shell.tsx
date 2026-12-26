@@ -9,7 +9,8 @@ export { WerksLinkText };
 export function LocaleShell({ locale, page, jsonLd, children }: { locale: Locale; page: LocalePage; jsonLd: unknown; children: ReactNode }) {
   const c = LOCALE_COPY[locale];
   const base = "/" + locale;
-  const trialHref = page === "business" ? "/signup?mode=business&plan=business" : page === "personal" ? "/signup?mode=personal&plan=personal" : "/signup";
+  const business = page === "business";
+  const trialHref = business ? "/signup?mode=business&plan=business" : "/signup?plan=free";
   return (
     <div className="lp-root about-root loc-root" lang={locale} data-audience={page === "business" ? "business" : page === "personal" ? "personal" : undefined}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -34,8 +35,8 @@ export function LocaleShell({ locale, page, jsonLd, children }: { locale: Locale
               {c.ui.nav.signin}
             </a>
             <a href={trialHref} className="lp-btn-ink is-header">
-              <span className="lp-cta-full">{c.ui.nav.trial}</span>
-              <span className="lp-cta-short">{c.ui.nav.trialShort}</span>
+              <span className="lp-cta-full">{business ? c.ui.nav.trial : c.ui.cta.free}</span>
+              <span className="lp-cta-short">{business ? c.ui.nav.trialShort : c.ui.cta.freeShort}</span>
             </a>
           </nav>
         </div>
@@ -45,7 +46,7 @@ export function LocaleShell({ locale, page, jsonLd, children }: { locale: Locale
           <LanguageSwitcher page={page} current={locale} label={c.ui.switchLabel} />
         </div>
       </div>
-      <main>{children}</main>
+      <main id="main" tabIndex={-1}>{children}</main>
       <footer className="ed-footer">
         <div className="ed-wrap ed-footer-inner">
           <div className="ed-footer-brand">
@@ -66,7 +67,7 @@ export function LocaleShell({ locale, page, jsonLd, children }: { locale: Locale
               {c.ui.footer.mcp}
             </a>
             <a href="/signin">{c.ui.footer.signin}</a>
-            <a href={trialHref}>{c.ui.nav.trial}</a>
+            <a href={trialHref}>{business ? c.ui.nav.trial : c.ui.cta.free}</a>
             <a href="/privacy" hrefLang="en">
               {c.ui.footer.privacy}
             </a>
@@ -74,7 +75,7 @@ export function LocaleShell({ locale, page, jsonLd, children }: { locale: Locale
               {c.ui.footer.terms}
             </a>
           </nav>
-          <LanguageSwitcher page={page} current={locale} label={c.ui.switchLabel} />
+          <LanguageSwitcher page={page} current={locale} label={c.ui.switchLabel} navLabel={`${c.ui.switchLabel} (${c.ui.footer?.home ?? "footer"})`} />
           <p className="loc-english-note">{c.ui.englishNote}</p>
           <p className="ed-footer-legal">{c.pending}.</p>
         </div>
@@ -86,20 +87,21 @@ export function LocaleShell({ locale, page, jsonLd, children }: { locale: Locale
 export function LocaleCtas({ locale, page }: { locale: Locale; page: LocalePage }) {
   const c = LOCALE_COPY[locale];
   const base = "/" + locale;
-  const trialHref = page === "business" ? "/signup?mode=business&plan=business" : page === "personal" ? "/signup?mode=personal&plan=personal" : "/signup";
+  const business = page === "business";
+  const trialHref = business ? "/signup?mode=business&plan=business" : "/signup?plan=free";
   return (
-    <section className="ed-section loc-cta" aria-label={c.ui.cta.trial}>
+    <section className="ed-section loc-cta" aria-label={business ? c.ui.cta.trial : c.ui.cta.free}>
       <div className="ed-wrap">
         <div className="about-card loc-cta-card">
           <div className="loc-cta-actions">
             <a href={trialHref} className="lp-btn-ink is-lg">
-              {c.ui.cta.trial}
+              {business ? c.ui.cta.trial : c.ui.cta.free}
             </a>
             <a href="/tools/budget-checkup" hrefLang="en" className="lp-btn-outline is-lg">
               {c.ui.cta.checkup}
             </a>
           </div>
-          <p className="loc-card-note">{c.ui.cta.cardNote}</p>
+          <p className="loc-card-note">{business ? c.ui.cta.cardNote : c.ui.cta.freeNote}</p>
           <ul className="loc-cta-links">
             <li>
               <a href="/mcp" hrefLang="en">

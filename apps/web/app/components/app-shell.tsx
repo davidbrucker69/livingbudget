@@ -32,7 +32,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         {path === "/offline" ? null : <SignOutButton />}
       </header>
-      <main>{children}</main>
+      <main id="main" tabIndex={-1}>{children}</main>
       <footer>
         <nav className="footer-links" aria-label="Footer">
           <a href="/help">Help</a>

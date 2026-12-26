@@ -174,7 +174,7 @@ export default function McpConnectorPage() {
         </div>
       </header>
 
-      <main>
+      <main id="main" tabIndex={-1}>
         <section className="ed-section about-hero">
           <div className="ed-wrap about-hero-inner">
             <p className="ed-section-index">Remote MCP Connector</p>
