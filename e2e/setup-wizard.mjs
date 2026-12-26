@@ -20,15 +20,13 @@ const next = async (to) => {
 const inDays = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 
 try {
-  await page.goto(`${base}/signup?plan=personal&billing=monthly`);
+  await page.goto(`${base}/signup?plan=free`);
   for (const [k, v] of Object.entries({ name: "Made Up", email: `setup${Date.now()}@example.test`, password: "a long test password", postalCode: "66062", workspace: "Test Household" })) await page.fill(`input[name=${k}]`, v);
   await page.check("input[name=terms]");
   await page.click("button[type=submit]");
-  await page.waitForURL(/\/app\/[0-9a-f-]+/);
-  const home = page.url().split("?")[0].replace(/\/billing$/, "");
-
-  await page.goto(home);
-  await page.click("text=Start setup");
+  // Free asks for no card: signup opens the guided setup, not checkout or billing.
+  await page.waitForURL(/\/app\/[0-9a-f-]+\/setup/);
+  const home = page.url().split("?")[0].replace(/\/setup$/, "");
   await page.click('button:text-is("Start")');
   await page.check("text=I want to pay off debt");
   await next("goals");

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LanguageSwitcher } from "@/app/components/language-switcher";
 import { languageAlternates } from "@/lib/i18n";
-import { TRIAL_CTA, TRIAL_PERIOD_DAYS } from "@/lib/offer";
+import { FREE_CTA, START_NOTE } from "@/lib/offer";
 import { ANSWERS, ANSWER_CATEGORIES, answerUrl } from "@/lib/answers";
 import { AnswerBrowser } from "./answer-browser";
 
@@ -71,8 +71,8 @@ export default function AnswersHubPage() {
               Sign in
             </a>
             <a href="/signup" className="lp-btn-ink is-header">
-              <span className="lp-cta-full">{TRIAL_CTA}</span>
-              <span className="lp-cta-short">Start trial</span>
+              <span className="lp-cta-full">{FREE_CTA}</span>
+              <span className="lp-cta-short">{FREE_CTA}</span>
             </a>
           </nav>
         </div>
@@ -131,11 +131,11 @@ export default function AnswersHubPage() {
                 </p>
               </article>
               <article className="about-card">
-                <h3>Start your {TRIAL_PERIOD_DAYS}-day free trial</h3>
-                <p>Living Budget compares your plan with what happened and proposes updates for your OK. A card is required. Cancel anytime.</p>
+                <h3>Start your own living budget</h3>
+                <p>Living Budget compares your plan with what happened and proposes updates for your OK. {START_NOTE}</p>
                 <p>
                   <a className="lp-btn-ink is-lg" href="/signup">
-                    {TRIAL_CTA}
+                    {FREE_CTA}
                   </a>
                 </p>
               </article>
@@ -159,7 +159,7 @@ export default function AnswersHubPage() {
             <a href="/answers" aria-current="page">Answers</a>
             <a href="/mcp">AI Connector (MCP)</a>
             <a href="/signin">Sign in</a>
-            <a href="/signup">{TRIAL_CTA}</a>
+            <a href="/signup">{FREE_CTA}</a>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
           </nav>

@@ -233,4 +233,4 @@ export function sampleInput(mode: ToolMode): CheckupInput {
   };
 }
 
-export const signupUrl = (mode: ToolMode) => `https://livingbudget.com/signup?mode=${mode}&plan=${mode}`;
+export const signupUrl = (mode: ToolMode) => mode === "personal" ? "https://livingbudget.com/signup?plan=free" : "https://livingbudget.com/signup?mode=business&plan=business";

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { TRIAL_CTA, TRIAL_PERIOD_DAYS } from "@/lib/offer";
+import { FREE_CTA, FREE_HREF, TRIAL_CTA } from "@/lib/offer";
 import { ANSWERS, answerBySlug, answerUrl, categoryOf } from "@/lib/answers";
 import { WerksLinkText } from "@/app/components/landing/werks-link-text";
 
@@ -33,7 +33,7 @@ export default async function AnswerPage({ params }: { params: Promise<{ slug: s
   const cat = categoryOf(a.category);
   const url = answerUrl(a.slug);
   const business = a.category === "business";
-  const trialHref = business ? "/signup?mode=business&plan=business" : a.category === "personal" ? "/signup?mode=personal&plan=personal" : "/signup";
+  const trialHref = business ? "/signup?mode=business&plan=business" : a.category === "personal" ? FREE_HREF : "/signup";
   const related = a.related.map((r) => answerBySlug(r)).filter((r) => !!r);
 
   const jsonLd = {
@@ -94,8 +94,8 @@ export default async function AnswerPage({ params }: { params: Promise<{ slug: s
               Sign in
             </a>
             <a href="/signup" className="lp-btn-ink is-header">
-              <span className="lp-cta-full">{TRIAL_CTA}</span>
-              <span className="lp-cta-short">Start trial</span>
+              <span className="lp-cta-full">{FREE_CTA}</span>
+              <span className="lp-cta-short">{FREE_CTA}</span>
             </a>
           </nav>
         </div>
@@ -136,7 +136,7 @@ export default async function AnswerPage({ params }: { params: Promise<{ slug: s
                 </p>
                 <div className="ans-cta-actions">
                   <a className="lp-btn-ink is-lg" href={trialHref}>
-                    Start your {TRIAL_PERIOD_DAYS}-day free trial
+                    {business ? TRIAL_CTA : FREE_CTA}
                   </a>
                   <a className="lp-btn-outline is-lg" href="/tools/budget-checkup">
                     Try the free Budget Checkup
@@ -192,7 +192,7 @@ export default async function AnswerPage({ params }: { params: Promise<{ slug: s
             <a href="/answers">Answers</a>
             <a href="/mcp">AI Connector (MCP)</a>
             <a href="/signin">Sign in</a>
-            <a href="/signup">{TRIAL_CTA}</a>
+            <a href="/signup">{FREE_CTA}</a>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
           </nav>

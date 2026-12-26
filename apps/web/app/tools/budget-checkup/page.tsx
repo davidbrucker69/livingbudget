@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LanguageSwitcher } from "@/app/components/language-switcher";
-import { TRIAL_CTA, TRIAL_PERIOD_DAYS } from "@/lib/offer";
+import { FREE_CTA, START_NOTE } from "@/lib/offer";
 import { BudgetCheckupCalculator } from "./calculator";
 
 const URL_ = "https://livingbudget.com/tools/budget-checkup";
@@ -80,8 +80,8 @@ export default function BudgetCheckupPage() {
               Sign in
             </a>
             <a href="/signup" className="lp-btn-ink is-header">
-              <span className="lp-cta-full">{TRIAL_CTA}</span>
-              <span className="lp-cta-short">Start trial</span>
+              <span className="lp-cta-full">{FREE_CTA}</span>
+              <span className="lp-cta-short">{FREE_CTA}</span>
             </a>
           </nav>
         </div>
@@ -132,12 +132,12 @@ export default function BudgetCheckupPage() {
               <h2 className="ed-close-title">Want this checkup every month, automatically?</h2>
               <p className="ed-close-sub">
                 Living Budget reads your real transactions, proposes the update with the exact math, and waits for
-                your OK. Start a {TRIAL_PERIOD_DAYS}-day free trial. A card is required. Cancel anytime.
+                your OK. {START_NOTE}
               </p>
             </div>
             <div className="ed-close-actions">
               <a href="/signup" className="lp-btn-cream is-lg">
-                Start your 30-day free trial
+                {FREE_CTA}
               </a>
               <a href="/signin" className="ed-close-signin">
                 Sign in
@@ -162,7 +162,7 @@ export default function BudgetCheckupPage() {
             <a href="/answers">Answers</a>
             <a href="/mcp">AI Connector (MCP)</a>
             <a href="/signin">Sign in</a>
-            <a href="/signup">{TRIAL_CTA}</a>
+            <a href="/signup">{FREE_CTA}</a>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
           </nav>

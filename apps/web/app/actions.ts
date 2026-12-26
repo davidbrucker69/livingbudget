@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createTenant, finishPasswordReset, myTenants, notifyNewSignup, recordSignupInterest, requestPasswordReset, requirePostalCode, finishTwoStepSignIn, sendEmailConfirmation, signIn, signInStep, signOut, signUp, startCheckout } from "@livingbudget/core";
-import { intervalOf, publicBilling, publicPlan } from "@livingbudget/connectors";
+import { intervalOf, publicBilling, publicPlan, wantsFree } from "@livingbudget/connectors";
 import { messageOf, requireUser, safeNext, SESSION_COOKIE, setSession, sql } from "@/lib/server";
 import { appUrl, mailer, stripe } from "@/lib/services";
 
@@ -30,12 +30,14 @@ export async function signUpAction(_prev: SignUpState, f: FormData): Promise<Sig
   const email = text(f, "email");
   const password = text(f, "password");
   const plan = publicPlan(text(f, "plan"));
+  const free = !plan && wantsFree(text(f, "plan"));
   const billing = publicBilling(text(f, "billing")) ?? "monthly";
   const interest = text(f, "interest");
   let postalCode = "";
   let createdId: string | null = null;
   // Joining from an invite: agree to the terms before the account is made.
-  if (!plan && safeNext(text(f, "next"))?.startsWith("/invite?") && f.get("terms") !== "on") {
+  // Starting on Free does too: the household is made right away.
+  if (!plan && (free || safeNext(text(f, "next"))?.startsWith("/invite?")) && f.get("terms") !== "on") {
     return signupBack(f, "Agree to the Terms of Service and Privacy Policy to continue.");
   }
   try {
@@ -53,9 +55,9 @@ export async function signUpAction(_prev: SignUpState, f: FormData): Promise<Sig
       email: email.trim(),
       name: text(f, "name") || null,
       postalCode,
-      plan: plan?.paidPlan ?? null,
+      plan: plan?.paidPlan ?? (free ? "free" : null),
       interval: plan ? intervalOf(billing) : null,
-      mode: plan?.mode ?? null,
+      mode: plan?.mode ?? (free ? "personal" : null),
       // With a plan and Stripe on, signup goes on to Checkout; the welcome email waits for the trial to start.
       goesToCheckout: Boolean(plan && f.get("terms") === "on" && stripe()),
     });
@@ -76,6 +78,26 @@ export async function signUpAction(_prev: SignUpState, f: FormData): Promise<Sig
     console.error("signup interest not saved", { error: (e as Error).message });
   }
   await setSession(s.token);
+
+  if (free) {
+    // No card and no checkout: make the household on the Free plan and open the guided setup.
+    let home = "";
+    try {
+      const mine = (await myTenants(sql(), s.userId)).find((t) => t.mode === "personal");
+      home = mine
+        ? `/app/${mine.tenantId}`
+        : `/app/${await createTenant(sql(), s.userId, {
+            mode: "personal",
+            name: text(f, "workspace") || "My household",
+            timezone: "America/Chicago",
+            acceptTerms: true,
+            postalCode,
+          })}/setup`;
+    } catch (e) {
+      return signupBack(f, messageOf(e));
+    }
+    redirect(home);
+  }
 
   if (!plan) redirect(safeNext(text(f, "next")) ?? "/app");
 

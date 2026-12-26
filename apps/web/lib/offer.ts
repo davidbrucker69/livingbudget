@@ -6,6 +6,23 @@ export const TRIAL_CTA = "Start 30-day free trial";
 export const TRIAL_CARD_NOTE =
   "A card is required to start the trial. You will not be charged today. After 30 days the plan renews at the price you picked unless you cancel. Cancel anytime.";
 
+/** Households can start on Free with no card. A business starts with a paid plan's trial. */
+export const FREE_CTA = "Start free";
+export const FREE_HREF = "/signup?plan=free";
+export const FREE_NOTE =
+  "Free for your household, with no card needed. Move to Personal when you want more. Its 30-day free trial needs a card.";
+/** For pages that speak to households and businesses at once. */
+export const START_NOTE =
+  "Households start free, with no card needed. Paid plans start with a 30-day free trial, which needs a card. Cancel anytime.";
+export const FREE_POINTS = [
+  "Guided setup: your goals, bills, pay, and debts, one step at a time",
+  "Your debt-free date",
+  "A forecast for this month and next",
+  "Manual entry plus CSV, Excel, OFX, QFX, and QIF imports",
+  "A budget checkup whenever you run one",
+  "Locked bills and full dated version history",
+];
+
 export type PublicPlanId = "personal" | "business" | "business-multi";
 export type PublicBilling = "monthly" | "yearly";
 
@@ -33,9 +50,10 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     tag: "MOST COMMON",
     subline: "",
     bullets: [
-      "Manual entry plus CSV, Excel, OFX, QFX, and QIF imports",
+      "Everything in Free",
+      "Compare debt payoff plans and see a 12-month forecast",
+      "Scheduled checkups, alerts, and shared household members",
       "Automatic bank and card sync (coming soon; 2 accounts included, +$1.00/mo or +$12.00/yr per extra account)",
-      "Locked bills and full dated version history",
     ],
     featured: true,
   },

@@ -154,6 +154,12 @@ describe("welcome email content", () => {
     expect(m.text).not.toContain("trial is active");
     expect(m.text).toContain("30-day free trial starts at checkout");
   });
+
+  it("tells someone on Free that no card is needed and says nothing about a trial", () => {
+    const m = welcomeMail("pat@example.test", { name: null, trialActive: false, free: true });
+    expect(m.text).toContain("Your Free plan is ready, with no card needed.");
+    expect(m.text).not.toContain("trial");
+  });
 });
 
 describe("signup emails with the database", () => {

@@ -2,7 +2,8 @@ import { basePrice, extraPrice, type Interval, type PaidPlan } from "./stripe.js
 
 // Public offer switches for livingbudget.com. Change these values here; landing, signup,
 // Terms, and Stripe Checkout all read from this file.
-// 90A: 30-day free trial with a card on file. 91A: no public Free forever tier.
+// 90A: 30-day free trial with a card on file.
+// Dave, 12/25/2026: new households can start on Free with no card (reverses 91A).
 // New Year promo codes stay off.
 
 /** Days of free trial on every new paid Checkout. Card is collected up front. */
@@ -11,8 +12,14 @@ export const TRIAL_PERIOD_DAYS = 30;
 /** Collect a payment method when Checkout starts the trial. */
 export const TRIAL_COLLECT_PAYMENT_METHOD = true;
 
-/** Public Free forever tier. Off: new signups choose a paid plan. Existing Free workspaces stay. */
-export const PUBLIC_FREE_TIER = false;
+/**
+ * New households can start on the Free plan, with no card and no checkout. Default: households
+ * only. A new business still starts with a paid plan's trial; existing Free businesses stay.
+ */
+export const PUBLIC_FREE_TIER = true;
+
+/** True when a signup asks for the public Free plan. */
+export const wantsFree = (id: string | null | undefined): boolean => PUBLIC_FREE_TIER && id?.trim().toLowerCase() === "free";
 
 /** Stripe Checkout promotion codes. Off: no New Year or other public promo. */
 export const ALLOW_PROMOTION_CODES = false;

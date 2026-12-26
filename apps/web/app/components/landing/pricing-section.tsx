@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import {
+  FREE_CTA,
+  FREE_HREF,
+  FREE_POINTS,
   PUBLIC_PLANS,
   TRIAL_PERIOD_DAYS,
   planPriceLabel,
@@ -38,11 +41,36 @@ export function PricingSection({ audience }: { audience: Audience }) {
           </button>
         </div>
         <p className="ed-pricing-note">
-          {TRIAL_PERIOD_DAYS}-day free trial. Card required. Then the plan renews at the price shown unless you cancel.
+          {audience === "personal" ? "Free needs no card. Personal starts with a " : ""}
+          {TRIAL_PERIOD_DAYS}-day free trial. Card required{audience === "personal" ? " for the trial" : ""}. Then the plan renews at the price shown unless you cancel.
         </p>
       </div>
 
-      <div className={plans.length === 1 ? "ed-rate-grid is-one" : "ed-rate-grid is-two"}>
+      <div className="ed-rate-grid is-two">
+        {audience === "personal" ? (
+          <article className="ed-rate-col">
+            <div className="ed-rate-top">
+              <div className="ed-rate-name-row">
+                <h3>Free</h3>
+              </div>
+              <div className="ed-rate-price-row">
+                <span className="ed-rate-price">$0.00</span>
+              </div>
+              <p className="ed-rate-alt">No card needed</p>
+              <p className="ed-rate-trial">For one household. It does not run out.</p>
+            </div>
+            <ul className="ed-rate-list">
+              {FREE_POINTS.map((b) => (
+                <li key={b}>{b}</li>
+              ))}
+            </ul>
+            <div className="ed-rate-cta">
+              <a href={FREE_HREF} className="lp-btn-ink is-full">
+                {FREE_CTA}
+              </a>
+            </div>
+          </article>
+        ) : null}
         {plans.map((plan) => {
           const price = billing === "monthly" ? `$${(plan.monthlyCents / 100).toFixed(2)}` : `$${(plan.yearlyCents / 100).toFixed(2)}`;
           const period = billing === "monthly" ? "/ month" : "/ year";
@@ -50,14 +78,12 @@ export function PricingSection({ audience }: { audience: Audience }) {
             billing === "monthly"
               ? `or $${(plan.yearlyCents / 100).toFixed(2)} / year`
               : `or $${(plan.monthlyCents / 100).toFixed(2)} / month`;
-          const split = plans.length === 1;
           return (
             <article
               key={plan.id}
               className={[
                 "ed-rate-col",
                 plan.featured ? "is-featured" : "",
-                split ? "is-split" : "",
               ]
                 .filter(Boolean)
                 .join(" ")}
@@ -90,7 +116,7 @@ export function PricingSection({ audience }: { audience: Audience }) {
               <div className="ed-rate-cta">
                 <a
                   href={signupHref(plan.id, billing)}
-                  className={plan.featured || audience === "business" ? "lp-btn-ink is-full" : "lp-btn-outline is-full"}
+                  className={audience === "business" ? "lp-btn-ink is-full" : "lp-btn-outline is-full"}
                 >
                   {plan.chooseLabel}
                 </a>

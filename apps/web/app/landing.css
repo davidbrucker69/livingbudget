@@ -4135,3 +4135,8 @@ a.lang-switch-link:hover { background: #e6f4f2; text-decoration: underline; }
   /* The over-plan tag wraps under the name, so the amounts line up with the name instead of touching the tag. */
   .lp-root .ed-ledger-row.is-focus { align-items: flex-start; }
 }
+
+/* Keep a gap between a plan's last point and its button when the card is full height. */
+.ed-rate-grid.is-two .ed-rate-cta {
+  margin-top: 20px;
+}
