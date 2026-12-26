@@ -4323,6 +4323,11 @@ a.lang-switch-link:hover { background: #e6f4f2; text-decoration: underline; }
 /* "Not legal advice" has to be seen at a glance: at the top of the list, and the top and bottom of each guide. */
 .guide-notice, .guide-body > blockquote:first-child, .guide-body > blockquote:last-child { margin: 0 0 24px; padding: 18px 20px; border: 3px solid var(--ink); border-radius: 12px; background: #ffe08a; color: var(--ink); }
 .guide-notice strong, .guide-body > blockquote:first-child strong, .guide-body > blockquote:last-child strong { display: block; font-size: 1.35rem; font-weight: 800; line-height: 1.25; margin-bottom: 6px; }
+/* The "I understand" step: one of the two shows, never both. */
+.guide-gate > .guide-gate-content, .guide-gate[data-understood="true"] > .guide-gate-ask { display: none; }
+.guide-gate[data-understood="true"] > .guide-gate-content { display: block; }
+.guide-gate-ask .guide-notice { margin-top: 20px; }
+.lp-root .guide-gate-ask button.lp-btn-ink { min-height: 52px; padding: 0 28px; margin-bottom: 20px; font-size: 1.05rem; }
 .guide-body li:has(> input) { list-style: none; margin-left: -22px; }
 .guide-body li > input { margin-right: 8px; }
 .guide-table { overflow-x: auto; margin: 0 0 18px; }

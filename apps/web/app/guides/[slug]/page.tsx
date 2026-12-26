@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { marked } from "marked";
+import { GuideGate } from "@/app/guides/guide-gate";
 import { LegalShell } from "@/app/components/legal-shell";
 import { GUIDES, GUIDES_CHECKED, GUIDES_CHECKED_TEXT, guideBySlug, guideMarkdown, guideUrl } from "@/lib/guides";
 
@@ -53,13 +54,15 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   };
   return (
     <LegalShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <p>
-        <a href="/guides">All guides</a>
-      </p>
-      <h1>{g.title}</h1>
-      <p className="legal-updated">United States only. Facts last checked {GUIDES_CHECKED_TEXT}.</p>
-      <div className="guide-body" dangerouslySetInnerHTML={{ __html: html }} />
+      <GuideGate>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <p>
+          <a href="/guides">All guides</a>
+        </p>
+        <h1>{g.title}</h1>
+        <p className="legal-updated">United States only. Facts last checked {GUIDES_CHECKED_TEXT}.</p>
+        <div className="guide-body" dangerouslySetInnerHTML={{ __html: html }} />
+      </GuideGate>
     </LegalShell>
   );
 }

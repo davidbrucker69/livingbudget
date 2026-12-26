@@ -65,6 +65,10 @@ export default function PrivacyPage() {
           <strong>Sign-in cookie.</strong> A cookie that keeps you signed in. We do not use it for
           advertising.
         </li>
+        <li>
+          <strong>Your &quot;I understand&quot; click on the money guides.</strong> Your browser remembers that you clicked it, so
+          we do not ask again. It holds only that choice, stays in your browser and is not sent to us.
+        </li>
       </ul>
 
       <h2>How we use it</h2>
