@@ -1,24 +1,32 @@
+import { adminAuditList } from "@livingbudget/core";
+import { when } from "@/lib/admin";
+import { listDetail, listQuery, listState, type AdminListParams } from "@/lib/admin-list";
+import { ListPages, ListTools, SortHead } from "../clean-up";
 import { adminPage } from "../gate";
-import type { AdminSignInQuery } from "../sign-in";
-import { adminAuditLog } from "@livingbudget/core";
-import { requireAdmin, when } from "@/lib/admin";
 import { AdminNav } from "../nav";
 
-export default async function AdminAudit({ searchParams }: { searchParams: Promise<AdminSignInQuery> }) {
-  const g = await adminPage("/admin/audit", searchParams);
+// Search, filter and sort only. Entries are the record of who did what, so nothing here can be
+// archived or deleted.
+export default async function AdminAudit({ searchParams }: { searchParams: Promise<AdminListParams> }) {
+  const state = listState("audit", await searchParams);
+  const g = await adminPage("/admin/audit", searchParams, null, listDetail(state));
   if ("signIn" in g) return g.signIn;
-  const a = g.ctx;
-  const rows = await adminAuditLog(a, 300);
+  const { rows, total } = await adminAuditList(g.ctx, listQuery(state));
+  const head = { kind: "audit", state } as const;
   return (
     <>
       <h1>Admin log</h1>
       <AdminNav current="/admin/audit" />
-      <p className="muted">Every admin sign in, page view, lookup and action, newest first. Entries cannot be changed or deleted.</p>
+      <p className="muted">Every admin sign in, page view, lookup and action. Entries cannot be changed or deleted.</p>
+      <ListTools {...head} label="Who, what or details" />
+      <ListPages {...head} total={total} shown={rows.length} noun={["entry", "entries"]} />
       <div className="admin-table">
         <table>
           <thead>
             <tr>
-              <th>When</th>
+              <SortHead {...head} sort="at" first="asc">
+                When
+              </SortHead>
               <th>Who</th>
               <th>What</th>
               <th>On</th>

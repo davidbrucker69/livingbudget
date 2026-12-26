@@ -80,6 +80,19 @@ a.btn-open-budget:hover, a.btn-open-budget:focus-visible { background: #a92a1e; 
 .admin-facts dt { color: var(--muted); }
 .admin-facts dd { margin: 0; }
 
+/* Clean-up tools shared by the admin lists (admin/clean-up.tsx) */
+.admin-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.admin-filters a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 22px; background: #fff; text-decoration: none; }
+.admin-filters a[aria-current] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.admin-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 0 0 8px; }
+.admin-pages a { display: inline-flex; align-items: center; min-height: 44px; }
+.admin-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 8px; }
+.admin-check { display: inline-flex; align-items: center; gap: 8px; min-width: 24px; min-height: 44px; color: var(--ink); cursor: pointer; }
+.admin-check input { width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--accent); }
+.admin-bulk .admin-check { min-width: 130px; padding-left: 6px; }
+.admin-sort { white-space: nowrap; color: inherit; }
+.admin-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+
 /* Admin sign in by emailed code (/admin without the admin cookie) */
 .admin-signin { max-width: 440px; margin: 16px auto 0; }
 .admin-signin .card { padding: 24px; }

@@ -1,9 +1,8 @@
 import { adminPage } from "../../gate";
-import type { AdminSignInQuery } from "../../sign-in";
 import { notFound } from "next/navigation";
 import { adminUser, adminWorkspaceAudit, adminWorkspaces } from "@livingbudget/core";
 import { ErrorNote } from "@/lib/error";
-import { requireAdmin, when } from "@/lib/admin";
+import { when } from "@/lib/admin";
 import { adminPasswordResetAction } from "../../actions";
 import { AdminNav } from "../../nav";
 import { WorkspaceTable } from "../../workspace-table";
@@ -45,6 +44,9 @@ export default async function AdminUser({ params, searchParams }: { params: Prom
           <button type="submit">Send a password reset email</button>
         </form>
         <p className="muted">They get the normal reset email. The link works once, for one hour. Nothing changes until they use it.</p>
+        <p>
+          <a href={`/admin/delete?kind=people&id=${u.id}`}>Delete this person</a>
+        </p>
       </div>
       <h2>Workspaces</h2>
       <WorkspaceTable rows={workspaces} showRole />
