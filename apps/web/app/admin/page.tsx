@@ -3,7 +3,7 @@ import { adminHealth, adminIncome, adminOverview } from "@livingbudget/core";
 import { when } from "@/lib/admin";
 import { ErrorNote } from "@/lib/error";
 import { stripe } from "@/lib/services";
-import { Dials } from "./dials";
+import { Dials } from "../components/dials";
 import { adminPage } from "./gate";
 import { incomeDials } from "./income-cards";
 import { AdminNav } from "./nav";

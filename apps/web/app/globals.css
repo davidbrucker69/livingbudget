@@ -93,25 +93,31 @@ a.btn-open-budget:hover, a.btn-open-budget:focus-visible { background: #a92a1e; 
 .admin-sort { white-space: nowrap; color: inherit; }
 .admin-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 
-/* Income dials on the admin Overview */
+/* Dials: admin income and the customer's dashboard. A tone names a dial; it never means good or bad. */
+.tone-teal { --tone: #0a5f5b; --tone-soft: #d3e6e3; }
+.tone-violet { --tone: #8447a0; --tone-soft: #eadcf0; }
+.tone-amber { --tone: #bc7200; --tone-soft: #fbe6c2; }
+.tone-blue { --tone: #2b69a8; --tone-soft: #d5e3f2; }
 .dials-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; margin-bottom: 12px; }
 .dials-title h2 { font-size: 1.4rem; margin: 0; }
 .dials { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
 .dial { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 14px 10px 10px; border: 2px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); font-weight: 500; line-height: 1.35; text-align: center; }
-.dial:hover, .dial[aria-expanded="true"] { border-color: var(--accent); }
+.dial:hover, .dial[aria-expanded="true"] { border-color: var(--tone, var(--accent)); }
+a.dial { text-decoration: none; }
+.dials.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .dial:focus-visible, .dial-card a:focus-visible, .dial-card summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .dial-name { font-weight: 800; }
 .dial-face { position: relative; display: block; width: 100%; max-width: 190px; margin-top: 10px; container-type: inline-size; }
 .dial-face svg { display: block; width: 100%; }
 .dial-face path { fill: none; stroke-width: 14; stroke-linecap: round; }
-.dial-track { stroke: #d3e6e3; }
-.dial-fill { stroke: var(--accent); }
+.dial-track { stroke: var(--tone-soft, #d3e6e3); }
+.dial-fill { stroke: var(--tone, var(--accent)); }
 .dial-value { position: absolute; left: 0; right: 0; bottom: 0; font-size: 1.4rem; font-size: 12.6cqw; font-weight: 900; line-height: 1; }
 .dial-value.long { font-size: 1.1rem; font-size: 10cqw; }
 .dial-of { margin-top: 10px; font-size: 0.95rem; font-weight: 700; }
 .dial-note { margin-top: 2px; font-size: 0.9rem; }
 .dial-cta { margin-top: auto; padding-top: 8px; font-weight: 700; color: var(--accent); text-decoration: underline; }
-.card.dial-card { border: 2px solid var(--accent); border-radius: 14px; padding: 16px 20px; }
+.card.dial-card { border: 2px solid var(--tone, var(--accent)); border-radius: 14px; padding: 16px 20px; }
 .dial-card h3 { margin: 0 0 8px; }
 .dial-card .muted { font-size: 0.9rem; }
 .dial-head, .dial-head > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
@@ -145,7 +151,7 @@ a.btn-open-budget:hover, a.btn-open-budget:focus-visible { background: #a92a1e; 
 .dial-failed li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; padding: 6px 14px; border: 1px solid #f0c9c4; border-radius: 10px; background: #fbeceb; }
 .dials-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
 @media (max-width: 760px) {
-  .dials { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .dials, .dials.three { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .dials-foot { grid-template-columns: minmax(0, 1fr); }
 }
 /* On a phone the five-column plan table drops Pay monthly and Pay yearly, so the money always shows. */
@@ -258,3 +264,30 @@ table.categories th, table.categories td { padding: 8px 32px 8px 6px; }
 a.btn-connect { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 24px; border-radius: 10px; background: #c93426; border: 1px solid #c93426; color: #fff; font-size: 1rem; font-weight: 700; text-decoration: none; }
 a.btn-connect:hover, a.btn-connect:focus-visible { background: #a92a1e; border-color: #a92a1e; color: #fff; }
 .assistant-address code { overflow-wrap: anywhere; }
+
+/* The customer's dashboard: wins first, then dials, then one small step */
+.wins { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 32px; margin-bottom: 20px; padding: 20px 24px 0; border-radius: 14px; background: #ffe6d8; }
+.wins-text { flex: 1 1 340px; min-width: 0; padding-bottom: 20px; }
+.wins-text h1 { margin: 4px 0 12px; font-size: 1.9rem; font-weight: 900; line-height: 1.2; text-wrap: balance; }
+.wins-place { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.wins ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.wins li { display: flex; gap: 10px; font-weight: 600; }
+.wins li svg { flex: none; margin-top: 1px; }
+.wins-houses { display: flex; align-items: flex-end; gap: 6px; }
+.wins-houses svg { display: block; width: 60px; height: 112px; }
+.heads-up, .small-step { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 18px; padding: 16px 20px; border-radius: 14px; }
+.heads-up { border: 2px solid var(--ink); background: #fff; }
+.small-step { background: #e6f4f2; }
+.heads-up > div, .small-step > div { flex: 1 1 340px; }
+.heads-up h2, .small-step h2 { margin: 0 0 4px; font-size: 1.15rem; }
+.heads-up p, .small-step p { margin: 0; }
+a.btn-plain { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 18px; border: 1px solid var(--accent); border-radius: 10px; background: #fff; font-weight: 700; text-align: center; text-decoration: none; }
+.dash-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 16px 32px; margin: 0; padding: 0; list-style: none; }
+.dash-row-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (min-width: 641px) { .dash-rows:has(> :nth-child(3)) .dash-row-top { flex-direction: column; } }
+.dash-track { height: 12px; margin: 5px 0; border-radius: 6px; background: var(--tone-soft); overflow: hidden; }
+.dash-track span { display: block; height: 100%; border-radius: 6px; background: var(--tone); }
+.dash-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin-top: 16px; }
+.dash-foot p { flex: 1 1 280px; margin: 0; }
+.dash-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 28px; }
+.dial-head h3 { margin: 0; font-size: 1.15rem; }
