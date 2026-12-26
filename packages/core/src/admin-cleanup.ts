@@ -8,7 +8,7 @@ import { badInput, LbError } from "./errors.js";
 
 // Clean-up for the admin lists (migration 0029): find, sort, archive, restore and delete, the
 // same way on each. Archive only tidies the admin lists. Delete is for test and unused
-// records: anything with billing history, shared with other people, or belonging to an admin
+// records: anything with billing history (unless its email looks like a test), shared with other people, or belonging to an admin
 // is refused. The admin log can be searched, never changed.
 
 export const ADMIN_PAGE_SIZE = 50;
@@ -124,6 +124,8 @@ export interface AdminDeleteItem {
   /** Budgets that go with it (for a workspace, itself). */
   workspaces: number;
   banks: number;
+  /** Plans that deleting it cancels at Stripe. Only a signup that looks like a test gets this far with one. */
+  plans: number;
   blocked: DeleteBlock | null;
 }
 
@@ -141,6 +143,7 @@ export async function adminDeleteCheck(a: AdminCtx, kind: AdminDeleteKind, ids: 
     ownerEmail: r.owner_email ?? null,
     workspaces: Number(r.workspaces),
     banks: Number(r.banks),
+    plans: Number(r.plans),
     blocked: r.blocked ?? (kind === "people" && admins.has(String(r.label).toLowerCase()) ? "admin" : null),
   }));
 }
@@ -163,7 +166,7 @@ async function emailDeleteCheck(a: AdminCtx, kind: EmailDeleteKind, ids: string[
   }
   return ids.map((id) => {
     const hit = found.get(id);
-    return { id, label: hit?.label ?? "Already deleted", ownerId: null, ownerEmail: null, workspaces: 0, banks: 0, blocked: hit ? hit.blocked : "gone" };
+    return { id, label: hit?.label ?? "Already deleted", ownerId: null, ownerEmail: null, workspaces: 0, banks: 0, plans: 0, blocked: hit ? hit.blocked : "gone" };
   });
 }
 
@@ -201,7 +204,7 @@ export async function adminDelete(
     }
     const userId = item.ownerId;
     // Logged before anything goes, so a delete is on record even if it stops half way.
-    await adminLog(a, "admin.delete", { type: TARGET[kind], id }, { workspaces: item.workspaces });
+    await adminLog(a, "admin.delete", { type: TARGET[kind], id }, { workspaces: item.workspaces, plans: item.plans });
     try {
       if (kind === "workspaces") await closeOwnedTenant(a.sql, { userId, tenantId: id }, deps, "admin_deleted");
       else {

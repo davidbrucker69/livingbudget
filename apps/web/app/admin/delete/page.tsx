@@ -35,8 +35,9 @@ const goes = (kind: AdminDeleteKind, i: AdminDeleteItem) => {
   if (kind === "segments") return "The segment. The people in it stay.";
   if (kind === "audience") return "Their name, email and tags on the news list";
   const banks = i.banks ? `${i.banks} bank link${i.banks === 1 ? "" : "s"}` : "";
-  if (kind === "workspaces") return ["The budget and all its records", banks].filter(Boolean).join(", ");
-  return ["The login", i.workspaces ? `${i.workspaces} budget${i.workspaces === 1 ? "" : "s"} and all their records` : "", banks].filter(Boolean).join(", ");
+  const plans = i.plans ? `${i.plans} plan${i.plans === 1 ? "" : "s"}, canceled at Stripe first` : "";
+  if (kind === "workspaces") return ["The budget and all its records", banks, plans].filter(Boolean).join(", ");
+  return ["The login", i.workspaces ? `${i.workspaces} budget${i.workspaces === 1 ? "" : "s"} and all their records` : "", banks, plans].filter(Boolean).join(", ");
 };
 
 // The one page every admin delete goes through: what will go, what will stay and why.
