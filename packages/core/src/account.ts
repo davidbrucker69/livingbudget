@@ -89,6 +89,19 @@ export async function closeTenant(
   reason: "owner_closed" | "account_deleted" = "owner_closed",
 ): Promise<void> {
   await checkPassword(sql, who.userId, password);
+  await closeOwnedTenant(sql, who, deps, reason);
+}
+
+/**
+ * The close itself, with no password check. Callers have already confirmed who is asking: the
+ * owner by password (closeTenant), or an admin on the back office (adminDelete).
+ */
+export async function closeOwnedTenant(
+  sql: Sql,
+  who: { userId: string; tenantId: string },
+  deps: CloseDeps,
+  reason: "owner_closed" | "account_deleted" | "admin_deleted",
+): Promise<void> {
   const pre = await withTenant(sql, who, async (tx) => {
     const [m] = await tx`SELECT role FROM user_tenant_memberships WHERE user_id = ${who.userId} AND tenant_id = ${who.tenantId} AND active`;
     if (!m || m.role !== "owner") throw forbidden("Only the owner can close this budget.");
