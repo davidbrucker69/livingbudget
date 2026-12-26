@@ -147,7 +147,7 @@ export default async function DebtsPage({ params, searchParams }: { params: Prom
             </form>
           ) : null}
           <p className="muted">
-            The Personal plan compares both orders and the interest each one costs, lets you try amounts before you save, and adds the 12 month forecast. <a href={`/app/${tenant}/billing`}>See plans</a>
+            The Personal plan compares both orders and the interest each one costs, lets you try amounts before you save, and shows 12 months of your forecast instead of two. <a href={`/app/${tenant}/billing`}>See plans</a>
           </p>
         </div>
       ) : null}

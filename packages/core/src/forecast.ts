@@ -25,6 +25,8 @@ import { budgetMonths, checkAmount, loadBudget, monthlyEquivalent, personalFigur
 // engine. It is an estimate from the person's own entries; nothing here changes the plan.
 
 export const FORECAST_MONTHS = 12;
+/** Full months ahead on Free: enough to see whether cash lasts through next month. */
+export const FREE_FORECAST_MONTHS = 1;
 
 export interface IncomeSource {
   id: string;
@@ -141,6 +143,8 @@ export async function plansOver(tx: Tx, months: readonly Month[]): Promise<{ bud
 }
 
 export interface ForecastView {
+  /** True with the paid plan: 12 months and both sides. Free gets this month and next, and no asIs. */
+  full: boolean;
   budgetId: string | null;
   cash: { amountCents: bigint; on: string } | null;
   /** With the saved plan (or the extra being tried). */
@@ -157,9 +161,13 @@ export interface ForecastView {
 }
 
 export async function forecastView(tx: Tx, c: Caller, today: string, attempt: { extraCents?: bigint } = {}): Promise<ForecastView> {
-  requireFeature(c, "payoff_forecast");
-  if (attempt.extraCents !== undefined) checkAmount(attempt.extraCents);
-  const months = Array.from({ length: FORECAST_MONTHS + 1 }, (_, i) => addMonths(monthOf(today), i));
+  const full = c.features.has("payoff_forecast");
+  if (attempt.extraCents !== undefined) {
+    requireFeature(c, "payoff_forecast");
+    checkAmount(attempt.extraCents);
+  }
+  const ahead = full ? FORECAST_MONTHS : FREE_FORECAST_MONTHS;
+  const months = Array.from({ length: ahead + 1 }, (_, i) => addMonths(monthOf(today), i));
   const { budget, planned } = await plansOver(tx, months);
   const cats = await tx`SELECT id, name, kind FROM categories WHERE active ORDER BY name, id`;
   const sources = await listIncomeSources(tx);
@@ -199,13 +207,14 @@ export async function forecastView(tx: Tx, c: Caller, today: string, attempt: { 
   }
 
   const startMonth = payoffStart(today);
-  const base = { today, months: FORECAST_MONTHS, startCashCents: cash?.amountCents ?? 0n, income, spending, debts, changes };
+  const base = { today, months: ahead, startCashCents: cash?.amountCents ?? 0n, income, spending, debts, changes };
   const payoff = runPayoff({ debts, order, extraCents, startMonth });
   return {
+    full,
     budgetId: budget?.id ?? null,
     cash,
     plan: runForecast({ ...base, savings, payoff }),
-    asIs: runForecast({ ...base, savings: [], payoff: runPayoff({ debts, order, extraCents: 0n, startMonth, rollOver: false }) }),
+    asIs: !full ? [] : runForecast({ ...base, savings: [], payoff: runPayoff({ debts, order, extraCents: 0n, startMonth, rollOver: false }) }),
     extraCents,
     order,
     payoffMonth: payoff.payoffMonth,

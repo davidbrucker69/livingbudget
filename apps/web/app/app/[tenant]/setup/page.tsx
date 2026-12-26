@@ -120,7 +120,7 @@ export default async function SetupPage({ params, searchParams }: { params: Prom
       </ol>
       <ErrorNote error={q.error} />
       {step === "check" ? (
-        <CheckStep tenant={tenant} a={a} totals={data.totals} today={data.today} forecast={data.caller.features.has("payoff_forecast")} next={to("settings")} back={back!} to={to} />
+        <CheckStep tenant={tenant} a={a} totals={data.totals} today={data.today} next={to("settings")} back={back!} to={to} />
       ) : step === "review" ? (
         <Review tenant={tenant} a={a} totals={data.totals} payoff={setupPayoff(data.caller, a, data.today)} missing={missing(a, data.today, data.totals.reality.fits)} back={back!} to={to} />
       ) : (
@@ -130,7 +130,7 @@ export default async function SetupPage({ params, searchParams }: { params: Prom
           step={step}
           answers={toForm(a)}
           back={back}
-          choices={{ starterBills: STARTER_BILLS, starterSpending: STARTER_SPENDING, reminders: data.caller.features.has("alerts"), checkups: data.caller.features.has("scheduled_reviews"), forecast: data.caller.features.has("payoff_forecast"), sharing: data.caller.features.has("shared_members") }}
+          choices={{ starterBills: STARTER_BILLS, starterSpending: STARTER_SPENDING, reminders: data.caller.features.has("alerts"), checkups: data.caller.features.has("scheduled_reviews"), fullForecast: data.caller.features.has("payoff_forecast"), sharing: data.caller.features.has("shared_members") }}
         />
       )}
     </>
@@ -190,7 +190,7 @@ function MonthTable({ a, t }: { a: SetupAnswers; t: Totals }) {
   );
 }
 
-function CheckStep({ tenant, a, totals: t, today, forecast, next, back, to }: { tenant: string; a: SetupAnswers; totals: Totals; today: string; forecast: boolean; next: string; back: string; to: (s: SetupStep) => string }) {
+function CheckStep({ tenant, a, totals: t, today, next, back, to }: { tenant: string; a: SetupAnswers; totals: Totals; today: string; next: string; back: string; to: (s: SetupStep) => string }) {
   const r = t.reality;
   const short = -r.leftCents;
   const act = takeFix.bind(null, tenant);
@@ -312,7 +312,7 @@ function CheckStep({ tenant, a, totals: t, today, forecast, next, back, to }: { 
                 Keep it as it is for now
               </button>
             </form>
-            <p className="muted">You can keep a plan that is over and come back to it. {forecast ? "The forecast will show when money runs short, so you can see it coming." : ""}</p>
+            <p className="muted">You can keep a plan that is over and come back to it. The forecast will show when money runs short, so you can see it coming.</p>
           </div>
           <p>
             <a href={back}>Back</a>

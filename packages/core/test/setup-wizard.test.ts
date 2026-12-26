@@ -225,7 +225,7 @@ describe("finishing", () => {
 });
 
 describe("the payoff plan and forecast", () => {
-  it("shows the debt-free month on Free, and keeps the comparison and forecast to the paid plan", async () => {
+  it("shows the debt-free month on Free, and keeps the comparison and the full year to the paid plan", async () => {
     await inHome(other, partner, (tx, c) => addDebt(tx, c, { name: "Card", kind: "credit_card", balanceCents: 100_000n, rateMilliPct: 0, minimumCents: 10_000n, dueOn: "2026-11-20" }, today));
     await inHome(other, partner, (tx, c) => saveDebtPlan(tx, c, { order: "smallest", extraCents: 10_000n }, today));
     expect(await inHome(other, partner, (tx) => debtFreeMonth(tx, today))).toBe("2027-04");
@@ -235,7 +235,10 @@ describe("the payoff plan and forecast", () => {
     expect(free).toEqual({ payoffMonth: paidPlan!.payoffMonth, interestSavedCents: null });
     expect(paidPlan!.interestSavedCents! > 0n).toBe(true);
     await expect(inHome(other, partner, (tx, c) => payoffView(tx, c, today))).rejects.toThrow();
-    await expect(inHome(other, partner, (tx, c) => forecastView(tx, c, today))).rejects.toThrow();
+    const f = await inHome(other, partner, (tx, c) => forecastView(tx, c, today));
+    expect(f).toMatchObject({ full: false, asIs: [] });
+    expect(f.plan.map((m) => m.month)).toEqual(["2026-11", "2026-12"]);
+    await expect(inHome(other, partner, (tx, c) => forecastView(tx, c, today, { extraCents: 100n }))).rejects.toThrow();
   });
 
   it("compares the orders and tries another extra without saving it", async () => {

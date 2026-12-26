@@ -16,28 +16,18 @@ export default async function ForecastPage({ params, searchParams }: { params: P
   const data = await inTenant(tenant, async (tx, c) => {
     const [t] = await tx`SELECT timezone FROM tenants`;
     const today = todayIn(t!.timezone as string);
-    return { today, edit: canEditBudget(c), view: c.features.has("payoff_forecast") ? await forecastView(tx, c, today, trying) : null };
+    return { today, edit: canEditBudget(c), v: await forecastView(tx, c, today, c.features.has("payoff_forecast") ? trying : {}) };
   });
-  const v = data.view;
-  if (!v) {
-    return (
-      <>
-        <h1>Forecast</h1>
-        <p>
-          See the next 12 months before they happen: when cash runs short, when a debt is gone, and what a change ahead does to the plan. The forecast is part of the Personal plan. <a href={`/app/${tenant}/billing`}>See plans</a>
-        </p>
-      </>
-    );
-  }
+  const { v } = data;
   const last = v.plan.at(-1)!;
-  const lastAsIs = v.asIs.at(-1)!;
+  const lastAsIs = v.asIs.at(-1);
   const firstShort = v.plan.find((m) => m.short);
-  const debts = v.plan[0]!.debtLeftCents > 0n || lastAsIs.debtLeftCents > 0n;
+  const debts = v.plan[0]!.debtLeftCents > 0n;
   const hasChanges = v.plan.some((m) => m.changesCents !== 0n);
 
   return (
     <>
-      <h1>Your next 12 months</h1>
+      <h1>{v.full ? "Your next 12 months" : "This month and next"}</h1>
       <ErrorNote error={q.error} />
       {q.note ? <p className="note">{q.note.slice(0, 200)}</p> : null}
       <p className="muted">An estimate from your plan, bills, paydays, debts, goals and the changes you list below. Real life will move it. Update it as you go.</p>
@@ -58,7 +48,7 @@ export default async function ForecastPage({ params, searchParams }: { params: P
               {firstShort.short!.because ? `, when ${firstShort.short!.because} is due` : ", from everyday spending"}. {firstShort.partial ? "That is soon, so hold off on anything that can wait, and keep home, lights, food and the way to work first." : "You can see it coming: move a due date, trim a little before then, or hold off on extra payments that month."}
             </p>
           ) : v.cash ? (
-            <p className="note">Cash stays above zero every month of this forecast.</p>
+            <p className="note">{v.full ? "Cash stays above zero every month of this forecast." : `Cash lasts through the end of ${monthName(last.month)}.`}</p>
           ) : null}
 
           <div className="card">
@@ -106,6 +96,7 @@ export default async function ForecastPage({ params, searchParams }: { params: P
             </div>
           </div>
 
+          {v.full && lastAsIs ? (
           <div className="card">
             <h2>If you stay with the plan, or if nothing changes</h2>
             <table>
@@ -155,6 +146,11 @@ export default async function ForecastPage({ params, searchParams }: { params: P
               </p>
             ) : null}
           </div>
+          ) : (
+            <p className="note">
+              The Personal plan shows the next 12 months, with your debts and savings beside what happens if nothing changes. <a href={`/app/${tenant}/billing`}>See plans</a>
+            </p>
+          )}
         </>
       )}
 

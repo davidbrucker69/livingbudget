@@ -99,8 +99,7 @@ export default async function SetupDone({ params }: { params: Promise<{ tenant: 
             </li>
           ) : null}
           <li>
-            <a href={`${home}/forecast`}>Your next 12 months</a>
-            {data.forecast ? "" : " (part of the Personal plan)"}
+            <a href={`${home}/forecast`}>{data.forecast ? "Your next 12 months" : "Your cash this month and next"}</a>
           </li>
         </ul>
       </div>

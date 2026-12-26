@@ -82,8 +82,8 @@ try {
   assert.match(await page.innerText("main"), /\$4,200\.00 in all/);
   assert.match(await page.innerText("main"), /debt free in [A-Z][a-z]+ \d{4}/);
   await page.goto(`${home}/forecast`);
-  assert.match(await page.innerText("main"), /part of the Personal plan/);
-  step("the budget, bills, debt and reason are in place, and the forecast says which plan has it");
+  assert.match(await page.innerText("main"), /This month and next[\s\S]*Personal plan shows the next 12 months/);
+  step("the budget, bills, debt and reason are in place, and Free forecasts this month and next");
   console.log("Setup wizard passed.");
 } catch (e) {
   await page.screenshot({ path: "e2e-failure.png", fullPage: true }).catch(() => {});

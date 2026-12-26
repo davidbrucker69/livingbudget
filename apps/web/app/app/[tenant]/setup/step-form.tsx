@@ -11,7 +11,7 @@ export interface Choices {
   starterSpending: readonly { name: string; flexible: boolean }[];
   reminders: boolean;
   checkups: boolean;
-  forecast: boolean;
+  fullForecast: boolean;
   sharing: boolean;
 }
 
@@ -348,7 +348,7 @@ export function StepForm({ tenant, step, answers, choices, back }: { tenant: str
       case "changes":
         return (
           <>
-            <p className="muted">Add what you know is coming, with your best guess at the amount. {choices.forecast ? "It shows in your forecast on its date." : "The reality check tells you if it would put you over. Seeing it month by month in the forecast is part of the Personal plan."}</p>
+            <p className="muted">Add what you know is coming, with your best guess at the amount. {choices.fullForecast ? "It shows in your forecast on its date." : "The reality check tells you if it would put you over, and your forecast shows it once it is this month or next. The Personal plan shows 12 months ahead."}</p>
             <Rows rows={a.changes} set={(changes) => put({ changes })} blank={newChange} add="+ Add a change" name={(x, i) => x.name || `Change ${i + 1}`}>
               {(x, set) => (
                 <div className="row">

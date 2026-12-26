@@ -74,7 +74,8 @@ try {
 
   const versionsBefore = await page.$$eval("td", (t) => t.filter((x) => /^Version \d+$/.test(x.textContent ?? "")).length);
   await page.click("button[value=accept] >> nth=0");
-  await page.waitForURL(/note=/);
+  // The checkup already left a note in the address, so wait for this one.
+  await page.waitForURL(/note=Accepted/);
   await page.goto(`${budgetUrl}?month=2026-12`);
   const versionsAfter = await page.$$eval("td", (t) => t.filter((x) => /^Version \d+$/.test(x.textContent ?? "")).length);
   assert.equal(versionsAfter, versionsBefore + 1, "accepting should add exactly one version");
