@@ -12,8 +12,8 @@ import { notFound } from "./errors.js";
 // tokens or card details. Every admin sign in, page view, lookup and action is audited.
 
 const CODE_MINUTES = 10;
-/** Default (12/20/2026): an admin session lasts 8 hours, and ends sooner with the login session. */
-const ADMIN_HOURS = 8;
+/** An admin session lasts 12 hours (12/26/2026; it was 8), or until the admin leaves. */
+const ADMIN_HOURS = 12;
 
 /** The allowlist from ADMIN_EMAILS (comma or space separated), lowercased. Empty means no one. */
 export function adminEmails(env: Record<string, string | undefined> = process.env): Set<string> {
@@ -79,6 +79,8 @@ export interface AdminCtx {
   sql: Sql;
   adminHash: string;
   userId: string;
+  /** The admin's email, when known (admin sessions opened by the emailed code). */
+  email?: string;
 }
 
 /** The admin context for a cookie pair, or null when the admin session or login session is not live. */
@@ -353,4 +355,81 @@ export function mailerWithFailureLog(inner: Mailer, sql: () => Sql): Mailer {
       }
     },
   };
+}
+
+// Admin sign in by emailed code only (12/26/2026). The visitor types an admin email on
+// /admin, gets a six digit code by email, and enters it. The code is tied to the browser
+// that asked (a random browser token in a short lived cookie), not to any login.
+
+const BROWSER = /^[A-Za-z0-9_-]{20,100}$/;
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const emailCodeHash = (email: string, browserHash: string, code: string) => tokenHash(`admin-email:${email}:${browserHash}:${code}`);
+
+/** A new random browser token for the admin sign in cookie. */
+export const newAdminBrowserToken = () => randomBytes(32).toString("base64url");
+
+const cleanEmail = (email: string) => email.trim().toLowerCase();
+
+/**
+ * Count a code request for any email typed on the admin sign in page (admin or not), so the
+ * limit never shows which emails are admin. False when this email had 5 requests, or this
+ * internet address 20, in the last 15 minutes.
+ */
+export async function countAdminCodeRequest(sql: Sql, email: string, ip: string | null): Promise<boolean> {
+  const [r] = await sql`SELECT lb_admin_code_request(${cleanEmail(email).slice(0, 254)}, ${ip}) AS ok`;
+  return Boolean(r?.ok);
+}
+
+/**
+ * Email a six digit code to an admin email, for the browser that asked. Call only after the
+ * email is checked against ADMIN_EMAILS and the request is counted. "limited" after five
+ * codes in an hour; "no_mail" when email is not set up.
+ */
+export async function startAdminEmailCode(sql: Sql, mailer: Mailer, email: string, browserToken: string, now = new Date()): Promise<"sent" | "limited" | "no_mail"> {
+  const e = cleanEmail(email);
+  if (!EMAIL.test(e) || !BROWSER.test(browserToken)) return "limited";
+  if (!mailer.live) return "no_mail";
+  const [u] = await sql`SELECT lb_admin_email_user(${e}) AS id`;
+  if (!u?.id) return "limited";
+  const browserHash = tokenHash(browserToken);
+  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+  const expires = new Date(now.getTime() + CODE_MINUTES * 60_000);
+  const [r] = await sql`SELECT lb_admin_email_challenge_start(${e}, ${u.id as string}, ${browserHash}, ${emailCodeHash(e, browserHash, code)}, ${expires}) AS ok`;
+  if (!r?.ok) return "limited";
+  await mailer.send(adminEmailCodeMail(e, code));
+  return "sent";
+}
+
+export function adminEmailCodeMail(to: string, code: string): Mail {
+  return simpleMail(to, `Your Living Budget admin code: ${code}`, [
+    `Your admin sign in code is ${code}. It works once, for ${CODE_MINUTES} minutes, in the browser where you asked for it.`,
+    "If you did not ask for it, you can ignore this email. Nobody can get in without the code.",
+  ]);
+}
+
+/** Check a code typed on the admin sign in page. A right code returns a new admin token for the cookie; anything else null. */
+export async function finishAdminEmailCode(sql: Sql, email: string, browserToken: string, code: string, now = new Date()): Promise<string | null> {
+  const e = cleanEmail(email);
+  if (!EMAIL.test(e) || !BROWSER.test(browserToken)) return null;
+  const c = code.replace(/\s+/g, "");
+  if (!/^\d{6}$/.test(c)) return null;
+  const browserHash = tokenHash(browserToken);
+  const token = randomBytes(32).toString("base64url");
+  const expires = new Date(now.getTime() + ADMIN_HOURS * 3_600_000);
+  const [r] = await sql`SELECT lb_admin_email_challenge_finish(${e}, ${browserHash}, ${emailCodeHash(e, browserHash, c)}, ${tokenHash(token)}, ${expires}) AS user_id`;
+  return r?.user_id ? token : null;
+}
+
+/**
+ * The admin context for the lb_admin cookie alone, or null when it is not a live admin
+ * session or the admin's email is no longer on ADMIN_EMAILS.
+ */
+export async function resolveAdminCookie(sql: Sql, adminToken: string, env: Record<string, string | undefined> = process.env): Promise<AdminCtx | null> {
+  if (!/^[A-Za-z0-9_-]{20,100}$/.test(adminToken)) return null;
+  const adminHash = tokenHash(adminToken);
+  const [r] = await sql`SELECT * FROM lb_admin_session_who(${adminHash})`;
+  if (!r?.user_id) return null;
+  const email = String(r.email ?? "").toLowerCase();
+  if (!adminEmails(env).has(email)) return null;
+  return { sql, adminHash, userId: r.user_id as string, email };
 }

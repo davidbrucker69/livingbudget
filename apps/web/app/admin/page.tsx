@@ -1,3 +1,5 @@
+import { adminPage } from "./gate";
+import type { AdminSignInQuery } from "./sign-in";
 import { adminHealth, adminOverview } from "@livingbudget/core";
 import { requireAdmin, when } from "@/lib/admin";
 import { AdminNav } from "./nav";
@@ -5,8 +7,10 @@ import { AdminNav } from "./nav";
 // A cron run counts as late after 30 minutes; the host calls it every 15.
 const LATE_MS = 30 * 60_000;
 
-export default async function AdminHome() {
-  const a = await requireAdmin("/admin");
+export default async function AdminHome({ searchParams }: { searchParams: Promise<AdminSignInQuery> }) {
+  const g = await adminPage("/admin", searchParams);
+  if ("signIn" in g) return g.signIn;
+  const a = g.ctx;
   const [o, h] = await Promise.all([adminOverview(a), adminHealth(a, 1)]);
   const lastCron = h.cron[0] ?? null;
   const cronLate = !lastCron || Date.now() - lastCron.finishedAt.getTime() > LATE_MS;

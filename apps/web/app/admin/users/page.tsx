@@ -1,10 +1,14 @@
+import { adminPage } from "../gate";
+import type { AdminSignInQuery } from "../sign-in";
 import { adminUsers } from "@livingbudget/core";
 import { requireAdmin, when } from "@/lib/admin";
 import { AdminNav } from "../nav";
 
 export default async function AdminUsers({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const q = ((await searchParams).q ?? "").trim().slice(0, 120);
-  const a = await requireAdmin("/admin/users", null, q ? { search: q } : null);
+  const g = await adminPage("/admin/users", searchParams, null, q ? { search: q } : null);
+  if ("signIn" in g) return g.signIn;
+  const a = g.ctx;
   const rows = await adminUsers(a, q || null, 200);
   return (
     <>
