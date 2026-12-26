@@ -1,9 +1,13 @@
+import { adminPage } from "../gate";
+import type { AdminSignInQuery } from "../sign-in";
 import { adminAuditLog } from "@livingbudget/core";
 import { requireAdmin, when } from "@/lib/admin";
 import { AdminNav } from "../nav";
 
-export default async function AdminAudit() {
-  const a = await requireAdmin("/admin/audit");
+export default async function AdminAudit({ searchParams }: { searchParams: Promise<AdminSignInQuery> }) {
+  const g = await adminPage("/admin/audit", searchParams);
+  if ("signIn" in g) return g.signIn;
+  const a = g.ctx;
   const rows = await adminAuditLog(a, 300);
   return (
     <>

@@ -1,3 +1,5 @@
+import { adminPage } from "../gate";
+import type { AdminSignInQuery } from "../sign-in";
 import { adminWorkspaces } from "@livingbudget/core";
 import { requireAdmin } from "@/lib/admin";
 import { AdminNav } from "../nav";
@@ -14,7 +16,9 @@ export default async function AdminWorkspaces({ searchParams }: { searchParams: 
   const p = await searchParams;
   const q = (p.q ?? "").trim().slice(0, 120);
   const show = FILTERS.some(([k]) => k === p.show) ? (p.show as string) : "";
-  const a = await requireAdmin("/admin/workspaces", null, q || show ? { search: q, show } : null);
+  const g = await adminPage("/admin/workspaces", searchParams, null, q || show ? { search: q, show } : null);
+  if ("signIn" in g) return g.signIn;
+  const a = g.ctx;
   const all = await adminWorkspaces(a, { search: q || null, limit: 500 });
   const rows = all.filter((w) => (show === "paid" ? w.plan !== "free" : show === "past_due" ? w.planStatus === "past_due" : show === "free" ? w.plan === "free" : true));
   return (

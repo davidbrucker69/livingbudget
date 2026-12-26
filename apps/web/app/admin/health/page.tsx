@@ -1,10 +1,14 @@
+import { adminPage } from "../gate";
+import type { AdminSignInQuery } from "../sign-in";
 import { adminHealth } from "@livingbudget/core";
 import { requireAdmin, when } from "@/lib/admin";
 import { plaid } from "@/lib/services";
 import { AdminNav } from "../nav";
 
-export default async function AdminHealthPage() {
-  const a = await requireAdmin("/admin/health");
+export default async function AdminHealthPage({ searchParams }: { searchParams: Promise<AdminSignInQuery> }) {
+  const g = await adminPage("/admin/health", searchParams);
+  if ("signIn" in g) return g.signIn;
+  const a = g.ctx;
   const h = await adminHealth(a, 30);
   const mailOn = Boolean(process.env.SENDGRID_API_KEY && process.env.MAIL_FROM);
   const stripeOn = Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET);

@@ -1,3 +1,5 @@
+import { adminPage } from "../../gate";
+import type { AdminSignInQuery } from "../../sign-in";
 import { notFound } from "next/navigation";
 import { adminUser, adminWorkspaceAudit, adminWorkspaces } from "@livingbudget/core";
 import { ErrorNote } from "@/lib/error";
@@ -11,7 +13,9 @@ import { WorkspaceTable } from "../../workspace-table";
 export default async function AdminUser({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; note?: string }> }) {
   const { id } = await params;
   const q = await searchParams;
-  const a = await requireAdmin(`/admin/users/${id}`, { type: "user", id: id.slice(0, 64) });
+  const g = await adminPage("/admin/users/" + encodeURIComponent(id), searchParams, { type: "user", id: id.slice(0, 64) });
+  if ("signIn" in g) return g.signIn;
+  const a = g.ctx;
   const u = await adminUser(a, id);
   if (!u) notFound();
   const workspaces = await adminWorkspaces(a, { userId: u.id, limit: 50 });

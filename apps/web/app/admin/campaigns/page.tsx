@@ -1,3 +1,5 @@
+import { adminPage } from "../gate";
+import type { AdminSignInQuery } from "../sign-in";
 import { CAMPAIGNS, campaignCounts, campaignMail } from "@livingbudget/core";
 import { ErrorNote } from "@/lib/error";
 import { requireAdmin } from "@/lib/admin";
@@ -9,7 +11,9 @@ import { AdminNav } from "../nav";
 // then types SEND.
 export default async function AdminCampaigns({ searchParams }: { searchParams: Promise<{ error?: string; note?: string }> }) {
   const q = await searchParams;
-  const a = await requireAdmin("/admin/campaigns");
+  const g = await adminPage("/admin/campaigns", searchParams);
+  if ("signIn" in g) return g.signIn;
+  const a = g.ctx;
   const rows = [];
   for (const c of CAMPAIGNS) rows.push({ c, n: await campaignCounts(a, c.key) });
   const live = mailer().live && Boolean(process.env.LB_SEAL_KEY);

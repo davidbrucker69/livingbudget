@@ -74,6 +74,19 @@ a.btn-open-budget:hover, a.btn-open-budget:focus-visible { background: #a92a1e; 
 .admin-facts dt { color: var(--muted); }
 .admin-facts dd { margin: 0; }
 
+/* Admin sign in by emailed code (/admin without the admin cookie) */
+.admin-signin { max-width: 440px; margin: 16px auto 0; }
+.admin-signin .card { padding: 24px; }
+.admin-signin p { margin: 0 0 16px; font-size: 1rem; }
+.admin-signin .note, .admin-signin .error { margin: 0 0 16px; }
+.admin-signin form.stack { max-width: none; gap: 16px; }
+.admin-signin label { color: var(--ink); font-weight: 600; gap: 8px; }
+.admin-signin input { font-size: 1rem; border-color: #8a7a86; }
+.admin-signin input:focus-visible, .admin-signin button:focus-visible, .admin-signin a:focus-visible { outline: 3px solid #0a5f5b; outline-offset: 2px; }
+.admin-signin button { width: 100%; min-height: 48px; font-size: 1rem; }
+.admin-signin .admin-signin-again { margin: 16px 0 0; }
+.admin-signin .admin-signin-again a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1rem; }
+
 /* Guided setup, debts and the forecast */
 textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; width: 100%; color: var(--ink); }
 .setup-steps { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; padding: 0; margin: 0 0 16px; font-size: 0.9rem; }

@@ -1,36 +1,55 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { ADMIN_SESSION_SECONDS, LbError, adminSendPasswordReset, endAdmin, finishAdminCheck, sendCampaign, sendCampaignTest, startAdminCheck } from "@livingbudget/core";
-import { ADMIN_COOKIE, adminCtx, requireAdminLogin } from "@/lib/admin";
+import { ADMIN_SESSION_SECONDS, LbError, adminEmails, adminSendPasswordReset, countAdminCodeRequest, endAdmin, finishAdminEmailCode, newAdminBrowserToken, sendCampaign, sendCampaignTest, startAdminEmailCode } from "@livingbudget/core";
+import { ADMIN_BROWSER_COOKIE, ADMIN_COOKIE, adminCtx, safeAdminNext } from "@/lib/admin";
 import { sql } from "@/lib/server";
 import { appUrl, mailer } from "@/lib/services";
 
 const say = (path: string, key: "error" | "note", message: string) => `${path}?${key}=${encodeURIComponent(message)}`;
 
-/** Email the admin sign in code to the signed in, allowlisted login. */
-export async function sendAdminCodeAction() {
-  const { userId, token } = await requireAdminLogin("/admin/verify");
-  const r = await startAdminCheck(sql(), mailer(), userId, token);
-  if (r === "no_mail") redirect(say("/admin/verify", "error", "Email is not set up on this server, so no code can be sent."));
-  if (r === "limited") redirect(say("/admin/verify", "error", "Five codes were sent in the last hour. Wait a while, then ask again."));
-  redirect("/admin/verify?sent=1");
+const secure = () => process.env.NODE_ENV === "production";
+const BROWSER_SECONDS = 15 * 60;
+const step = (next: string, params: Record<string, string>) => `${next}?${new URLSearchParams(params)}`;
+
+/** Email a code to an admin email. Every email gets the same answer, so the page never shows which emails are admin. */
+export async function sendAdminCodeAction(f: FormData) {
+  const next = safeAdminNext(f.get("next"));
+  const email = String(f.get("email") ?? "").trim().toLowerCase().slice(0, 254);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) redirect(step(next, { error: "Enter an email address." }));
+  const jar = await cookies();
+  let browser = jar.get(ADMIN_BROWSER_COOKIE)?.value;
+  if (!browser || !/^[A-Za-z0-9_-]{20,100}$/.test(browser)) browser = newAdminBrowserToken();
+  jar.set(ADMIN_BROWSER_COOKIE, browser, { httpOnly: true, secure: secure(), sameSite: "lax", path: "/admin", maxAge: BROWSER_SECONDS });
+  const ip = (await headers()).get("x-real-ip");
+  const counted = await countAdminCodeRequest(sql(), email, ip);
+  if (!counted) redirect(step(next, { sent: "1", email, error: "Too many codes were asked for. Wait 15 minutes, then try again." }));
+  if (adminEmails().has(email)) {
+    const r = await startAdminEmailCode(sql(), mailer(), email, browser);
+    // The answer stays the same whatever happens, so it never shows which emails are admin.
+    if (r !== "sent") console.warn(`admin code not sent: ${r}`);
+  }
+  redirect(step(next, { sent: "1", email }));
 }
 
 export async function verifyAdminCodeAction(f: FormData) {
-  const { userId, token } = await requireAdminLogin("/admin/verify");
+  const next = safeAdminNext(f.get("next"));
+  const email = String(f.get("email") ?? "").trim().toLowerCase().slice(0, 254);
   const code = String(f.get("code") ?? "");
-  const admin = await finishAdminCheck(sql(), userId, token, code);
-  if (!admin) redirect(say("/admin/verify", "error", "That code is wrong or has ended. Check it, or ask for a new one.") + "&sent=1");
-  (await cookies()).set(ADMIN_COOKIE, admin!, {
+  const jar = await cookies();
+  const browser = jar.get(ADMIN_BROWSER_COOKIE)?.value ?? "";
+  const admin = browser && adminEmails().has(email) ? await finishAdminEmailCode(sql(), email, browser, code) : null;
+  if (!admin) redirect(step(next, { sent: "1", email, error: "That code is wrong or has ended. Check it, or ask for a new one." }));
+  jar.set(ADMIN_COOKIE, admin!, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
+    secure: secure(),
+    sameSite: "lax",
     path: "/admin",
     maxAge: ADMIN_SESSION_SECONDS,
   });
-  redirect("/admin");
+  jar.delete({ name: ADMIN_BROWSER_COOKIE, path: "/admin" });
+  redirect(next);
 }
 
 export async function adminSignOutAction() {
@@ -38,7 +57,8 @@ export async function adminSignOutAction() {
   const admin = jar.get(ADMIN_COOKIE)?.value;
   if (admin) await endAdmin(sql(), admin);
   jar.delete({ name: ADMIN_COOKIE, path: "/admin" });
-  redirect("/app");
+  jar.delete({ name: ADMIN_BROWSER_COOKIE, path: "/admin" });
+  redirect("/admin");
 }
 
 export async function adminPasswordResetAction(userId: string) {
@@ -58,11 +78,11 @@ const people = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
 /** One copy of a campaign email to the admin's own address. */
 export async function campaignTestAction(key: string) {
   const ctx = await adminCtx(CAMPAIGNS_PAGE);
-  const { email } = await requireAdminLogin(CAMPAIGNS_PAGE);
+
   let to: string;
   try {
-    const ok = await sendCampaignTest(ctx, mailer(), key, email, appUrl());
-    to = ok ? say(CAMPAIGNS_PAGE, "note", `Test sent to ${email}.`) : say(CAMPAIGNS_PAGE, "error", "Email is not set up on this server, so nothing was sent.");
+    const ok = await sendCampaignTest(ctx, mailer(), key, ctx.email ?? "", appUrl());
+    to = ok ? say(CAMPAIGNS_PAGE, "note", `Test sent to ${ctx.email}.`) : say(CAMPAIGNS_PAGE, "error", "Email is not set up on this server, so nothing was sent.");
   } catch (e) {
     to = say(CAMPAIGNS_PAGE, "error", e instanceof LbError ? e.message : "The test did not go out. See System health.");
   }
