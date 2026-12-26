@@ -3,8 +3,8 @@ import { addBusinessBudget } from "./actions";
 
 type Row = Record<string, unknown>;
 
-/** `setup` is null for people who cannot run it. */
-export function BusinessHome({ tenant, budgets, entities, year, error, setup }: { tenant: string; budgets: readonly Row[]; entities: readonly Row[]; year: number; error?: boolean; setup: Awaited<ReturnType<typeof setupState>> | null }) {
+/** `setup` is null for people who cannot run it; `offerSetup` is false when the dashboard above already offers it. */
+export function BusinessHome({ tenant, budgets, entities, year, error, setup, offerSetup = true }: { tenant: string; budgets: readonly Row[]; entities: readonly Row[]; year: number; error?: boolean; setup: Awaited<ReturnType<typeof setupState>> | null; offerSetup?: boolean }) {
   const startForm = (
     <form className="stack" action={addBusinessBudget.bind(null, tenant)}>
       <label>
@@ -33,7 +33,7 @@ export function BusinessHome({ tenant, budgets, entities, year, error, setup }: 
   );
   return (
     <>
-      {setup && setup !== "done" ? (
+      {setup && setup !== "done" && offerSetup ? (
         <div className="card">
           <h2 style={{ marginTop: 0 }}>{setup === "open" ? "Pick up where you left off" : "Set up your plan, step by step"}</h2>
           <p>

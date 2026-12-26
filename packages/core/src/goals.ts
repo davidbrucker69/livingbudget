@@ -23,6 +23,8 @@ export interface GoalRow {
   startedOn: string;
   status: "active" | "reached" | "stopped";
   savedCents: bigint;
+  /** Put toward it this month so far. */
+  monthCents: bigint;
   pace: GoalPace;
   /** Full months since the start that the pace is taken over (0 to 3). */
   paceMonths: number;
@@ -103,6 +105,7 @@ export async function listGoals(tx: Tx, today: string, opts: { all?: boolean } =
       startedOn: r.started_on as string,
       status: r.status as GoalRow["status"],
       savedCents: saved,
+      monthCents: m.get(thisMonth) ?? 0n,
       paceMonths: recent.length,
       pace: goalPace({ targetCents: r.target_cents as bigint, savedCents: saved, today, targetDate: (r.target_date as string | null) ?? null, recentMonthlyCents: recent }),
       schedule: r.schedule_id && r.s_active ? { id: r.schedule_id as string, amountCents: r.s_amount as bigint, locked: r.s_locked as boolean } : null,

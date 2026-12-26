@@ -158,6 +158,8 @@ export interface ForecastView {
   hasIncome: boolean;
   /** How much more a usual month brings than the lowest one the plan uses. */
   usualMoreCents: bigint;
+  /** The plan runs short, and holding off on savings and extra debt payments would keep cash above zero. */
+  holdCovers: boolean;
 }
 
 export async function forecastView(tx: Tx, c: Caller, today: string, attempt: { extraCents?: bigint } = {}): Promise<ForecastView> {
@@ -209,12 +211,15 @@ export async function forecastView(tx: Tx, c: Caller, today: string, attempt: { 
   const startMonth = payoffStart(today);
   const base = { today, months: ahead, startCashCents: cash?.amountCents ?? 0n, income, spending, debts, changes };
   const payoff = runPayoff({ debts, order, extraCents, startMonth });
+  const plan = runForecast({ ...base, savings, payoff });
+  const held = runForecast({ ...base, savings: [], payoff: runPayoff({ debts, order, extraCents: 0n, startMonth, rollOver: false }) });
   return {
     full,
     budgetId: budget?.id ?? null,
     cash,
-    plan: runForecast({ ...base, savings, payoff }),
-    asIs: !full ? [] : runForecast({ ...base, savings: [], payoff: runPayoff({ debts, order, extraCents: 0n, startMonth, rollOver: false }) }),
+    plan,
+    asIs: full ? held : [],
+    holdCovers: plan.some((m) => m.short) && !held.some((m) => m.short),
     extraCents,
     order,
     payoffMonth: payoff.payoffMonth,
