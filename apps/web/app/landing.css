@@ -4313,3 +4313,26 @@ a.lang-switch-link:hover { background: #e6f4f2; text-decoration: underline; }
 .ed-rate-grid.is-two .ed-rate-cta {
   margin-top: 20px;
 }
+
+/* Guides (/guides), inside the legal page frame */
+.legal-doc h3 { font-size: 1.12rem; font-weight: 800; color: var(--ink); margin: 26px 0 8px; }
+.legal-doc ol { margin: 0 0 14px; padding-left: 24px; }
+.guide-body a, .guide-body li > a:not(:only-child) { display: inline; min-height: 0; overflow-wrap: anywhere; }
+.guide-body blockquote { margin: 0 0 16px; padding: 12px 18px; border-left: 4px solid var(--money); background: var(--card, #fff); color: var(--ink); }
+.guide-body blockquote p:last-child { margin: 0; }
+.guide-body li:has(> input) { list-style: none; margin-left: -22px; }
+.guide-body li > input { margin-right: 8px; }
+.guide-table { overflow-x: auto; margin: 0 0 18px; }
+.guide-table table { border-collapse: collapse; width: 100%; font-size: 1rem; line-height: 1.5; }
+.guide-table th, .guide-table td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+.guide-table th { color: var(--ink); font-weight: 800; }
+.guide-list { list-style: none; padding: 0 !important; }
+.guide-list li { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.guide-list li > a { display: block !important; font-size: 1.15rem; }
+@media (max-width: 640px) {
+  .guide-table thead { display: none; }
+  .guide-table table, .guide-table tbody, .guide-table tr, .guide-table td { display: block; }
+  .guide-table tr { padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .guide-table td { padding: 4px 0; border: 0; }
+  .guide-table td:not(:first-child)::before { content: attr(data-label) ": "; font-weight: 700; color: var(--ink); }
+}

@@ -231,6 +231,7 @@ export default function NewYearPage() {
             <a href="/about">About</a>
             <a href="/tools">Free tools</a>
             <a href="/answers">Answers</a>
+            <a href="/guides">Guides</a>
             <a href="/mcp">AI Connector (MCP)</a>
             <a href="/signin">Sign in</a>
             <a href={FREE_HREF}>{FREE_CTA}</a>

@@ -190,6 +190,7 @@ export default async function AnswerPage({ params }: { params: Promise<{ slug: s
             <a href="/about">About</a>
             <a href="/tools">Free tools</a>
             <a href="/answers">Answers</a>
+            <a href="/guides">Guides</a>
             <a href="/mcp">AI Connector (MCP)</a>
             <a href="/signin">Sign in</a>
             <a href="/signup">{FREE_CTA}</a>

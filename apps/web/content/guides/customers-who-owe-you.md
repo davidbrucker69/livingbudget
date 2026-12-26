@@ -2,8 +2,6 @@
 
 > This is a general guide, for education only. It is not legal or tax advice, and it isn't advice for your own situation. It may not cover your state's rules. Living Budget does not contact your customers, collect debts for you or promise any result. Talk to a lawyer before you threaten or start legal action, or if a customer files for bankruptcy.
 
-*Draft for legal review. Not published. Facts last checked: December 26, 2026.*
-
 Ask early, stay polite and make it easy to pay. Most of this guide is about steps you take before a lawyer is needed.
 
 ## Before you reach out

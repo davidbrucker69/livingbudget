@@ -2,11 +2,9 @@
 
 > This is a general guide, for education only. It is not legal, tax or credit advice, and it isn't advice for your own situation. It may not cover your state's rules. Living Budget does not contact creditors, negotiate for you or handle debt payments, and we can't promise any result. If you have been sued, or are thinking about bankruptcy, talk to a lawyer before you call anyone. For tax questions, talk to a tax professional.
 
-*Draft for legal review. Not published. Facts last checked: December 26, 2026.*
-
 First find out who you are talking to. If it is the company you bought from, call and ask for a plan. If it is a debt collector, make sure the debt is real, is yours, and is the right amount before you discuss paying.
 
-Do [Before you call](1-before-you-call.md) first, so you know your offer and your limit.
+Do [Before you call](/guides/before-you-call) first, so you know your offer and your limit.
 
 **Have court papers?** Don't ignore them. The papers say how and when to respond. If you don't respond, the collector can win by default, and could then take money from your paycheck or bank account. Talk to a lawyer or legal aid office right away.
 

@@ -1,35 +1,35 @@
-# Negotiation guides: drafts for legal review
+# Negotiation guides: legal review record
 
-**Status: draft, not published.** Nothing here appears on livingbudget.com or in the app, and nothing will until a licensed attorney has signed off.
+**Status: published at /guides on Dave's instruction, December 26, 2026.** The attorney and CPA sign-offs below had not been done when they were published.
 
-Living Budget is budgeting software for households and businesses. These guides would help customers make their own calls to people they owe, and help business customers collect what they are owed.
+Living Budget is budgeting software for households and businesses. These guides help customers make their own calls to people they owe, and help business customers collect what they are owed.
 
-| Draft | For |
+| Guide | For |
 | --- | --- |
-| [1. Before you call](1-before-you-call.md) | Anyone. The first step for guides 2, 3 and 4 |
-| [2. Credit card companies](2-credit-card-companies.md) | Households |
-| [3. Other creditors and debt collectors](3-creditors-and-collectors.md) | Households |
-| [4. The IRS](4-irs.md) | Households, with a short part for businesses |
-| [5. Customers who owe you](5-customers-who-owe-you.md) | Businesses |
+| [1. Before you call](../../../apps/web/content/guides/before-you-call.md) | Anyone. The first step for guides 2, 3 and 4 |
+| [2. Credit card companies](../../../apps/web/content/guides/credit-card-companies.md) | Households |
+| [3. Other creditors and debt collectors](../../../apps/web/content/guides/creditors-and-debt-collectors.md) | Households |
+| [4. The IRS](../../../apps/web/content/guides/irs.md) | Households, with a short part for businesses |
+| [5. Customers who owe you](../../../apps/web/content/guides/customers-who-owe-you.md) | Businesses |
 
-## How the guides would be used
+## How the guides are used
 
-- They would sit in the app and possibly on public pages. Whether they are free or part of a paid plan ($4.99/mo Personal, $29.00/mo or $59.00/mo Business) is not decided. See answer 1.
-- The app already shows a customer what is left each month after bills, everyday spending and money for themselves. The guides would point to that number.
+- They are free public pages, not part of a paid plan. See answer 1. The text is in `apps/web/content/guides`.
+- The app already shows a customer what is left each month after bills, everyday spending and money for themselves. The guides point to that number.
 - The customer makes every call and every payment. Living Budget does not contact creditors, negotiate, hold or move debt payments, or promise a result or a better credit score.
 - Each guide has a place to write down what was agreed. The app should not store those notes yet. See answer 9.
 - They cover United States federal rules only, in English only. State rules are mentioned but not explained.
 
 ## Where the review stands
 
-Legal reviewed all five guides on December 25, 2026, and its edits are in these drafts. **Legal's review was not done by a licensed attorney.** The guides stay out of the app and off the site until the sign-offs below are done.
+Legal reviewed all five guides on December 25, 2026, and its edits are in the guides. **Legal's review was not done by a licensed attorney.**
 
-### Still needed before publishing
+### Still needed
 
 - [ ] **A consumer finance attorney** signs off on the debt relief rules, state licensing, and whether the guides come too close to practicing law (answers 1, 2 and 4). No one has checked states other than Kansas and Missouri.
 - [ ] **A CPA or enrolled agent** reviews guide 4, The IRS.
 - [ ] **An attorney** reviews the construction lien paragraph in guide 5.
-- [ ] **Terms of Service:** Dave decides whether to add "Any guides in Living Budget, including guides about talking to creditors, collectors, the IRS or customers, are general information only."
+- [x] **Terms of Service:** the sentence Legal suggested was added when the guides were published.
 - [ ] **A named person** owns rechecking the facts.
 
 ### Legal's answers, in short
@@ -53,7 +53,7 @@ Legal reviewed all five guides on December 25, 2026, and its edits are in these 
 - Frame every guide as general education, not advice. Each one says it's a general guide and isn't advice for your own situation. (Dave, December 26, 2026)
 - Never say or imply that Living Budget negotiates, settles, lowers payments or improves credit.
 - Don't advertise the guides as debt settlement or negotiation help, and don't discuss a customer's debts with them by phone.
-- Take out the "Draft for legal review" line when a guide is published, and keep the full "last checked" date.
+- Keep the full "last checked" date on every guide (`GUIDES_CHECKED` in `apps/web/lib/guides.ts`), and change it only after a real check.
 
 ## How the facts were checked
 
