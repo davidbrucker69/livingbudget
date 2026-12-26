@@ -29,6 +29,10 @@ describe("guides", () => {
     expect(page.indexOf("guide-notice")).toBeLessThan(page.indexOf("guide-list"));
   });
 
+  it("asks for I understand before the list and before every guide", () => {
+    for (const p of ["page.tsx", "[slug]/page.tsx"]) expect(readFileSync(`apps/web/app/guides/${p}`, "utf8"), p).toMatch(/<LegalShell>\s*<GuideGate>[\s\S]*<\/GuideGate>\s*<\/LegalShell>/);
+  });
+
   it("carries no draft marks, file links or dashes", () => {
     for (const g of GUIDES) expect(text(g.slug), g.slug).not.toMatch(/Legal to confirm|Draft for|\.md\)|[\u2013\u2014]/);
   });

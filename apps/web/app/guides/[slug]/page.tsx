@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { marked } from "marked";
+import { GuideGate } from "@/app/guides/guide-gate";
 import { LegalShell } from "@/app/components/legal-shell";
 import { GUIDES, GUIDES_CHECKED, GUIDES_CHECKED_TEXT, guideBySlug, guideMarkdown, guideUrl } from "@/lib/guides";
 
@@ -34,12 +35,17 @@ function phoneTables(html: string): string {
   });
 }
 
+// The checklists are for reading, not ticking. A disabled box would be read out as a control with no name.
+function drawnCheckboxes(html: string): string {
+  return html.replace(/<input [^>]*type="checkbox"[^>]*>/g, '<span class="guide-box" aria-hidden="true"></span>');
+}
+
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {
   const g = guideBySlug((await params).slug);
   if (!g) notFound();
   // Our own files, never anything a visitor typed.
   const [, ...rest] = guideMarkdown(g.slug).split("\n");
-  const html = phoneTables(await marked.parse(rest.join("\n")));
+  const html = drawnCheckboxes(phoneTables(await marked.parse(rest.join("\n"))));
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -53,13 +59,15 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   };
   return (
     <LegalShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <p>
-        <a href="/guides">All guides</a>
-      </p>
-      <h1>{g.title}</h1>
-      <p className="legal-updated">United States only. Facts last checked {GUIDES_CHECKED_TEXT}.</p>
-      <div className="guide-body" dangerouslySetInnerHTML={{ __html: html }} />
+      <GuideGate>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <p>
+          <a href="/guides">All guides</a>
+        </p>
+        <h1>{g.title}</h1>
+        <p className="legal-updated">United States only. Facts last checked {GUIDES_CHECKED_TEXT}.</p>
+        <div className="guide-body" dangerouslySetInnerHTML={{ __html: html }} />
+      </GuideGate>
     </LegalShell>
   );
 }
