@@ -8,6 +8,7 @@ import {
   campaignCounts,
   campaignMail,
   finishAdminCheck,
+  recordSignupInterest,
   resolveAdmin,
   sendCampaign,
   sendCampaignTest,
@@ -119,6 +120,20 @@ describe("campaign emails", () => {
     const good = new Box();
     expect(await sendCampaign(a, good, SECOND, APP)).toMatchObject({ sent: 1, left: 0 });
     expect(to(good)).toEqual(["ben@example.test"]);
+  });
+
+  it("the plugin email reaches only the plugin waitlist", async () => {
+    const cat = (await db.owner`SELECT id FROM users WHERE email = 'cat@example.test'`)[0]!.id as string;
+    const nia = (await db.owner`SELECT id FROM users WHERE email = 'nia@example.test'`)[0]!.id as string;
+    const ann = (await db.owner`SELECT id FROM users WHERE email = 'ann@example.test'`)[0]!.id as string;
+    for (const id of [cat, nia, ann]) await recordSignupInterest(db.app, id, "plugin");
+    const key = CAMPAIGNS.find((c) => c.key.startsWith("plugin-waitlist-"))!.key;
+    // Ann unsubscribed above and Nia never confirmed her email.
+    expect(await campaignCounts(a, key)).toMatchObject({ waiting: 1, optedOut: 1, unconfirmed: 1 });
+    const box = new Box();
+    expect(await sendCampaign(a, box, key, APP)).toMatchObject({ sent: 1, left: 0 });
+    expect(to(box)).toEqual(["cat@example.test"]);
+    expect(box.outbox[0]!.text).toContain("because you asked to hear when the WordPress plugin was ready");
   });
 
   it("stops when the mail service keeps refusing, and refuses without email or an admin session", async () => {

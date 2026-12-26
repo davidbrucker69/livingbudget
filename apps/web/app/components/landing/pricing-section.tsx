@@ -131,14 +131,14 @@ export function PricingSection({ audience }: { audience: Audience }) {
       {audience === "business" ? (
         <aside className="ed-soon-banner" id="plugin">
           <div>
-            <p className="ed-soon-kicker">Coming soon</p>
+            <p className="ed-soon-kicker">WordPress and WooCommerce</p>
             <p className="ed-soon-copy">
-              WordPress and WooCommerce plugin: Free $0.00, Pro $99.00 / site / year. B2B SaaS licensing: Custom / Licensing.
+              See your budget and send store sales from your own site. Free $0.00, Pro $99.00 / site / year. B2B SaaS licensing is coming soon.
             </p>
           </div>
           <div className="ed-soon-links">
-            <a href="/signup?interest=plugin" className="ed-text-arrow">
-              Plugin waitlist
+            <a href="/wordpress" className="ed-text-arrow">
+              Get the plugin
             </a>
             <a href="/signup?interest=licensing" className="ed-text-arrow" id="licensing">
               Licensing waitlist

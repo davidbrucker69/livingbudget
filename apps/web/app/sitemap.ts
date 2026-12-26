@@ -30,6 +30,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: "https://livingbudget.com/wordpress",
+      lastModified: new Date("2026-12-26"),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
       url: "https://livingbudget.com/tools",
       lastModified: new Date("2026-12-21"),
       changeFrequency: "monthly",

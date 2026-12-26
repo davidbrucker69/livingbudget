@@ -40,10 +40,14 @@ class LBWP_Widget {
 			return '';
 		}
 		wp_enqueue_style( 'lbwp-widget' );
+		// The figures are private: ask page caches not to keep this page.
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- The name page cache plugins look for.
+		}
 		$title  = '' !== $title ? $title : (string) LBWP_Settings::get( 'title' );
 		$accent = sanitize_hex_color( (string) LBWP_Settings::get( 'accent' ) );
-		$o      = LBWP_Client::overview();
-		$html   = '<div class="lbwp-budget" style="--lbwp-accent:' . esc_attr( $accent ? $accent : '#1f7a4d' ) . '">';
+		$o      = LBWP_Client::cached_overview();
+		$html   = '<div class="lbwp-budget" style="--lbwp-accent:' . esc_attr( $accent ? $accent : LBWP_Settings::DEFAULT_ACCENT ) . '">';
 		$html  .= '<h3 class="lbwp-title">' . esc_html( $title ) . '</h3>';
 		if ( is_wp_error( $o ) ) {
 			return $html . '<p class="lbwp-muted">' . esc_html__( 'The budget is not available right now.', 'living-budget' ) . '</p></div>';
@@ -64,7 +68,7 @@ class LBWP_Widget {
 			foreach ( array_slice( $open, 0, 5 ) as $p ) {
 				$html .= '<li><strong>' . esc_html( $p['title'] ) . '</strong>';
 				if ( null !== $p['to_cents'] ) {
-					$html .= ' <span class="lbwp-amount">' . esc_html( LBWP_Format::money( $p['from_cents'] ) . ' to ' . LBWP_Format::money( $p['to_cents'] ) ) . '</span>';
+					$html .= ' <span class="lbwp-amount">' . esc_html( sprintf( /* translators: 1: amount now, 2: suggested amount */ __( '%1$s to %2$s', 'living-budget' ), LBWP_Format::money( $p['from_cents'] ), LBWP_Format::money( $p['to_cents'] ) ) ) . '</span>';
 				}
 				$html .= '<br /><span class="lbwp-muted">' . esc_html( $p['rule_text'] ) . '</span></li>';
 			}
@@ -77,8 +81,8 @@ class LBWP_Widget {
 		}
 		if ( ! empty( $o['storeSales'] ) ) {
 			$m     = $o['storeSales'][0];
-			$html .= '<p class="lbwp-muted">' . esc_html( sprintf( /* translators: 1: month, 2: amount */ __( 'Store sales %1$s: %2$s', 'living-budget' ), $m['month'], LBWP_Format::money( $m['netSalesCents'] ) ) ) . '</p>';
+			$html .= '<p class="lbwp-muted">' . esc_html( sprintf( /* translators: 1: month, 2: amount */ __( 'Store sales in %1$s: %2$s', 'living-budget' ), wp_date( 'F Y', strtotime( $m['month'] . '-15 12:00:00' ) ), LBWP_Format::money( $m['netSalesCents'] ) ) ) . '</p>';
 		}
-		return $html . '<p class="lbwp-foot">' . esc_html__( 'Living Budget. Patent pending.', 'living-budget' ) . '</p></div>';
+		return $html . '</div>';
 	}
 }

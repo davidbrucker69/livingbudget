@@ -3,7 +3,15 @@
 ( function ( blocks, element, blockEditor, components, serverSideRender, i18n ) {
 	var el = element.createElement;
 	var __ = i18n.__;
+	var icon = el(
+		'svg',
+		{ viewBox: '0 0 64 64', xmlns: 'http://www.w3.org/2000/svg' },
+		el( 'path', { d: 'M8 53V37L16 30L24 37V53Z', fill: '#f7b63f' } ),
+		el( 'path', { d: 'M24 53V26L32 19L40 26V53Z', fill: '#c93426' } ),
+		el( 'path', { d: 'M40 53V17L48 10L56 17V53Z', fill: '#0e6f6b' } )
+	);
 	blocks.registerBlockType( 'living-budget/budget', {
+		icon: icon,
 		edit: function ( props ) {
 			return el(
 				'div',
