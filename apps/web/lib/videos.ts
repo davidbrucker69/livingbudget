@@ -57,17 +57,17 @@ export const PERSONAL_DEMO: LandingVideo = {
   captions: "/videos/livingbudget-personal-demo.vtt",
   poster: "/videos/livingbudget-personal-demo-poster.jpg",
   title: "Personal full demo",
-  caption: "57 seconds. Household checkup, locked rent, and a dated version.",
-  duration: "PT57S",
+  caption: "57 seconds. Real-life drift, locked fixed bills, and a dated version.",
+  duration: "PT58S",
   transcript:
-    "Your budget should keep up when real life changes. Living Budget updates your household budget as your costs move, and shows you what changed and what to do next. It is simple, and it runs in any browser. Import a CSV, Excel, or bank file, and start from what you really spend. Each month, your checkup spots the drift. Here, Groceries ran $130.00 over plan, so Living Budget proposes $930.00. Nothing changes without your OK. Click Accept, type your own number with Change, or click Decline. Accept, and Living Budget saves a new dated version, with Groceries updated to $930.00. You can always look back and see what changed. You can start free, with no card needed. If you want more, Personal is $4.99 a month, or $48.00 a year. Start free at livingbudget.com. Living Budget. Because your budget should keep up with real life.",
+    "Groceries up. Car repair. Braces. Rent due. Your January budget didn't see this coming. A static spreadsheet breaks the first month real life changes, and leaves you guessing. Living Budget keeps up automatically. Each month, your checkup spots the drift. Here, Groceries ran $130.00 over plan, so it proposes $930.00. Fixed bills stay locked. Nothing changes without your OK. Tap Accept, and Living Budget saves a new dated version at $930.00. You stay calm, on track, and in control, with every past version right where you left it. It runs in any browser. Import a CSV, Excel, or bank file in seconds. Start free with no card needed, or upgrade to Personal for $4.99 a month or $48.00 a year. Start free at livingbudget.com. Living Budget. Because your budget should keep up with real life.",
   schema: videoObject({
     id: "video-personal-demo",
     name: "Living Budget for Personal Household Budgets: Full Demo",
     description:
-      "See how Living Budget keeps a household budget current. Import CSV, Excel, OFX, QFX, or QIF files or sync two bank or card accounts, review a monthly checkup when Groceries runs $130.00 over plan ($800.00 to $930.00), Accept, Change, or Decline, and save a dated version while Rent stays locked at $1,850.00. Personal is $4.99/mo or $48.00/yr. Save $11.88 when paying for the year. Also available for business budgets. Start free at livingbudget.com. No card needed. Patent pending.",
+      "See how Living Budget keeps a household budget current when real life changes. Spot a $130.00 Groceries drift, review the proposed $930.00 update while fixed bills stay locked, tap Accept to save a dated version, and import CSV, Excel, or bank files in any browser. Start free at livingbudget.com with no card needed, or upgrade to Personal for $4.99/mo or $48.00/yr. Patent pending.",
     poster: "livingbudget-personal-demo-poster.jpg",
-    duration: "PT57S",
+    duration: "PT58S",
     file: "livingbudget-personal-demo.mp4",
   }),
 };
