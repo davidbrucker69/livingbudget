@@ -4339,3 +4339,65 @@ a.lang-switch-link:hover { background: #e6f4f2; text-decoration: underline; }
   .guide-table td { padding: 4px 0; border: 0; }
   .guide-table td:not(:first-child)::before { content: attr(data-label) ": "; font-weight: 700; color: var(--ink); }
 }
+
+/* Phone menu in the landing header. Desktop shows the inline nav links instead. */
+.lp-menu { display: none; position: relative; }
+.lp-menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+}
+.lp-menu-button::-webkit-details-marker { display: none; }
+.lp-menu-button:focus-visible { outline: 3px solid #0a5f5b; outline-offset: 2px; }
+.lp-menu[open] .lp-menu-button { background: #fff8f1; }
+.lp-menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  padding: 6px;
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+.lp-menu-panel a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 14px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: 6px;
+}
+.lp-menu-panel a:hover,
+.lp-menu-panel a:focus-visible { background: #fff0e2; }
+.lp-root[data-audience="business"] .lp-menu-panel a:hover,
+.lp-root[data-audience="business"] .lp-menu-panel a:focus-visible { background: #e7f1f0; }
+@media (max-width: 760px) {
+  .lp-menu { display: block; }
+}
+
+/* Anchor links land with the section title below the sticky header. */
+.lp-root .ed-section,
+.lp-root .ed-video { scroll-margin-top: 88px; }
+
+/* Videos now sit between How it works and Pricing, which share its tinted background.
+   White keeps each section visually separate. */
+.lp-root .ed-videos { background: var(--wmf-white); }

@@ -5,6 +5,7 @@ import { PricingSection } from "./pricing-section";
 import { StickyMobileCta } from "./sticky-mobile-cta";
 import { VersionTimelinePreview } from "./version-timeline-preview";
 import { VideoSlots } from "./video-slots";
+import { MobileMenu } from "./mobile-menu";
 import { AudienceSwitch } from "./audience-switch";
 import { WerksCallout } from "./werks-callout";
 import { WerksLinkText } from "./werks-link-text";
@@ -163,6 +164,9 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
             <a href="#how-it-works" className="lp-nav-link is-desktop">
               How it works
             </a>
+            <a href="#videos" className="lp-nav-link is-desktop">
+              Videos
+            </a>
             <a href="#pricing" className="lp-nav-link is-desktop">
               Pricing
             </a>
@@ -175,6 +179,7 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
             <a href="/signin" className="lp-nav-link is-always">
               Sign in
             </a>
+            <MobileMenu />
             <a href={trialHref} className="lp-btn-ink is-header">
               <span className="lp-cta-full">{cta}</span>
               <span className="lp-cta-short">{audience === "business" ? "Start trial" : FREE_CTA}</span>
@@ -231,8 +236,6 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
           </div>
           <img src="/street.svg" alt="" className="street" />
         </section>
-
-        <VideoSlots audience={audience} />
 
         <section className="ed-section ed-answer" id="what-is-living-budget">
           <div className="ed-wrap">
@@ -299,6 +302,8 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
             </div>
           </div>
         </section>
+
+        <VideoSlots audience={audience} />
 
         <section className="ed-section is-tinted" id="pricing">
           <div className="ed-wrap">
