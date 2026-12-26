@@ -11,7 +11,7 @@ export function LocaleShell({ locale, page, jsonLd, children }: { locale: Locale
   const base = "/" + locale;
   const trialHref = page === "business" ? "/signup?mode=business&plan=business" : page === "personal" ? "/signup?mode=personal&plan=personal" : "/signup";
   return (
-    <div className="lp-root about-root loc-root" lang={locale}>
+    <div className="lp-root about-root loc-root" lang={locale} data-audience={page === "business" ? "business" : page === "personal" ? "personal" : undefined}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <header className="lp-header">
         <div className="lp-header-inner">

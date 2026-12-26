@@ -148,7 +148,7 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
   const otherLabel = audience === "business" ? "See Personal" : "See Business";
 
   return (
-    <div className="lp-root">
+    <div className="lp-root" data-audience={audience}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(audience, path)) }} />
 
       <header className="lp-header">

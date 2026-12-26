@@ -4136,6 +4136,168 @@ a.lang-switch-link:hover { background: #e6f4f2; text-decoration: underline; }
   .lp-root .ed-ledger-row.is-focus { align-items: flex-start; }
 }
 
+/* Business landing: same Main Street family, with a crisper teal and slate tone. */
+.lp-root[data-audience="business"] {
+  --wmf-slate: #334155;
+  --ink-muted: #334155;
+  --rule: #c5d4d3;
+  --wmf-border: #c5d4d3;
+  --wmf-border-soft: #d7e3e2;
+  --wmf-slate-border: #94a3b8;
+  --wmf-sage: #e7f1f0;
+  --paper-tint: #e7f1f0;
+}
+
+.lp-root[data-audience="business"] .lp-header {
+  background: #0a5f5b;
+  border-bottom: 1px solid #083f3d;
+}
+
+.lp-root[data-audience="business"] .lp-wordmark,
+.lp-root[data-audience="business"] .lp-nav-link,
+.lp-root[data-audience="business"] .lp-wordmark-tag {
+  color: #fff8f1;
+}
+
+.lp-root[data-audience="business"] .lp-wordmark-tag {
+  border-left-color: rgba(255, 248, 241, 0.45);
+}
+
+.lp-root[data-audience="business"] .lp-nav-link:hover {
+  color: #fff8f1;
+}
+
+.lp-root[data-audience="business"] .lp-header .lp-btn-ink {
+  box-shadow: none;
+}
+
+.lp-root[data-audience="business"] .ed-audience-bar {
+  background: #e7f1f0;
+  border-bottom: 1px solid #0a5f5b;
+}
+
+.lp-root[data-audience="business"] .ed-audience-switch {
+  background: #fff8f1;
+  border-color: #0a5f5b;
+}
+
+.lp-root[data-audience="business"] .ed-hero {
+  background: #fff8f1;
+  border-bottom: 3px solid #0a5f5b;
+}
+
+.lp-root[data-audience="business"] .ed-kicker,
+.lp-root[data-audience="business"] .ed-section-index,
+.lp-root[data-audience="business"] .ed-hero-promise {
+  color: #0a5f5b;
+}
+
+.lp-root[data-audience="business"] .ed-section-title,
+.lp-root[data-audience="business"] .ed-hero-title {
+  color: #1e293b;
+}
+
+.lp-root[data-audience="business"] .ed-section {
+  border-bottom-color: #0a5f5b;
+}
+
+.lp-root[data-audience="business"] .ed-section.is-tinted,
+.lp-root[data-audience="business"] .ed-section#pricing {
+  background: #e7f1f0;
+}
+
+.lp-root[data-audience="business"] .ed-step {
+  border-top-color: #0a5f5b;
+}
+
+.lp-root[data-audience="business"] .ed-ledger {
+  border-color: #0a5f5b;
+  border-radius: 12px;
+}
+
+.lp-root[data-audience="business"] .ed-ledger-head {
+  background: #0a5f5b;
+  color: #fff8f1;
+  border-bottom-color: #083f3d;
+}
+
+.lp-root[data-audience="business"] .ed-ledger-head .ed-ledger-intro,
+.lp-root[data-audience="business"] .ed-ledger-title {
+  color: #fff8f1;
+}
+
+.lp-root[data-audience="business"] .ed-rate-col {
+  border-color: #0a5f5b;
+  border-radius: 12px;
+}
+
+.lp-root[data-audience="business"] .ed-rate-col.is-featured,
+.lp-root[data-audience="business"] .ed-rate-col:last-child {
+  background: #1e293b;
+  color: #fff8f1;
+  border-color: #1e293b;
+}
+
+.lp-root[data-audience="business"] .ed-rate-col.is-featured h3,
+.lp-root[data-audience="business"] .ed-rate-col:last-child h3,
+.lp-root[data-audience="business"] .ed-rate-col.is-featured .ed-rate-price,
+.lp-root[data-audience="business"] .ed-rate-col:last-child .ed-rate-price,
+.lp-root[data-audience="business"] .ed-rate-col.is-featured .ed-rate-period,
+.lp-root[data-audience="business"] .ed-rate-col:last-child .ed-rate-period,
+.lp-root[data-audience="business"] .ed-rate-col.is-featured .ed-rate-alt,
+.lp-root[data-audience="business"] .ed-rate-col:last-child .ed-rate-alt,
+.lp-root[data-audience="business"] .ed-rate-col.is-featured .ed-rate-sub,
+.lp-root[data-audience="business"] .ed-rate-col:last-child .ed-rate-sub,
+.lp-root[data-audience="business"] .ed-rate-col.is-featured .ed-rate-trial,
+.lp-root[data-audience="business"] .ed-rate-col:last-child .ed-rate-trial,
+.lp-root[data-audience="business"] .ed-rate-col.is-featured .ed-rate-list li,
+.lp-root[data-audience="business"] .ed-rate-col:last-child .ed-rate-list li,
+.lp-root[data-audience="business"] .ed-rate-col.is-featured .ed-rate-save,
+.lp-root[data-audience="business"] .ed-rate-col:last-child .ed-rate-save {
+  color: #fff8f1;
+}
+
+.lp-root[data-audience="business"] .ed-werks-callout {
+  background: #1e293b;
+  border: 1px solid #0a5f5b;
+  border-radius: 12px;
+  color: #fff8f1;
+}
+
+.lp-root[data-audience="business"] .ed-werks-kicker,
+.lp-root[data-audience="business"] .ed-werks-kicker a {
+  font-size: 16px;
+}
+
+.lp-root[data-audience="business"] .ed-werks-copy,
+.lp-root[data-audience="business"] .ed-werks-choice,
+.lp-root[data-audience="business"] .ed-werks-callout .ed-text-arrow {
+  color: #fff8f1;
+}
+
+.lp-root[data-audience="business"] .ed-close {
+  background: #0a5f5b;
+}
+
+.lp-root[data-audience="business"] .ed-soon-banner {
+  border-color: #0a5f5b;
+  background: #fff8f1;
+}
+
+.lp-root[data-audience="business"] .ed-footer {
+  background: #e7f1f0;
+  border-top: 3px solid #0a5f5b;
+}
+
+.lp-root[data-audience="business"] .ed-step {
+  border-color: #0a5f5b;
+}
+
+.lp-root[data-audience="business"] .ed-answer,
+.lp-root[data-audience="business"] .ed-section#how-it-works {
+  background: #fff8f1;
+}
+
 /* Keep a gap between a plan's last point and its button when the card is full height. */
 .ed-rate-grid.is-two .ed-rate-cta {
   margin-top: 20px;
