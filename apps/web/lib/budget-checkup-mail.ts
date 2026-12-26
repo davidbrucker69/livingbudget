@@ -1,4 +1,4 @@
-import { escapeHtml, type Mail, type Mailer } from "@livingbudget/connectors";
+import { escapeHtml, EMAIL_LOGO_HTML, type Mail, type Mailer } from "@livingbudget/connectors";
 import { centralTime, sendQuietly, signupNotifyEmail } from "@livingbudget/core";
 import {
   computeCheckup,
@@ -109,6 +109,7 @@ export function reportMail(to: string, firstName: string | null, input: CheckupI
 
   const html = [
     '<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.6;color:#3d1645;max-width:640px">',
+    EMAIL_LOGO_HTML,
     '<p style="font-size:16px">' + escapeHtml(intro[0]!) + "</p>",
     '<p style="font-size:24px;font-weight:700;color:#0a5f5b;margin:8px 0">Your Budget Checkup report</p>',
     '<p style="font-size:16px">' + escapeHtml(intro[1]!) + "</p>",
@@ -146,6 +147,7 @@ export function leadAlertMail(d: { email: string; firstName: string | null; mode
   const text = [heading, "", ...rows.map(([k, v]) => k + ": " + v), "", "Living Budget. Patent pending."].join("\n");
   const html = [
     '<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#3d1645;max-width:560px">',
+    EMAIL_LOGO_HTML,
     '<p style="font-size:20px;font-weight:600">' + escapeHtml(heading) + "</p>",
     '<table style="border-collapse:collapse;font-size:16px">',
     ...rows.map(([k, v]) => '<tr><td style="padding:4px 12px 4px 0;color:#5a3f5e;vertical-align:top">' + escapeHtml(k) + '</td><td style="padding:4px 0">' + escapeHtml(v) + "</td></tr>"),

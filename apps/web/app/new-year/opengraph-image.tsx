@@ -8,8 +8,9 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default async function OpenGraphImage() {
-  const [street, nunito] = await Promise.all([
+  const [street, logo, nunito] = await Promise.all([
     readFile(path.join(process.cwd(), "public", "street.svg")),
+    readFile(path.join(process.cwd(), "public", "brand", "logo-horizontal.svg")),
     // Nunito ExtraBold, cut down to the letters a share image needs (SIL Open Font License).
     readFile(path.join(process.cwd(), "assets", "nunito-800.ttf")),
   ]);
@@ -30,7 +31,7 @@ export default async function OpenGraphImage() {
       >
         <div style={{ display: "flex", flexDirection: "column", padding: "40px 60px 0" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div style={{ display: "flex", fontSize: 36 }}>Living Budget. Built for Life.</div>
+            <img src={`data:image/svg+xml;base64,${logo.toString("base64")}`} width={218} height={56} alt="" />
             <div style={{ display: "flex", fontSize: 24 }}>Patent pending</div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", marginTop: 24, fontSize: 72, lineHeight: 1.04, letterSpacing: "-0.02em" }}>

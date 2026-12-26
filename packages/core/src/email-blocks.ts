@@ -1,4 +1,4 @@
-import { escapeHtml } from "@livingbudget/connectors/src/mail.js";
+import { escapeHtml, EMAIL_LOGO_HTML } from "@livingbudget/connectors/src/mail.js";
 
 // The words of a campaign email as a list of blocks, and how they turn into HTML and plain
 // text. Pure and free of server code, so the editor's preview in the browser and the email
@@ -155,6 +155,7 @@ export function renderEmail(w: EmailWords, o: RenderOptions): { html: string; te
     html: [
       w.preview ? `<div style="display:none;max-height:0;overflow:hidden">${escapeHtml(merge(w.preview))}</div>` : "",
       `<div style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.6;color:${INK};max-width:560px;margin:0 auto">`,
+      EMAIL_LOGO_HTML,
       ...html,
       `<p style="color:${MUTED};font-size:14px;margin:32px 0 0">${escapeHtml(why)} <a href="${escapeHtml(o.unsubscribeUrl)}" style="color:${MUTED}">Unsubscribe from news emails</a><br>Patent pending. ${escapeHtml(MAILING_ADDRESS)}</p>`,
       o.openUrl ? `<img src="${escapeHtml(o.openUrl)}" alt="" width="1" height="1" style="display:block;border:0">` : "",

@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { HeaderLogo, FooterLogo } from "@/app/components/brand-logo";
 import type { Metadata } from "next";
 import { LanguageSwitcher } from "@/app/components/language-switcher";
 import { FREE_CTA, START_NOTE } from "@/lib/offer";
@@ -93,8 +94,7 @@ export default function WordPressPluginPage() {
       <header className="lp-header">
         <div className="lp-header-inner">
           <a href="/" className="lp-wordmark">
-            <img src="/icon.svg" alt="" width={30} height={30} className="lp-wordmark-icon" />
-            <span>Living Budget</span>
+            <HeaderLogo />
             <span className="lp-wordmark-tag">Patent pending</span>
           </a>
           <nav className="lp-nav" aria-label="Primary">
@@ -241,6 +241,7 @@ export default function WordPressPluginPage() {
       <footer className="ed-footer">
         <div className="ed-wrap ed-footer-inner">
           <div className="ed-footer-brand">
+            <FooterLogo />
             <strong>Living Budget.</strong>
             <span>Built for Life.</span>
           </div>

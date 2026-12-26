@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { SignOutButton } from "./sign-out";
+import { HeaderLogo, FooterLogo } from "./brand-logo";
 import { SubmitGuard } from "./submit-guard";
 
 const SELF_FRAMED = new Set(["/", "/personal", "/business", "/signup", "/signin", "/forgot", "/reset", "/privacy", "/terms", "/help", "/about", "/mcp", "/wordpress", "/tools", "/tools/budget-checkup", "/new-year", "/news", "/news/confirm", "/invite", "/signin/code", "/verify", "/unsubscribe"]);
@@ -24,8 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <>
       <header className="top">
         <a className="brand" href="/">
-          <img src="/icon.svg" alt="" width={32} height={32} />
-          Living Budget
+          <HeaderLogo />
         </a>
         <nav>
           <a href="/app">My budgets</a> <a href="/account">My account</a> <a href="/help">Help</a>
@@ -34,6 +34,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
       <main id="main" tabIndex={-1}>{children}</main>
       <footer>
+        <FooterLogo />
         <nav className="footer-links" aria-label="Footer">
           <a href="/help">Help</a>
           <a href="/privacy">Privacy</a>

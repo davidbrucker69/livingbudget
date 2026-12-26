@@ -12,7 +12,7 @@ export const contentType = "image/png";
 
 export default async function OpenGraphImage() {
   const [street, icon] = await Promise.all(
-    ["street.svg", "icon.svg"].map(async (file) => {
+    ["street.svg", "brand/logo-horizontal.svg"].map(async (file) => {
       const svg = await readFile(path.join(process.cwd(), "public", file));
       return `data:image/svg+xml;base64,${svg.toString("base64")}`;
     }),
@@ -36,8 +36,7 @@ export default async function OpenGraphImage() {
         <div style={{ display: "flex", flexDirection: "column", padding: "40px 60px 0" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 38, fontWeight: 800 }}>
-              <img src={icon} width={60} height={60} alt="" />
-              Living Budget
+              <img src={icon} width={218} height={56} alt="" />
             </div>
             <div style={{ display: "flex", fontSize: 24, fontWeight: 800 }}>livingbudget.com · Patent pending</div>
           </div>

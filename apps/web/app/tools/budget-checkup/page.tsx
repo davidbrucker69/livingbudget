@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HeaderLogo, FooterLogo } from "@/app/components/brand-logo";
 import { LanguageSwitcher } from "@/app/components/language-switcher";
 import { FREE_CTA, START_NOTE } from "@/lib/offer";
 import { BudgetCheckupCalculator } from "./calculator";
@@ -62,8 +63,7 @@ export default function BudgetCheckupPage() {
       <header className="lp-header">
         <div className="lp-header-inner">
           <a href="/" className="lp-wordmark">
-            <img src="/icon.svg" alt="" width={30} height={30} className="lp-wordmark-icon" />
-            <span>Living Budget</span>
+            <HeaderLogo />
             <span className="lp-wordmark-tag">Patent pending</span>
           </a>
           <nav className="lp-nav" aria-label="Primary">
@@ -150,6 +150,7 @@ export default function BudgetCheckupPage() {
       <footer className="ed-footer">
         <div className="ed-wrap ed-footer-inner">
           <div className="ed-footer-brand">
+            <FooterLogo />
             <strong>Living Budget.</strong>
             <span>Built for Life.</span>
           </div>
