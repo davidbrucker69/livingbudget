@@ -3,6 +3,8 @@ import { ErrorNote } from "@/lib/error";
 import { resourceUrl } from "@/lib/assistant";
 import { inTenant } from "@/lib/server";
 import { revokeAssistant } from "../assistant-actions";
+import { assistantListings } from "@/lib/assistant-listings";
+import { ConnectAssistants } from "./connect-assistants";
 
 export const dynamic = "force-dynamic";
 
@@ -17,11 +19,13 @@ export default async function Assistants({ params, searchParams }: { params: Pro
       <h1>Connected assistants</h1>
       <ErrorNote error={q.error} />
       {q.note ? <p className="note">{q.note.slice(0, 200)}</p> : null}
+      <ConnectAssistants listings={assistantListings()} />
+      <h2>Set up by hand</h2>
       <p>
-        You can use Living Budget from an AI assistant such as Claude. Add a custom connector in your assistant with this address, then sign in here
-        when it asks:
+        You can use Living Budget from an AI assistant by adding a custom connector. Use this address as the connector address, then sign in
+        here when it asks:
       </p>
-      <p className="card">
+      <p className="card assistant-address">
         <code>{resourceUrl()}</code>
       </p>
       <p className="muted">
