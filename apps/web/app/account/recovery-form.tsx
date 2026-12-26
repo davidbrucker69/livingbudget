@@ -9,7 +9,7 @@ export function NewRecoveryCodes() {
   if (state.codes) return <RecoveryCodes codes={state.codes} />;
   return (
     <form className="row" action={run}>
-      {state.error ? <p className="error">{state.error}</p> : null}
+      {state.error ? <p className="error" role="alert">{state.error}</p> : null}
       <label>
         Your password
         <input name="password" type="password" autoComplete="current-password" required />

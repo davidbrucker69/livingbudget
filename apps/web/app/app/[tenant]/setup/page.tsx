@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   billMonthly,
   canEditBudget,
@@ -22,7 +23,7 @@ import { ErrorNote } from "@/lib/error";
 import { usd } from "@/lib/money";
 import { inTenant, messageOf, todayIn } from "@/lib/server";
 import { beginSetup, finish, takeFix } from "./actions";
-import { BusinessSetup } from "./business";
+import { BUSINESS_TITLE, BusinessSetup } from "./business";
 import { toForm } from "./form-answers";
 import { StepForm } from "./step-form";
 
@@ -39,6 +40,14 @@ const TITLE: Record<SetupStep, { short: string; long: string }> = {
   settings: { short: "Settings", long: "How should we help you keep it up?" },
   review: { short: "Finish", long: "Your plan" },
 };
+
+/** Each step names itself, so the tab, the history and a screen reader say where you are. */
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ step?: string }> }): Promise<Metadata> {
+  const { step } = await searchParams;
+  const names: Record<string, { short: string }> = { ...BUSINESS_TITLE, ...TITLE };
+  const name = typeof step === "string" && Object.hasOwn(names, step) ? names[step]!.short : null;
+  return { title: `${name ? `${name}: set` : "Set"} up your plan | Living Budget` };
+}
 
 export default async function SetupPage({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ step?: string; error?: string; loaded?: string }> }) {
   const { tenant } = await params;

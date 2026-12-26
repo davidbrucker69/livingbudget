@@ -1,10 +1,13 @@
+import type { Metadata } from "next";
 import { listAssistantConnections, SCOPE_LABELS, type AssistantScope } from "@livingbudget/core";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { resourceUrl } from "@/lib/assistant";
 import { inTenant } from "@/lib/server";
 import { revokeAssistant } from "../assistant-actions";
 import { assistantListings } from "@/lib/assistant-listings";
 import { ConnectAssistants } from "./connect-assistants";
+
+export const metadata: Metadata = { title: "Connected assistants | Living Budget" };
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +21,7 @@ export default async function Assistants({ params, searchParams }: { params: Pro
     <>
       <h1>Connected assistants</h1>
       <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note.slice(0, 200)}</p> : null}
+      <StatusNote note={q.note} />
       <ConnectAssistants listings={assistantListings()} />
       <h2>Set up by hand</h2>
       <p>

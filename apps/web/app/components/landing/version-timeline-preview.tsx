@@ -149,11 +149,10 @@ export function VersionTimelinePreview({ lockedMode }: { lockedMode?: Mode }) {
           {lockedMode ? (
             <span className="ed-ver-hint">{lockedMode === "business" ? "Business versions" : "Personal versions"}</span>
           ) : (
-            <div className="ed-mode-switch" role="tablist" aria-label="Budget example type">
+            <div className="ed-mode-switch" role="group" aria-label="Budget example type">
               <button
                 type="button"
-                role="tab"
-                aria-selected={mode === "personal"}
+                aria-pressed={mode === "personal"}
                 className={mode === "personal" ? "ed-mode-btn is-active" : "ed-mode-btn"}
                 onClick={() => switchMode("personal")}
               >
@@ -161,8 +160,7 @@ export function VersionTimelinePreview({ lockedMode }: { lockedMode?: Mode }) {
               </button>
               <button
                 type="button"
-                role="tab"
-                aria-selected={mode === "business"}
+                aria-pressed={mode === "business"}
                 className={mode === "business" ? "ed-mode-btn is-active" : "ed-mode-btn"}
                 onClick={() => switchMode("business")}
               >
@@ -174,7 +172,7 @@ export function VersionTimelinePreview({ lockedMode }: { lockedMode?: Mode }) {
         </div>
 
         <div className="ed-ver-grid">
-          <div className="ed-ver-list" role="list" aria-label="Dated budget versions">
+          <div className="ed-ver-list" role="group" aria-label="Dated budget versions">
             {versions.map((v, i) => (
               <button
                 key={v.id}

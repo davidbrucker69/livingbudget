@@ -61,7 +61,7 @@ export function HeroBusinessPreview() {
   }
 
   return (
-    <div className="ed-ledger" aria-label="Interactive Living Budget business checkup example">
+    <div className="ed-ledger" role="group" aria-label="Interactive Living Budget business checkup example">
       <div className="ed-ledger-head">
         <div className="ed-ledger-title-row">
           <div className="ed-ledger-title">

@@ -24,7 +24,7 @@ import { beginBusinessSetup, finishBusiness, loadBooksInSetup, takeBusinessFix }
 import { toBusinessForm } from "./business-form-answers";
 import { BusinessStepForm } from "./business-form";
 
-const TITLE: Record<BusinessStep, { short: string; long: string }> = {
+export const BUSINESS_TITLE: Record<BusinessStep, { short: string; long: string }> = {
   situation: { short: "You", long: "What is going on in the business?" },
   goals: { short: "Goals", long: "What do you want to happen, and why?" },
   books: { short: "Books", long: "Start from your books, if you like" },
@@ -132,12 +132,12 @@ export async function BusinessSetup({ tenant, q }: { tenant: string; q: { step?:
       <p className="muted">
         Step {at + 1} of {steps.length} · <a href={home}>Save and finish later</a>
       </p>
-      <h1>{TITLE[step].long}</h1>
+      <h1>{BUSINESS_TITLE[step].long}</h1>
       <ol className="setup-steps" aria-label="Setup steps">
         {steps.map((s) => (
           <li key={s}>
             <a href={to(s)} aria-current={s === step ? "step" : undefined}>
-              {TITLE[s].short}
+              {BUSINESS_TITLE[s].short}
             </a>
           </li>
         ))}
@@ -237,7 +237,7 @@ function PlanTable({ c }: { c: BusinessCheck }) {
     <table>
       <thead>
         <tr>
-          <th />
+          <td />
           <th className="num">A year</th>
           <th className="num">A month, on average</th>
         </tr>
@@ -495,7 +495,7 @@ function Review({ tenant, a, c, payoff, missing, back, to }: { tenant: string; a
       ) : null}
       {missing ? (
         <p className="note">
-          One more thing: {missing.why} <a href={to(missing.step)}>Go to {TITLE[missing.step].short}</a>
+          One more thing: {missing.why} <a href={to(missing.step)}>Go to {BUSINESS_TITLE[missing.step].short}</a>
         </p>
       ) : (
         <form action={finishBusiness.bind(null, tenant)}>

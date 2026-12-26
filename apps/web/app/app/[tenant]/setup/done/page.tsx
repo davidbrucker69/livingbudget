@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { lateAtSetup, listBills, listDebts, listGoals, myWhys, openBudgets, setupState, debtFreeMonth, upcomingBills } from "@livingbudget/core";
 import { longDate, monthName } from "@/lib/dates";
 import { usd } from "@/lib/money";
 import { inTenant, todayIn } from "@/lib/server";
 import { WhyList } from "@/lib/why-list";
 import { BusinessSetupDone } from "./business";
+
+export const metadata: Metadata = { title: "Your plan is in place | Living Budget" };
 
 /** What setup made, and the first three things to do about it. */
 export default async function SetupDone({ params }: { params: Promise<{ tenant: string }> }) {

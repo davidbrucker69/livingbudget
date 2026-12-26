@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { importFile } from "../actions";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { inTenant } from "@/lib/server";
+
+export const metadata: Metadata = { title: "Import a bank file | Living Budget" };
 
 export default async function ImportPage({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ error?: string; note?: string }> }) {
   const { tenant } = await params;
@@ -10,7 +13,7 @@ export default async function ImportPage({ params, searchParams }: { params: Pro
     <>
       <h1>Import a bank file</h1>
       <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note.slice(0, 200)}</p> : null}
+      <StatusNote note={q.note} />
       <p className="muted">
         CSV, Excel (.xlsx), OFX, QFX or QIF, up to 10 MB. A file imported twice adds nothing twice. Transfers between your own accounts are found and left out of
         spending.

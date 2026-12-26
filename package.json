@@ -11,10 +11,11 @@
     "db:deploy": "pnpm --filter @livingbudget/db run setup",
     "start:web": "pnpm --filter @livingbudget/web start",
     "billing:setup": "pnpm --filter @livingbudget/connectors run billing-setup",
-    "e2e": "node e2e/free-tier.mjs && node e2e/setup-wizard.mjs && node e2e/business-setup.mjs && node e2e/website-basics.mjs"
+    "e2e": "node e2e/free-tier.mjs && node e2e/setup-wizard.mjs && node e2e/business-setup.mjs && node e2e/website-basics.mjs && node e2e/accessibility.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
+    "axe-core": "^4.14.1",
     "fast-check": "^3.23.2",
     "playwright-core": "1.66.0",
     "typescript": "^5.9.3",

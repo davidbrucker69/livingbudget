@@ -23,7 +23,7 @@ export function NewSiteForm({ action, budgets }: { action: (s: NewSiteState, f: 
   return (
     <form action={run} className="card">
       <h3>Connect a WordPress site</h3>
-      {state.error ? <p className="error">{state.error}</p> : null}
+      {state.error ? <p className="error" role="alert">{state.error}</p> : null}
       <label>
         Site name
         <input name="name" required maxLength={120} placeholder="My store" />

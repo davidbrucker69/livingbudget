@@ -21,7 +21,7 @@ export function ConfirmTwoStep({ alreadyOn = false }: { alreadyOn?: boolean }) {
   if (state.codes) {
     return (
       <>
-        <p className="note">Two-step sign in is on.</p>
+        <p className="note" role="status">Two-step sign in is on.</p>
         <RecoveryCodes codes={state.codes} />
       </>
     );
@@ -29,7 +29,7 @@ export function ConfirmTwoStep({ alreadyOn = false }: { alreadyOn?: boolean }) {
   if (alreadyOn) return <p className="note">Two-step sign in is already on.</p>;
   return (
     <form className="stack" action={run}>
-      {state.error ? <p className="error">{state.error}</p> : null}
+      {state.error ? <p className="error" role="alert">{state.error}</p> : null}
       <label>
         Code from the app
         <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" required maxLength={7} />

@@ -7,6 +7,7 @@ function VideoFrame({ video, kind }: { video: LandingVideo; kind: "main" | "snip
     <figure className={kind === "main" ? "ed-video is-main" : "ed-video is-snippet"} id={video.id}>
       <video controls playsInline preload="metadata" poster={video.poster} aria-label={video.title}>
         <source src={video.src} type="video/mp4" />
+        <track kind="captions" src={video.captions} srcLang="en" label="English" />
       </video>
       <figcaption>
         <span className="ed-video-caption-text">
@@ -44,7 +45,7 @@ export function VideoSlots({ audience }: { audience: Audience }) {
           </h2>
         </div>
         <VideoFrame video={demo} kind="main" />
-        <div className="ed-snippet-strip" aria-label="Short snippet videos">
+        <div className="ed-snippet-strip" role="group" aria-label="Short snippet videos">
           {SNIPPETS.map((clip) => (
             <VideoFrame key={clip.id} video={clip} kind="snippet" />
           ))}

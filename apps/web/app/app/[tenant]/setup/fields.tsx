@@ -1,6 +1,7 @@
 "use client";
 
-import { useTransition, type ReactNode } from "react";
+import { useEffect, useRef, useTransition, type ReactNode } from "react";
+import { fieldForError } from "@/lib/field-for-error";
 import type { FormChange, FormDebt, SetupGoal } from "./form-answers";
 
 // The parts both setup forms share, for a household and for a business.
@@ -48,19 +49,29 @@ export function Check({ checked, set, children }: { checked: boolean; set: (v: b
 
 /** A list of rows a person can add to, fill in and take away. */
 export function Rows<T>({ rows, set, blank, add, name, children }: { rows: T[]; set: (rows: T[]) => void; blank: () => T; add: string; name: (row: T, i: number) => string; children: (row: T, patch: (p: Partial<T>) => void) => ReactNode }) {
+  const addButton = useRef<HTMLButtonElement>(null);
   return (
     <>
       {rows.map((row, i) => (
         <fieldset className="card setup-row" key={i}>
           <legend>{name(row, i)}</legend>
           {children(row, (p) => set(rows.map((x, j) => (j === i ? { ...x, ...p } : x))))}
-          <button type="button" className="plain" onClick={() => set(rows.filter((_, j) => j !== i))} aria-label={`Remove ${name(row, i)}`}>
+          <button
+            type="button"
+            className="plain"
+            onClick={() => {
+              set(rows.filter((_, j) => j !== i));
+              // This button goes with its row, so the keyboard moves on instead of losing its place.
+              addButton.current?.focus();
+            }}
+            aria-label={`Remove ${name(row, i)}`}
+          >
             Remove
           </button>
         </fieldset>
       ))}
       <p>
-        <button type="button" className="plain" onClick={() => set([...rows, blank()])}>
+        <button ref={addButton} type="button" className="plain" onClick={() => set([...rows, blank()])}>
           {add}
         </button>
       </p>
@@ -122,7 +133,16 @@ export function GoalsFields({ goals, set, words = HOUSEHOLD_GOALS }: { goals: Se
                 Why does this matter to you? (optional)
                 <textarea value={g.why} onChange={(e) => edit({ why: e.target.value })} maxLength={300} rows={2} placeholder={words.why} />
               </label>
-              <button type="button" className="plain" onClick={() => set(goals.filter((_, j) => j !== i))} aria-label={`Remove ${title}`}>
+              <button
+                type="button"
+                className="plain"
+                onClick={(e) => {
+                  set(goals.filter((_, j) => j !== i));
+                  // The add buttons may not be back yet, so the keyboard goes to the way on.
+                  e.currentTarget.form?.querySelector<HTMLElement>("button[type=submit]")?.focus();
+                }}
+                aria-label={`Remove ${title}`}
+              >
                 Remove
               </button>
             </fieldset>
@@ -231,8 +251,27 @@ export function ChangesFields({ changes, set, intro, placeholder }: { changes: F
 /** One step: what it saves, what went wrong, and the way on. */
 export function StepFrame({ save, error, setError, back, children }: { save: () => Promise<{ error: string }>; error: string; setError: (e: string) => void; back: string | null; children: ReactNode }) {
   const [pending, start] = useTransition();
+  const form = useRef<HTMLFormElement>(null);
+  // Go to the box that needs fixing and tie the message to it, or to the message itself when it
+  // is about the whole step.
+  useEffect(() => {
+    if (!error || !form.current) return;
+    const field = fieldForError(form.current, error);
+    if (!field) {
+      form.current.querySelector<HTMLElement>("#step-error")?.focus();
+      return;
+    }
+    field.setAttribute("aria-invalid", "true");
+    field.setAttribute("aria-describedby", "step-error");
+    field.focus();
+    return () => {
+      field.removeAttribute("aria-invalid");
+      field.removeAttribute("aria-describedby");
+    };
+  }, [error]);
   return (
     <form
+      ref={form}
       onSubmit={(e) => {
         e.preventDefault();
         setError("");
@@ -244,7 +283,7 @@ export function StepFrame({ save, error, setError, back, children }: { save: () 
     >
       {children}
       {error ? (
-        <p className="error" role="alert">
+        <p className="error" role="alert" id="step-error" tabIndex={-1}>
           {error}
         </p>
       ) : null}

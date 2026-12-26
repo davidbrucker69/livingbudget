@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { alertOverview, canEditBudget, myNoticePrefs, NOTICE_KINDS, NOTICE_LABELS, THRESHOLDS } from "@livingbudget/core";
 import { saveAlertSettings, saveCategoryAlert, saveNoticePref } from "../alert-actions";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { inTenant, todayIn } from "@/lib/server";
+
+export const metadata: Metadata = { title: "Alerts and emails | Living Budget" };
 
 export default async function AlertsPage({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ error?: string; note?: string }> }) {
   const { tenant } = await params;
@@ -25,7 +28,7 @@ export default async function AlertsPage({ params, searchParams }: { params: Pro
     <>
       <h1>Alerts and emails</h1>
       <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note}</p> : null}
+      <StatusNote note={q.note} />
 
       {data.mode === "personal" ? (
         <div className="card">

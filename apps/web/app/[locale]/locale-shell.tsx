@@ -45,7 +45,7 @@ export function LocaleShell({ locale, page, jsonLd, children }: { locale: Locale
           <LanguageSwitcher page={page} current={locale} label={c.ui.switchLabel} />
         </div>
       </div>
-      <main>{children}</main>
+      <main id="main" tabIndex={-1}>{children}</main>
       <footer className="ed-footer">
         <div className="ed-wrap ed-footer-inner">
           <div className="ed-footer-brand">

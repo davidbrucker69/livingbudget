@@ -1,11 +1,14 @@
+import type { Metadata } from "next";
 import { canEditBudget, debtFreeMonth, debtPlan, isPayoffOrder, listDebts, myWhys, payoffView, type DebtRow } from "@livingbudget/core";
 import { endDebt, saveBalance, saveDebt, saveNewDebt, savePayoff } from "../debt-actions";
 import { longDate, monthName } from "@/lib/dates";
 import { BUSINESS_DEBTS, DEBT_LABEL, HOUSEHOLD_DEBTS } from "@/lib/debt-kinds";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { dollarsToCents, usd } from "@/lib/money";
 import { inTenant, todayIn } from "@/lib/server";
 import { WhyList } from "@/lib/why-list";
+
+export const metadata: Metadata = { title: "Debts | Living Budget" };
 
 const ORDER_LABEL = { smallest: "Smallest balance first", highest_rate: "Highest rate first" } as const;
 const dollars = (c: bigint) => `${c / 100n}.${(c % 100n).toString().padStart(2, "0")}`;
@@ -39,7 +42,7 @@ export default async function DebtsPage({ params, searchParams }: { params: Prom
     <>
       <h1>Debts</h1>
       <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note.slice(0, 200)}</p> : null}
+      <StatusNote note={q.note} />
       <WhyList whys={data.whys} kinds={["debt"]} />
       <p className="muted">
         A plan for paying down what you owe. Living Budget never contacts a lender or moves money: you make the payments, and update a balance here when a statement comes.

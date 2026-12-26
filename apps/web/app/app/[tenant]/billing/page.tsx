@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { billingState } from "@livingbudget/core";
 import { TRIAL_PERIOD_DAYS, basePrice, extraPrice, publicBilling, publicPlan, type PaidPlan } from "@livingbudget/connectors";
 import { choosePlan, manageBilling } from "../money-actions";
@@ -5,6 +6,8 @@ import { ErrorNote } from "@/lib/error";
 import { usd } from "@/lib/money";
 import { inTenant } from "@/lib/server";
 import { stripe } from "@/lib/services";
+
+export const metadata: Metadata = { title: "Plan and billing | Living Budget" };
 
 const PLAN_NAME: Record<string, string> = {
   free: "Free",
