@@ -23,7 +23,7 @@ export default async function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#ffd3bd",
+          background: "#fff8f1",
           color: "#4a1d52",
           fontFamily: "Nunito",
           fontWeight: 800,
