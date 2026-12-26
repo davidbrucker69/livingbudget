@@ -185,16 +185,14 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
               </p>
 
               <h1 className="ed-hero-title">
-                <span className="ed-hero-line">
-                  A budget that <span className="ed-accent">updates itself,</span>
-                </span>
-                <span className="ed-hero-line">with your OK.</span>
+                Built for Life.
               </h1>
+              <p className="ed-hero-promise">A budget that updates itself, with your OK.</p>
 
               <p className="ed-hero-sub">
                 {audience === "business"
                   ? "Living Budget watches sales, fuel, materials, and overhead, proposes the update with the math, and waits for your call."
-                  : "Living Budget watches what your household actually spends, proposes the update with the math, and waits for your call."}
+                  : "Realistic goals, not a financial prison. Living Budget watches what your household actually spends, proposes the update with the math, and waits for your call."}
               </p>
               <p className="ed-hero-webapp">
                 Living Budget is a web app. Open livingbudget.com in any phone or computer browser.
@@ -221,6 +219,7 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
               {audience === "business" ? <HeroBusinessPreview /> : <HeroCheckupPreview />}
             </div>
           </div>
+          <img src="/street.svg" alt="" className="street" />
         </section>
 
         <VideoSlots audience={audience} />

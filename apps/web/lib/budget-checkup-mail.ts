@@ -90,11 +90,11 @@ export function reportMail(to: string, firstName: string | null, input: CheckupI
     "Living Budget. Patent pending.",
   ].join("\n");
 
-  const td = "padding:8px 10px;border-bottom:1px solid #e2e8f0;font-size:16px;vertical-align:top";
-  const th = "padding:8px 10px;border-bottom:2px solid #0f5132;font-size:16px;text-align:left;color:#0f5132";
+  const td = "padding:8px 10px;border-bottom:1px solid #ecd9cf;font-size:16px;vertical-align:top";
+  const th = "padding:8px 10px;border-bottom:2px solid #0a5f5b;font-size:16px;text-align:left;color:#0a5f5b";
   const htmlTable = (title: string, rows: Row[], head: [string, string, string]) =>
     [
-      '<p style="font-size:18px;font-weight:600;color:#0f5132;margin:24px 0 8px">' + escapeHtml(title) + "</p>",
+      '<p style="font-size:18px;font-weight:600;color:#0a5f5b;margin:24px 0 8px">' + escapeHtml(title) + "</p>",
       '<table style="border-collapse:collapse;width:100%;font-size:16px">',
       '<tr><th style="' + th + '">Name</th><th style="' + th + '">' + head[0] + '</th><th style="' + th + '">' + head[1] + '</th><th style="' + th + '">' + head[2] + '</th><th style="' + th + '">Note</th></tr>',
       ...rows.map(
@@ -105,24 +105,24 @@ export function reportMail(to: string, firstName: string | null, input: CheckupI
     ].join("");
 
   const html = [
-    '<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.6;color:#1d2433;max-width:640px">',
+    '<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.6;color:#3d1645;max-width:640px">',
     '<p style="font-size:16px">' + escapeHtml(intro[0]!) + "</p>",
-    '<p style="font-size:24px;font-weight:700;color:#0f5132;margin:8px 0">Your Budget Checkup report</p>',
+    '<p style="font-size:24px;font-weight:700;color:#0a5f5b;margin:8px 0">Your Budget Checkup report</p>',
     '<p style="font-size:16px">' + escapeHtml(intro[1]!) + "</p>",
-    '<p style="font-size:18px;font-weight:600;background:#e8f5ee;border-radius:8px;padding:12px 14px">' + escapeHtml(r.verdict) + "</p>",
+    '<p style="font-size:18px;font-weight:600;background:#e6f4f2;border-radius:8px;padding:12px 14px">' + escapeHtml(r.verdict) + "</p>",
     '<table style="border-collapse:collapse;width:100%;font-size:16px">',
     ...summary.map(
       ([k, v]) =>
-        '<tr><td style="' + td + ';color:#475467">' + escapeHtml(k) + '</td><td style="' + td + ';font-weight:600;text-align:right">' + escapeHtml(v) + "</td></tr>",
+        '<tr><td style="' + td + ';color:#5a3f5e">' + escapeHtml(k) + '</td><td style="' + td + ';font-weight:600;text-align:right">' + escapeHtml(v) + "</td></tr>",
     ),
     "</table>",
     htmlTable(lockedWord, locked, ["Amount", "Actual", "Next budget"]),
     htmlTable("Flexible categories", flexible, ["Planned", "Actual", "Next budget"]),
     '<p style="font-size:16px;margin-top:20px">' + escapeHtml(next) + "</p>",
     '<p style="font-size:16px">' + escapeHtml(trial) + "</p>",
-    '<p style="margin:24px 0"><a href="' + escapeHtml(button.url) + '" style="display:inline-block;background:#0f5132;color:#ffffff;font-size:18px;font-weight:600;line-height:24px;padding:12px 24px;border-radius:8px;text-decoration:none">' + escapeHtml(button.label) + "</a></p>",
+    '<p style="margin:24px 0"><a href="' + escapeHtml(button.url) + '" style="display:inline-block;background:#c93426;color:#ffffff;font-size:18px;font-weight:600;line-height:24px;padding:12px 24px;border-radius:8px;text-decoration:none">' + escapeHtml(button.label) + "</a></p>",
     '<p style="font-size:16px">Questions? Reply to this email or write to support@livingbudget.com. A real person replies within one business day.</p>',
-    '<p style="color:#475467;font-size:16px">Living Budget. Patent pending.</p></div>',
+    '<p style="color:#5a3f5e;font-size:16px">Living Budget. Patent pending.</p></div>',
   ].join("");
 
   return { to, subject: "Your Living Budget Checkup report (" + modeName(input.mode) + ")", text, html };
@@ -142,12 +142,12 @@ export function leadAlertMail(d: { email: string; firstName: string | null; mode
   const heading = "Someone asked for their Budget Checkup report on livingbudget.com.";
   const text = [heading, "", ...rows.map(([k, v]) => k + ": " + v), "", "Living Budget. Patent pending."].join("\n");
   const html = [
-    '<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#1d2433;max-width:560px">',
+    '<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#3d1645;max-width:560px">',
     '<p style="font-size:20px;font-weight:600">' + escapeHtml(heading) + "</p>",
     '<table style="border-collapse:collapse;font-size:16px">',
-    ...rows.map(([k, v]) => '<tr><td style="padding:4px 12px 4px 0;color:#475467;vertical-align:top">' + escapeHtml(k) + '</td><td style="padding:4px 0">' + escapeHtml(v) + "</td></tr>"),
+    ...rows.map(([k, v]) => '<tr><td style="padding:4px 12px 4px 0;color:#5a3f5e;vertical-align:top">' + escapeHtml(k) + '</td><td style="padding:4px 0">' + escapeHtml(v) + "</td></tr>"),
     "</table>",
-    '<p style="color:#475467;font-size:16px">Living Budget. Patent pending.</p></div>',
+    '<p style="color:#5a3f5e;font-size:16px">Living Budget. Patent pending.</p></div>',
   ].join("");
   return { to, subject: "New Budget Checkup lead (" + modeName(d.mode) + "): " + clean(d.email, 254), text, html };
 }

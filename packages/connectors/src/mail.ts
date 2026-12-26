@@ -74,12 +74,12 @@ export const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c]!);
 export function simpleMail(to: string, subject: string, lines: string[], button?: { label: string; url: string }): Mail {
   const text = [...lines, ...(button ? ["", `${button.label}: ${button.url}`] : []), "", "Living Budget. Patent pending."].join("\n");
   const html = [
-    `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#1d2433;max-width:520px">`,
+    `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#3d1645;max-width:520px">`,
     ...lines.map((l) => `<p>${escapeHtml(l)}</p>`),
     button
-      ? `<p><a href="${escapeHtml(button.url)}" style="display:inline-block;background:#1f6f5c;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">${escapeHtml(button.label)}</a></p>`
+      ? `<p><a href="${escapeHtml(button.url)}" style="display:inline-block;background:#c93426;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">${escapeHtml(button.label)}</a></p>`
       : "",
-    `<p style="color:#667085;font-size:13px">Living Budget. Patent pending.</p></div>`,
+    `<p style="color:#6a5069;font-size:13px">Living Budget. Patent pending.</p></div>`,
   ].join("");
   return { to, subject, text, html };
 }
