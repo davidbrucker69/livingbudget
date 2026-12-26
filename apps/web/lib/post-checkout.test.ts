@@ -49,7 +49,7 @@ describe("104A post-checkout welcome", () => {
 
   it("styles the banner as a soft emerald rounded card with text of at least 16px", () => {
     const banner = rule(".welcome-banner");
-    expect(banner).toContain("background: #fff0e2");
+    expect(banner).toContain("background: #e7f1f0");
     expect(banner).toContain("border-radius: 14px");
     expect(banner).toContain("font-size: 16px");
   });

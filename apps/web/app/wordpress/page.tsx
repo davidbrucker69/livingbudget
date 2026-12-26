@@ -140,7 +140,7 @@ export default function WordPressPluginPage() {
               alt="The Living Budget screen in WordPress, with a budget, a suggestion to accept or decline, and store sales by month. The numbers are made up."
               width={1280}
               height={1120}
-              style={{ width: "100%", height: "auto", marginTop: 28, border: "1px solid #ecd9cf", borderRadius: 14 }}
+              style={{ width: "100%", height: "auto", marginTop: 28, border: "1px solid #c5d4d3", borderRadius: 14 }}
             />
             <p style={{ fontSize: 16, marginTop: 10 }}>Example with made-up numbers.</p>
           </div>
