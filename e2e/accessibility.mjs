@@ -65,6 +65,26 @@ try {
   assert.equal(await page.evaluate(() => document.activeElement?.id), "main");
   step("the skip link goes past the header");
 
+  const guide = "/guides/before-you-call";
+  const shows = (selector) => page.locator(selector).isVisible();
+  assert.match(await (await fetch(base + guide)).text(), /class="guide-body"/, "search engines can read the guide");
+  await page.goto(base + guide);
+  assert.deepEqual([await shows(".guide-gate-ask"), await shows(".guide-body")], [true, false]);
+  await page.keyboard.press("Escape");
+  assert.equal(await shows(".guide-body"), false);
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "I understand" }).focus();
+  await page.keyboard.press("Enter");
+  await page.waitForSelector(".guide-body");
+  assert.equal(await shows(".guide-gate-ask"), false);
+  assert.equal(await page.evaluate(() => document.activeElement?.tagName), "H1");
+  for (const path of ["/guides", guide]) {
+    await page.goto(base + path);
+    assert.equal(await shows(".guide-gate-ask"), false, `${path} asks only once`);
+    for (const width of [1280, 320]) await look(path, width);
+  }
+  step("the guides ask for I understand once, by keyboard");
+
   await page.goto(`${base}/watch/personal`);
   const cues = await page.locator("video").evaluate(
     (v) =>
