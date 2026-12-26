@@ -1,8 +1,8 @@
 # Talking to your credit card company
 
-> This guide is general information, not legal, tax or credit advice, and it may not cover your state's rules. Living Budget does not contact creditors, negotiate for you or handle debt payments, and we can't promise any result. If you have been sued, or are thinking about bankruptcy, talk to a lawyer before you call anyone.
+> This is a general guide, for education only. It is not legal, tax or credit advice, and it isn't advice for your own situation. It may not cover your state's rules. Living Budget does not contact creditors, negotiate for you or handle debt payments, and we can't promise any result. If you have been sued, or are thinking about bankruptcy, talk to a lawyer before you call anyone. For tax questions, talk to a tax professional.
 
-*Draft for legal review. Not published. Facts last checked: December 2026.*
+*Draft for legal review. Not published. Facts last checked: December 26, 2026.*
 
 Call as soon as you think you might miss a payment. You can ask for a lower rate or a payment plan yourself, for free. The company doesn't have to say yes.
 
@@ -52,8 +52,8 @@ Do [Before you call](1-before-you-call.md) first, so you know your offer and you
 
 - Get the full terms in writing before you pay.
 - Make sure the letter says the amount you pay settles the whole debt.
-- Forgiven debt can count as income on your taxes. A lender generally has to send a Form 1099-C when it cancels $600 or more, and you may have to report canceled debt even without the form. There are exceptions, including some for bankruptcy and for people who owed more than everything they owned was worth. Ask a tax professional before you agree.
-- Settling can hurt your credit **[Legal to confirm]**.
+- Forgiven debt can count as income on your taxes. Certain lenders, such as banks, credit unions and other businesses that lend money, generally have to send a Form 1099-C when they cancel $600 or more, and you may have to report canceled debt even without the form. There are exceptions, including some for bankruptcy and for people who owed more than everything they owned was worth. Ask a tax professional before you agree.
+- Settling for less than you owe can hurt your credit report and credit score.
 
 ## After the call
 
@@ -67,4 +67,6 @@ If the company won't work with you, a nonprofit credit counselor may be able to 
 
 - CFPB, [Need help with your credit card debt? Start with your credit card company](https://www.consumerfinance.gov/archive/blog/need-help-your-credit-card-debt-start-your-credit-card-company/) (archived page)
 - FTC, [How To Get Out of Debt](https://consumer.ftc.gov/articles/how-get-out-debt)
-- IRS, [Publication 4681, Canceled Debts](https://www.irs.gov/pub/irs-pdf/p4681.pdf) (2025 edition)
+- IRS, [Publication 4681, Canceled Debts](https://www.irs.gov/pub/irs-pdf/p4681.pdf) (2025 edition), and [Instructions for Forms 1099-A and 1099-C](https://www.irs.gov/pub/irs-pdf/i1099ac.pdf)
+
+> This is a general guide, for education only. It is not legal, tax or credit advice, and it isn't advice for your own situation. It may not cover your state's rules. Living Budget does not contact creditors, negotiate for you or handle debt payments, and we can't promise any result. If you have been sued, or are thinking about bankruptcy, talk to a lawyer before you call anyone. For tax questions, talk to a tax professional.
