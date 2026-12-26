@@ -1,6 +1,6 @@
 # Talking to your credit card company
 
-> This is a general guide, for education only. It is not legal, tax or credit advice, and it isn't advice for your own situation. It may not cover your state's rules. Living Budget does not contact creditors, negotiate for you or handle debt payments, and we can't promise any result. If you have been sued, or are thinking about bankruptcy, talk to a lawyer before you call anyone. For tax questions, talk to a tax professional.
+> **This is not legal advice.** This is a general guide, for education only. It is not legal, tax or credit advice, and it isn't advice for your own situation. It may not cover your state's rules. Living Budget does not contact creditors, negotiate for you or handle debt payments, and we can't promise any result. If you have been sued, or are thinking about bankruptcy, talk to a lawyer before you call anyone. For tax questions, talk to a tax professional.
 
 Call as soon as you think you might miss a payment. You can ask for a lower rate or a payment plan yourself, for free. The company doesn't have to say yes.
 
@@ -67,4 +67,4 @@ If the company won't work with you, a nonprofit credit counselor may be able to 
 - FTC, [How To Get Out of Debt](https://consumer.ftc.gov/articles/how-get-out-debt)
 - IRS, [Publication 4681, Canceled Debts](https://www.irs.gov/pub/irs-pdf/p4681.pdf) (2025 edition), and [Instructions for Forms 1099-A and 1099-C](https://www.irs.gov/pub/irs-pdf/i1099ac.pdf)
 
-> This is a general guide, for education only. It is not legal, tax or credit advice, and it isn't advice for your own situation. It may not cover your state's rules. Living Budget does not contact creditors, negotiate for you or handle debt payments, and we can't promise any result. If you have been sued, or are thinking about bankruptcy, talk to a lawyer before you call anyone. For tax questions, talk to a tax professional.
+> **This is not legal advice.** This is a general guide, for education only. It is not legal, tax or credit advice, and it isn't advice for your own situation. It may not cover your state's rules. Living Budget does not contact creditors, negotiate for you or handle debt payments, and we can't promise any result. If you have been sued, or are thinking about bankruptcy, talk to a lawyer before you call anyone. For tax questions, talk to a tax professional.

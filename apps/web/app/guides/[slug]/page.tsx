@@ -58,7 +58,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         <a href="/guides">All guides</a>
       </p>
       <h1>{g.title}</h1>
-      <p className="legal-updated">General education, not advice. United States only. Facts last checked {GUIDES_CHECKED_TEXT}.</p>
+      <p className="legal-updated">United States only. Facts last checked {GUIDES_CHECKED_TEXT}.</p>
       <div className="guide-body" dangerouslySetInnerHTML={{ __html: html }} />
     </LegalShell>
   );

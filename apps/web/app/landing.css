@@ -4320,6 +4320,9 @@ a.lang-switch-link:hover { background: #e6f4f2; text-decoration: underline; }
 .guide-body a, .guide-body li > a:not(:only-child) { display: inline; min-height: 0; overflow-wrap: anywhere; }
 .guide-body blockquote { margin: 0 0 16px; padding: 12px 18px; border-left: 4px solid var(--money); background: var(--card, #fff); color: var(--ink); }
 .guide-body blockquote p:last-child { margin: 0; }
+/* "Not legal advice" has to be seen at a glance: at the top of the list, and the top and bottom of each guide. */
+.guide-notice, .guide-body > blockquote:first-child, .guide-body > blockquote:last-child { margin: 0 0 24px; padding: 18px 20px; border: 3px solid var(--ink); border-radius: 12px; background: #ffe08a; color: var(--ink); }
+.guide-notice strong, .guide-body > blockquote:first-child strong, .guide-body > blockquote:last-child strong { display: block; font-size: 1.35rem; font-weight: 800; line-height: 1.25; margin-bottom: 6px; }
 .guide-body li:has(> input) { list-style: none; margin-left: -22px; }
 .guide-body li > input { margin-right: 8px; }
 .guide-table { overflow-x: auto; margin: 0 0 18px; }
