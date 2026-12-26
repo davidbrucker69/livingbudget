@@ -93,7 +93,7 @@ export function reportMail(to: string, firstName: string | null, input: CheckupI
     "Living Budget. Patent pending.",
   ].join("\n");
 
-  const td = "padding:8px 10px;border-bottom:1px solid #ecd9cf;font-size:16px;vertical-align:top";
+  const td = "padding:8px 10px;border-bottom:1px solid #c5d4d3;font-size:16px;vertical-align:top";
   const th = "padding:8px 10px;border-bottom:2px solid #0a5f5b;font-size:16px;text-align:left;color:#0a5f5b";
   const htmlTable = (title: string, rows: Row[], head: [string, string, string]) =>
     [
