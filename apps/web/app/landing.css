@@ -4328,8 +4328,8 @@ a.lang-switch-link:hover { background: #e6f4f2; text-decoration: underline; }
 .guide-gate[data-understood="true"] > .guide-gate-content { display: block; }
 .guide-gate-ask .guide-notice { margin-top: 20px; }
 .lp-root .guide-gate-ask button.lp-btn-ink { min-height: 52px; padding: 0 28px; margin-bottom: 20px; font-size: 1.05rem; }
-.guide-body li:has(> input) { list-style: none; margin-left: -22px; }
-.guide-body li > input { margin-right: 8px; }
+.guide-body li:has(> .guide-box) { list-style: none; margin-left: -22px; }
+.guide-box { display: inline-block; width: 14px; height: 14px; margin-right: 8px; border: 1.5px solid var(--ink); border-radius: 3px; vertical-align: -1px; }
 .guide-table { overflow-x: auto; margin: 0 0 18px; }
 .guide-table table { border-collapse: collapse; width: 100%; font-size: 1rem; line-height: 1.5; }
 .guide-table th, .guide-table td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--rule); }

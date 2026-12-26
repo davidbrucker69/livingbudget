@@ -35,12 +35,17 @@ function phoneTables(html: string): string {
   });
 }
 
+// The checklists are for reading, not ticking. A disabled box would be read out as a control with no name.
+function drawnCheckboxes(html: string): string {
+  return html.replace(/<input [^>]*type="checkbox"[^>]*>/g, '<span class="guide-box" aria-hidden="true"></span>');
+}
+
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {
   const g = guideBySlug((await params).slug);
   if (!g) notFound();
   // Our own files, never anything a visitor typed.
   const [, ...rest] = guideMarkdown(g.slug).split("\n");
-  const html = phoneTables(await marked.parse(rest.join("\n")));
+  const html = drawnCheckboxes(phoneTables(await marked.parse(rest.join("\n"))));
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
