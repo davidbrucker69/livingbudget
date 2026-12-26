@@ -35,7 +35,7 @@ export function CopyUrlButton({ url }: { url: string }) {
         padding: "0 24px",
         fontSize: 16,
         fontWeight: 600,
-        backgroundColor: "#0f5132",
+        backgroundColor: "#c93426",
         color: "#ffffff",
         border: "none",
         cursor: "pointer",

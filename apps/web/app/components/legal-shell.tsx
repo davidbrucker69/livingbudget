@@ -31,8 +31,8 @@ export function LegalShell({ children }: { children: ReactNode }) {
       <footer className="ed-footer legal-footer">
         <div className="ed-wrap ed-footer-inner">
           <div className="ed-footer-brand">
-            <strong>Living Budget</strong>
-            <span>Watch your money. Easily track your budget.</span>
+            <strong>Living Budget.</strong>
+            <span>Built for Life.</span>
           </div>
           <nav className="ed-footer-links" aria-label="Footer">
             <a href="/">Home</a>

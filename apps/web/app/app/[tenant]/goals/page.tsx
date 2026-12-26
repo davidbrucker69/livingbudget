@@ -59,7 +59,7 @@ export default async function GoalsPage({ params, searchParams }: { params: Prom
             <strong>{usd(g.savedCents)}</strong> of {usd(g.targetCents)} saved ({g.pace.pct}%)
             {g.pace.remainingCents > 0n ? <span className="muted">, {usd(g.pace.remainingCents)} to go</span> : null}
           </p>
-          <div style={{ background: "#e6ece9", borderRadius: 6, height: 10, overflow: "hidden" }} role="progressbar" aria-valuenow={g.pace.pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${g.name} progress`}>
+          <div style={{ background: "#ecd9cf", borderRadius: 6, height: 10, overflow: "hidden" }} role="progressbar" aria-valuenow={g.pace.pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${g.name} progress`}>
             <div style={{ width: `${g.pace.pct}%`, height: "100%", background: "var(--good)" }} />
           </div>
           <Status g={g} />

@@ -120,7 +120,7 @@ describe("budget checkup email report", () => {
       }
       expect(m.html).toContain("font-size:16px");
       expect(m.html).not.toMatch(/font-size:1[0-5]px/);
-      expect(m.html).toContain("background:#0f5132");
+      expect(m.html).toContain("background:#c93426");
       expect(m.html).toContain("Start your 30-day free trial");
       expect(m.html).toContain(`https://livingbudget.com/signup?mode=${mode}`);
       expect(m.text).toContain(`https://livingbudget.com/signup?mode=${mode}`);
