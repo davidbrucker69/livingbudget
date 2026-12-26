@@ -4401,3 +4401,36 @@ a.lang-switch-link:hover { background: #e6f4f2; text-decoration: underline; }
 /* Videos now sit between How it works and Pricing, which share its tinted background.
    White keeps each section visually separate. */
 .lp-root .ed-videos { background: var(--wmf-white); }
+
+
+/* Rubber-stamp seal on the corner of the hero visual (/, /personal, /business) */
+.ed-hero-visual { position: relative; }
+.ed-seal {
+  position: absolute;
+  top: -70px;
+  right: -36px;
+  z-index: 3;
+  display: block;
+  width: 140px;
+  height: 140px;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+@media (max-width: 1040px) {
+  .ed-seal { top: -62px; right: -12px; width: 120px; height: 120px; }
+}
+@media (max-width: 760px) {
+  .ed-seal { top: -58px; right: -6px; width: 100px; height: 100px; }
+}
+
+/* Leave the top-right corner of the hero example clear for the stamp seal. */
+.ed-hero .ed-ledger-title-row { padding-right: 92px; }
+@media (max-width: 760px) {
+  .ed-hero .ed-ledger-title-row { padding-right: 64px; }
+}
+
+/* Business, stacked layout: the Werks For You card sits just above the example,
+   so leave room for the stamp above the example's top-right corner. */
+@media (max-width: 1040px) {
+  .lp-root[data-audience="business"] .ed-hero-visual { margin-top: 44px; }
+}

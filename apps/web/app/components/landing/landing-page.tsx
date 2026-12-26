@@ -5,6 +5,7 @@ import { PricingSection } from "./pricing-section";
 import { StickyMobileCta } from "./sticky-mobile-cta";
 import { VersionTimelinePreview } from "./version-timeline-preview";
 import { VideoSlots } from "./video-slots";
+import { OriginalSeal } from "./original-seal";
 import { MobileMenu } from "./mobile-menu";
 import { AudienceSwitch } from "./audience-switch";
 import { WerksCallout } from "./werks-callout";
@@ -231,6 +232,7 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
             </div>
 
             <div className="ed-hero-visual">
+              <OriginalSeal />
               {audience === "business" ? <HeroBusinessPreview /> : <HeroCheckupPreview />}
             </div>
           </div>
