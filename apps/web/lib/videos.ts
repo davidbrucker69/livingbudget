@@ -35,7 +35,7 @@ function videoObject(input: {
     name: input.name,
     description: input.description,
     thumbnailUrl: [`https://livingbudget.com/videos/${input.poster}`],
-    uploadDate: "2026-12-19T10:00:00-06:00",
+    uploadDate: "2026-12-25T19:00:00-06:00",
     duration: input.duration,
     contentUrl: `https://livingbudget.com/videos/${input.file}`,
     embedUrl: `https://livingbudget.com/#${input.id}`,

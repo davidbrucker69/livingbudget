@@ -111,7 +111,7 @@ describe("budget checkup email report", () => {
   });
 
   for (const mode of ["personal", "business"] as const) {
-    it(`builds the ${mode} report with clean copy and the trial button`, () => {
+    it(`builds the ${mode} report with clean copy and the start button`, () => {
       const m = reportMail("pat@example.com", "Pat", sampleInput(mode));
       for (const body of [m.text, m.html!, m.subject]) {
         expect(body).not.toMatch(/[\u2014\u2013]/);
@@ -121,9 +121,11 @@ describe("budget checkup email report", () => {
       expect(m.html).toContain("font-size:16px");
       expect(m.html).not.toMatch(/font-size:1[0-5]px/);
       expect(m.html).toContain("background:#c93426");
-      expect(m.html).toContain("Start your 30-day free trial");
-      expect(m.html).toContain(`https://livingbudget.com/signup?mode=${mode}`);
-      expect(m.text).toContain(`https://livingbudget.com/signup?mode=${mode}`);
+      const url = mode === "personal" ? "https://livingbudget.com/signup?plan=free" : "https://livingbudget.com/signup?mode=business";
+      expect(m.html).toContain(mode === "personal" ? "Start free" : "Start your 30-day free trial");
+      expect(m.html).toContain(url);
+      expect(m.text).toContain(url);
+      expect(m.text).toContain(mode === "personal" ? "no card needed" : "A card is required.");
       expect(m.text).toContain("Hi Pat,");
       expect(m.text).toContain("Locked, stays the same");
       expect(m.text).toContain("Patent pending.");

@@ -34,6 +34,9 @@ export interface Bill {
   matchPayee: string | null;
   locked: boolean;
   nextDue: string | null;
+  paidBy: string | null;
+  /** The debt this bill is the payment for, if any. */
+  debtId: string | null;
 }
 
 export interface BillInput {
@@ -44,6 +47,8 @@ export interface BillInput {
   startsOn: string;
   endsOn?: string | null;
   matchPayee?: string | null;
+  /** Who in the household pays it. Left out: unchanged. */
+  paidBy?: string | null;
 }
 
 const isoDate = (v: string | null | undefined, what: string): string => {
@@ -61,7 +66,14 @@ function clean(input: BillInput) {
   const endsOn = input.endsOn ? isoDate(input.endsOn, "a last date") : null;
   if (endsOn && endsOn < startsOn) throw badInput("The last date must be on or after the first due date.");
   const matchPayee = input.matchPayee?.trim() ? input.matchPayee.trim().toLowerCase().slice(0, 200) : null;
-  return { name, frequency: input.frequency, amountCents: input.amountCents, startsOn, endsOn, matchPayee, categoryId: input.categoryId };
+  const paidBy = input.paidBy === undefined ? undefined : input.paidBy?.trim().slice(0, 60) || null;
+  return { name, frequency: input.frequency, amountCents: input.amountCents, startsOn, endsOn, matchPayee, paidBy, categoryId: input.categoryId };
+}
+
+/** A debt's payment is changed with its debt, so the two never disagree. */
+async function refuseDebtBill(tx: Tx, id: string) {
+  const [d] = await tx`SELECT name FROM debts WHERE bill_id = ${id} AND status = 'active'`;
+  if (d) throw badInput(`This is the payment on ${d.name as string}. Change it on the Debts page.`);
 }
 
 async function checkCategory(tx: Tx, categoryId: string) {
@@ -72,8 +84,8 @@ async function checkCategory(tx: Tx, categoryId: string) {
 /** Active bills, soonest due first, as of `today` (the household's date). */
 export async function listBills(tx: Tx, today: string): Promise<Bill[]> {
   const rows = await tx`SELECT b.id, b.name, b.category_id, c.name AS category, b.amount_cents, b.frequency,
-      to_char(b.starts_on, 'YYYY-MM-DD') AS starts_on, to_char(b.ends_on, 'YYYY-MM-DD') AS ends_on, b.match_payee, b.locked
-    FROM commitments b JOIN categories c ON c.id = b.category_id
+      to_char(b.starts_on, 'YYYY-MM-DD') AS starts_on, to_char(b.ends_on, 'YYYY-MM-DD') AS ends_on, b.match_payee, b.locked, b.paid_by, d.id AS debt_id
+    FROM commitments b JOIN categories c ON c.id = b.category_id LEFT JOIN debts d ON d.bill_id = b.id AND d.status = 'active'
     WHERE b.kind = 'bill' AND b.active ORDER BY b.name, b.id`;
   const out = rows.map((r) => {
     const s = { startsOn: r.starts_on as string, endsOn: (r.ends_on as string | null) ?? null, frequency: r.frequency as Frequency };
@@ -89,6 +101,8 @@ export async function listBills(tx: Tx, today: string): Promise<Bill[]> {
       matchPayee: (r.match_payee as string | null) ?? null,
       locked: r.locked as boolean,
       nextDue: dueDates(s, today, addDays(today, 400))[0] ?? null,
+      paidBy: (r.paid_by as string | null) ?? null,
+      debtId: (r.debt_id as string | null) ?? null,
     };
   });
   return out.sort((a, b) => ((a.nextDue ?? "9") < (b.nextDue ?? "9") ? -1 : (a.nextDue ?? "9") > (b.nextDue ?? "9") ? 1 : 0));
@@ -99,8 +113,8 @@ export async function addBill(tx: Tx, c: Caller, input: BillInput, opts: { lock?
   const v = clean(input);
   await checkCategory(tx, v.categoryId);
   const lock = !!opts.lock && c.features.has("locked_commitments");
-  const [r] = await tx`INSERT INTO commitments (tenant_id, category_id, name, kind, amount_cents, frequency, starts_on, ends_on, match_payee, locked, locked_by, locked_at)
-    VALUES (${c.tenantId}, ${v.categoryId}, ${v.name}, 'bill', ${v.amountCents}, ${v.frequency}, ${v.startsOn}, ${v.endsOn}, ${v.matchPayee},
+  const [r] = await tx`INSERT INTO commitments (tenant_id, category_id, name, kind, amount_cents, frequency, starts_on, ends_on, match_payee, paid_by, locked, locked_by, locked_at)
+    VALUES (${c.tenantId}, ${v.categoryId}, ${v.name}, 'bill', ${v.amountCents}, ${v.frequency}, ${v.startsOn}, ${v.endsOn}, ${v.matchPayee}, ${v.paidBy ?? null},
       ${lock}, ${lock ? c.userId : null}, ${lock ? new Date() : null}) RETURNING id`;
   const id = r!.id as string;
   await audit(tx, c, "bill.create", { type: "commitment", id }, null, { name: v.name, amountCents: String(v.amountCents), frequency: v.frequency });
@@ -111,11 +125,13 @@ export async function updateBill(tx: Tx, c: Caller, id: string, input: BillInput
   requireEdit(c);
   const v = clean(input);
   await checkCategory(tx, v.categoryId);
-  const [before] = await tx`SELECT name, amount_cents, frequency, locked FROM commitments WHERE id = ${id} AND kind = 'bill' AND active`;
+  await refuseDebtBill(tx, id);
+  const [before] = await tx`SELECT name, amount_cents, frequency, locked, paid_by FROM commitments WHERE id = ${id} AND kind = 'bill' AND active`;
   if (!before) throw badInput("That bill was not found.");
   if (before.locked && (before.amount_cents as bigint) !== v.amountCents) throw badInput("This bill is locked. Unlock it to change the amount.");
   await tx`UPDATE commitments SET name = ${v.name}, category_id = ${v.categoryId}, amount_cents = ${v.amountCents}, frequency = ${v.frequency},
-      starts_on = ${v.startsOn}, ends_on = ${v.endsOn}, match_payee = ${v.matchPayee} WHERE id = ${id}`;
+      starts_on = ${v.startsOn}, ends_on = ${v.endsOn}, match_payee = ${v.matchPayee},
+      paid_by = ${v.paidBy === undefined ? (before.paid_by as string | null) : v.paidBy} WHERE id = ${id}`;
   await audit(tx, c, "bill.update", { type: "commitment", id },
     { name: before.name, amountCents: String(before.amount_cents), frequency: before.frequency },
     { name: v.name, amountCents: String(v.amountCents), frequency: v.frequency });
@@ -124,6 +140,7 @@ export async function updateBill(tx: Tx, c: Caller, id: string, input: BillInput
 /** Stop a bill. It stays in the history (the app never deletes), it just no longer comes due. */
 export async function stopBill(tx: Tx, c: Caller, id: string): Promise<void> {
   requireEdit(c);
+  await refuseDebtBill(tx, id);
   const [r] = await tx`UPDATE commitments SET active = false, locked = false, locked_by = NULL, locked_at = NULL
     WHERE id = ${id} AND kind = 'bill' AND active RETURNING name`;
   if (!r) throw badInput("That bill was not found.");

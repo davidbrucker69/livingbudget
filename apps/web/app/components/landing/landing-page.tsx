@@ -9,7 +9,7 @@ import { AudienceSwitch } from "./audience-switch";
 import { WerksCallout } from "./werks-callout";
 import { WerksLinkText } from "./werks-link-text";
 import { TrustStrip } from "./trust-strip";
-import { TRIAL_CARD_NOTE, TRIAL_CTA, TRIAL_PERIOD_DAYS, signupHref } from "@/lib/offer";
+import { FREE_CTA, FREE_HREF, FREE_NOTE, TRIAL_CARD_NOTE, TRIAL_CTA, TRIAL_PERIOD_DAYS, signupHref } from "@/lib/offer";
 import { videosFor, type Audience } from "@/lib/videos";
 
 const SHARED_FAQS = [
@@ -59,6 +59,13 @@ const SHARED_FAQS = [
   },
 ];
 
+const HOUSEHOLD_FAQS = [
+  {
+    q: "Can I use Living Budget for free?",
+    a: "Yes. A household can start on the Free plan with no card, and it does not run out. It includes the guided setup, your debt list and debt-free date, a forecast for this month and next, file imports, and a budget checkup whenever you run one. Personal adds a 12-month forecast, side by side debt payoff plans, scheduled checkups, alerts, and shared household members.",
+  },
+];
+
 const BUSINESS_FAQS = [
   {
     q: "For businesses, does a budget update mess up estimates I already sent?",
@@ -71,7 +78,7 @@ const BUSINESS_FAQS = [
 ];
 
 function faqsFor(audience: Audience) {
-  return audience === "business" ? [...SHARED_FAQS, ...BUSINESS_FAQS] : SHARED_FAQS;
+  return audience === "business" ? [...SHARED_FAQS, ...BUSINESS_FAQS] : [...HOUSEHOLD_FAQS, ...SHARED_FAQS];
 }
 
 function jsonLd(audience: Audience, path: string) {
@@ -85,6 +92,7 @@ function jsonLd(audience: Audience, path: string) {
           { "@type": "Offer", name: "Business Multi-Entity Yearly", price: "566.00", priceCurrency: "USD" },
         ]
       : [
+          { "@type": "Offer", name: "Free", price: "0.00", priceCurrency: "USD" },
           { "@type": "Offer", name: "Personal Monthly", price: "4.99", priceCurrency: "USD" },
           { "@type": "Offer", name: "Personal Yearly", price: "48.00", priceCurrency: "USD" },
         ];
@@ -133,7 +141,9 @@ function jsonLd(audience: Audience, path: string) {
 
 export function LandingPage({ audience, path }: { audience: Audience; path: string }) {
   const faqs = faqsFor(audience);
-  const trialHref = signupHref(audience === "business" ? "business" : "personal", "monthly");
+  const trialHref = audience === "business" ? signupHref("business", "monthly") : FREE_HREF;
+  const cta = audience === "business" ? TRIAL_CTA : FREE_CTA;
+  const startNote = audience === "business" ? TRIAL_CARD_NOTE : FREE_NOTE;
   const otherHref = audience === "business" ? "/personal" : "/business";
   const otherLabel = audience === "business" ? "See Personal" : "See Business";
 
@@ -166,8 +176,8 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
               Sign in
             </a>
             <a href={trialHref} className="lp-btn-ink is-header">
-              <span className="lp-cta-full">{TRIAL_CTA}</span>
-              <span className="lp-cta-short">Start trial</span>
+              <span className="lp-cta-full">{cta}</span>
+              <span className="lp-cta-short">{audience === "business" ? "Start trial" : FREE_CTA}</span>
             </a>
           </nav>
         </div>
@@ -201,7 +211,7 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
 
               <div className="ed-hero-actions">
                 <a href={trialHref} className="lp-btn-ink is-lg">
-                  {TRIAL_CTA}
+                  {cta}
                 </a>
                 <a href="#how-it-works" className="ed-hero-link">
                   See how it works
@@ -209,8 +219,8 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
               </div>
 
               <p className="ed-hero-meta">
-                <span className="ed-hero-meta-full">{TRIAL_CARD_NOTE}</span>
-                <span className="ed-hero-meta-short">Card required. No charge today. Cancel anytime.</span>
+                <span className="ed-hero-meta-full">{startNote}</span>
+                <span className="ed-hero-meta-short">{audience === "business" ? "Card required. No charge today. Cancel anytime." : "No card needed."}</span>
               </p>
               {audience === "business" ? <WerksCallout /> : null}
             </div>
@@ -236,7 +246,7 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
               {audience === "business"
                 ? "Living Budget is a web app for operating companies. It runs in any phone or computer browser at livingbudget.com, with nothing to download or install. The optional WordPress and WooCommerce plugin is separate, for WordPress sites. It compares planned sales and overhead with your books, proposes an update with the math, and changes nothing until you accept. Shop overhead and other locked bills stay locked. Every accepted change is saved as a dated version."
                 : "Living Budget is a web app for households. It runs in any phone or computer browser at livingbudget.com, with nothing to download or install. The optional WordPress and WooCommerce plugin is separate, for WordPress sites. It compares what you planned with what you actually spent, proposes an update with the math, and changes nothing until you accept. Fixed bills stay locked. Every accepted change is saved as a dated version."}{" "}
-              Paid plans start with a {TRIAL_PERIOD_DAYS}-day free trial.{" "}
+              {audience === "business" ? "" : "Start free, with no card needed. "}Paid plans start with a {TRIAL_PERIOD_DAYS}-day free trial.{" "}
               <a href={otherHref}>{otherLabel}</a>.
             </p>
           </div>
@@ -281,10 +291,10 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
             <div className="ed-mid-cta">
               <div>
                 <h3>Ready to try it on your own numbers?</h3>
-                <p>{TRIAL_CARD_NOTE}</p>
+                <p>{startNote}</p>
               </div>
               <a href={trialHref} className="lp-btn-ink is-lg">
-                {TRIAL_CTA}
+                {cta}
               </a>
             </div>
           </div>
@@ -333,12 +343,12 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
             <div>
               <h2 className="ed-close-title">Stop fighting a spreadsheet from January.</h2>
               <p className="ed-close-sub">
-                Start a {TRIAL_PERIOD_DAYS}-day free trial. A card is required. Cancel anytime.
+                {startNote}
               </p>
             </div>
             <div className="ed-close-actions">
               <a href={trialHref} className="lp-btn-cream is-lg">
-                {TRIAL_CTA}
+                {cta}
               </a>
               <a href="/signin" className="ed-close-signin">
                 Sign in
@@ -365,7 +375,7 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
             <a href="#pricing">Pricing</a>
             <a href="#faq">FAQ</a>
             <a href="/signin">Sign in</a>
-            <a href={trialHref}>{TRIAL_CTA}</a>
+            <a href={trialHref}>{cta}</a>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
           </nav>
@@ -374,7 +384,7 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
         </div>
       </footer>
 
-      <StickyMobileCta href={trialHref} />
+      <StickyMobileCta href={trialHref} label={cta} />
     </div>
   );
 }

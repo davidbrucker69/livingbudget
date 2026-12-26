@@ -4297,3 +4297,8 @@ a.lang-switch-link:hover { background: #e6f4f2; text-decoration: underline; }
 .lp-root[data-audience="business"] .ed-section#how-it-works {
   background: #fff8f1;
 }
+
+/* Keep a gap between a plan's last point and its button when the card is full height. */
+.ed-rate-grid.is-two .ed-rate-cta {
+  margin-top: 20px;
+}

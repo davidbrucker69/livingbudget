@@ -17,10 +17,11 @@ describe("New Year page", () => {
     }
   });
 
-  it("says bank sync is coming soon and the trial needs a card", () => {
+  it("says bank sync is coming soon, starting is free with no card, and the trial needs one", () => {
     expect(page).toContain("Automatic bank and card sync is coming soon.");
-    expect(page).toContain("a card is required");
-    expect(page).toContain("TRIAL_CARD_NOTE");
+    expect(page).toContain("with no card needed");
+    expect(page).toContain("free trial, which needs a card");
+    expect(page).toContain("FREE_NOTE");
   });
 
   it("leads with the free Budget Checkup", () => {

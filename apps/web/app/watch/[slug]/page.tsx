@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { VideoShareButton } from "@/app/components/landing/video-share-button";
 import { WerksLinkText } from "@/app/components/landing/werks-link-text";
-import { TRIAL_CTA } from "@/lib/offer";
+import { FREE_CTA } from "@/lib/offer";
 import {
   ALL_VIDEOS,
   SITE_URL,
@@ -103,8 +103,8 @@ export default async function WatchPage({ params }: WatchParams) {
               Sign in
             </a>
             <a href="/signup" className="lp-btn-ink is-header">
-              <span className="lp-cta-full">{TRIAL_CTA}</span>
-              <span className="lp-cta-short">Start trial</span>
+              <span className="lp-cta-full">{FREE_CTA}</span>
+              <span className="lp-cta-short">{FREE_CTA}</span>
             </a>
           </nav>
         </div>
@@ -129,7 +129,7 @@ export default async function WatchPage({ params }: WatchParams) {
               <VideoShareButton slug={video.slug} title={video.title} label="Share video" />
               <VideoShareButton slug={video.slug} title={video.title} label="Copy link" mode="copy" />
               <a href="/signup" className="ed-btn-accept watch-cta">
-                {TRIAL_CTA}
+                {FREE_CTA}
               </a>
               {backLinks(video).map((link) => (
                 <a key={link.href} href={link.href} className="watch-back">
@@ -192,7 +192,7 @@ export default async function WatchPage({ params }: WatchParams) {
             <a href="/business">Business</a>
             <a href="/about">About</a>
             <a href="/signin">Sign in</a>
-            <a href="/signup">{TRIAL_CTA}</a>
+            <a href="/signup">{FREE_CTA}</a>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
           </nav>

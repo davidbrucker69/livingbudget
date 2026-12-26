@@ -11,6 +11,7 @@ import {
   type CheckupInput,
   type ToolMode,
 } from "@/lib/budget-checkup";
+import { FREE_HREF } from "@/lib/offer";
 
 interface LockedRow {
   id: number;
@@ -382,8 +383,8 @@ export function BudgetCheckupCalculator() {
                     ? "Your report is on its way to " + email.trim() + ". Check your inbox in a minute or two."
                     : sent.message}
                 </p>
-                <a className="bc-btn-primary" href={"/signup?mode=" + mode + "&plan=" + mode}>
-                  Start your 30-day free trial
+                <a className="bc-btn-primary" href={mode === "personal" ? FREE_HREF : "/signup?mode=business&plan=business"}>
+                  {mode === "personal" ? "Start free, no card needed" : "Start your 30-day free trial"}
                 </a>
               </div>
             ) : (

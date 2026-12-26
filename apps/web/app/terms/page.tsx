@@ -32,6 +32,7 @@ export default function TermsPage() {
 
       <h2>Plans and pricing</h2>
       <ul>
+        <li>Free, for a household: $0.00. No card needed.</li>
         <li>Personal: $4.99 / month or $48.00 / year. Automatic bank and card sync (coming soon; 2 accounts included, +$1.00 / month or +$12.00 / year per extra account).</li>
         <li>Business, single entity: $29.00 / month or $278.00 / year.</li>
         <li>Business, multi-entity: $59.00 / month or $566.00 / year.</li>

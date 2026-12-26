@@ -24,6 +24,7 @@ export function SignUpForm({
 }) {
   const [state, run, pending] = useActionState<SignUpState, FormData>(signUpAction, {});
   const v = state.values;
+  const free = plan === "free";
   // React resets uncontrolled fields after a form action, so after a server error
   // remount the inputs with the values the visitor typed (returned in state).
   const [attempt, setAttempt] = useState(0);
@@ -98,7 +99,9 @@ export function SignUpForm({
             </label>
             <p className="auth-workspace-kind">
               Workspace type: <strong>{mode === "business" ? "Business" : "Household"}</strong>
-              {mode === "business"
+              {free
+                ? ". You are starting on the Free plan."
+                : mode === "business"
                 ? ". This matches the Business plan you chose."
                 : ". This matches the Personal plan you chose."}
             </p>
@@ -120,7 +123,7 @@ export function SignUpForm({
           </label>
         ) : null}
         <button type="submit" disabled={pending}>
-          {waitlistOnly || next ? "Create my account" : "Create account and continue"}
+          {waitlistOnly || next ? "Create my account" : free ? "Start free" : "Create account and continue"}
         </button>
       </form>
     </>

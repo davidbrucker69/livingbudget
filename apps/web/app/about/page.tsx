@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LanguageSwitcher } from "@/app/components/language-switcher";
-import { TRIAL_CTA, TRIAL_PERIOD_DAYS } from "@/lib/offer";
+import { FREE_CTA, START_NOTE } from "@/lib/offer";
 import { WerksLinkText } from "@/app/components/landing/werks-link-text";
 
 const TITLE = "About Living Budget: David W. Brucker, P.E., founder and inventor";
@@ -115,8 +115,8 @@ export default function AboutPage() {
               Sign in
             </a>
             <a href="/signup" className="lp-btn-ink is-header">
-              <span className="lp-cta-full">{TRIAL_CTA}</span>
-              <span className="lp-cta-short">Start trial</span>
+              <span className="lp-cta-full">{FREE_CTA}</span>
+              <span className="lp-cta-short">{FREE_CTA}</span>
             </a>
           </nav>
         </div>
@@ -139,7 +139,7 @@ export default function AboutPage() {
             </p>
             <div className="about-actions">
               <a href="/signup" className="lp-btn-ink is-lg">
-                {TRIAL_CTA}
+                {FREE_CTA}
               </a>
               <a href="/personal" className="lp-btn-outline is-lg">
                 See Personal
@@ -264,12 +264,12 @@ export default function AboutPage() {
             <div>
               <h2 className="ed-close-title">Try a budget that keeps up with you.</h2>
               <p className="ed-close-sub">
-                Start a {TRIAL_PERIOD_DAYS}-day free trial. A card is required. Cancel anytime.
+                {START_NOTE}
               </p>
             </div>
             <div className="ed-close-actions">
               <a href="/signup" className="lp-btn-cream is-lg">
-                {TRIAL_CTA}
+                {FREE_CTA}
               </a>
               <a href="/signin" className="ed-close-signin">
                 Sign in
@@ -296,7 +296,7 @@ export default function AboutPage() {
             <a href="/answers">Answers</a>
             <a href="/mcp">AI Connector (MCP)</a>
             <a href="/signin">Sign in</a>
-            <a href="/signup">{TRIAL_CTA}</a>
+            <a href="/signup">{FREE_CTA}</a>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
           </nav>

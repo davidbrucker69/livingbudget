@@ -1,4 +1,4 @@
-import { budgetMonths, listCheckups, loadBudget, personalVsActual } from "@livingbudget/core";
+import { budgetMonths, listCheckups, loadBudget, monthsOfHistory, myWhys, personalVsActual } from "@livingbudget/core";
 import { monthLabel } from "@livingbudget/engine";
 import { changePlan, checkup, decide } from "../../actions";
 import { ErrorNote } from "@/lib/error";
@@ -7,6 +7,7 @@ import { VERSION_REASON } from "@/lib/labels";
 import { CheckupReports, DownloadLinks } from "@/lib/downloads";
 import { ScheduleCard } from "@/lib/schedule-card";
 import { inTenant, todayIn } from "@/lib/server";
+import { WhyList } from "@/lib/why-list";
 
 type Search = { error?: string; note?: string; month?: string };
 
@@ -27,6 +28,8 @@ export default async function BudgetPage({ params, searchParams }: { params: Pro
       months,
       month,
       vs: await personalVsActual(tx, c, id, month),
+      whys: await myWhys(tx, c),
+      history: await monthsOfHistory(tx, `${now}-01`),
       proposals: await tx`SELECT id, title, rule_text, from_cents, to_cents, kind FROM proposals WHERE budget_id = ${id} AND status = 'open' ORDER BY key`,
       held: await tx`SELECT count(*)::int AS n FROM budget_months WHERE budget_id = ${id} AND needs_review`,
       schedule: (await tx`SELECT live_on, frequency, run_day FROM review_settings WHERE budget_id = ${id}`)[0],
@@ -44,6 +47,8 @@ export default async function BudgetPage({ params, searchParams }: { params: Pro
       <ErrorNote error={q.error} />
       {q.note ? <p className="note">{q.note.slice(0, 200)}</p> : null}
       {data.held[0]!.n > 0 ? <p className="note">Some months you changed by hand were left as they are. Check them when you can.</p> : null}
+
+      <WhyList whys={data.whys} />
 
       <form className="row" method="get">
         <label>
@@ -89,6 +94,17 @@ export default async function BudgetPage({ params, searchParams }: { params: Pro
       {canEdit ? (
         <>
           <h2>Checkup</h2>
+          {data.history < 2 ? (
+            <div className="card">
+              <strong>Your plan is a first guess, and that is fine.</strong>
+              <p>
+                A checkup needs two full months of real spending. You have {data.history === 0 ? "none" : "one"} so far. Until then, look here once a week: compare plan and actual above, and change any amount that turned out wrong.
+              </p>
+              <p style={{ margin: 0 }}>
+                <a href={`/app/${tenant}/import`}>Import a bank file</a> · <a href={`/app/${tenant}/banks`}>Link a bank</a>
+              </p>
+            </div>
+          ) : null}
           {data.caller.features.has("scheduled_reviews") ? <ScheduleCard tenant={tenant} budget={id} back={`/app/${tenant}/budget/${id}`} settings={data.schedule} /> : null}
           <form action={checkup.bind(null, tenant, id)}>
             <button type="submit">Run a checkup now</button>

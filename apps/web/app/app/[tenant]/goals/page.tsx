@@ -1,8 +1,9 @@
-import { canEditBudget, listGoals, type GoalRow } from "@livingbudget/core";
+import { canEditBudget, listGoals, myWhys, type GoalRow } from "@livingbudget/core";
 import { finishGoal, recordToGoal, saveGoal, saveNewGoal, scheduleForGoal } from "../goal-actions";
 import { ErrorNote } from "@/lib/error";
 import { usd } from "@/lib/money";
 import { inTenant, todayIn } from "@/lib/server";
+import { WhyList } from "@/lib/why-list";
 
 const dollars = (c: bigint) => `${c / 100n}.${(c % 100n).toString().padStart(2, "0")}`;
 const monthName = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -35,7 +36,7 @@ export default async function GoalsPage({ params, searchParams }: { params: Prom
     const cats = (await tx`SELECT id, name FROM categories WHERE active AND kind IN ('savings', 'goal') ORDER BY name, id`)
       .filter((r) => !taken.has(r.id as string))
       .map((r) => ({ id: r.id as string, name: r.name as string }));
-    return { today, goals, cats, edit: canEditBudget(c) };
+    return { today, goals, cats, whys: await myWhys(tx, c), edit: canEditBudget(c) };
   });
 
   return (
@@ -43,6 +44,7 @@ export default async function GoalsPage({ params, searchParams }: { params: Prom
       <h1>Savings goals</h1>
       <ErrorNote error={q.error} />
       {q.note ? <p className="note">{q.note}</p> : null}
+      <WhyList whys={data.whys} kinds={["savings", "steady"]} />
       <p className="muted">
         Money counts toward a goal when it is in the goal&apos;s category: categorize your transfers to savings to it. You can also record money you set aside some other way.
       </p>
