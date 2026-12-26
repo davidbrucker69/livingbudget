@@ -22,6 +22,10 @@ export interface Campaign {
   /** Path on the site. */
   button: { label: string; path: string };
   after: string[];
+  /** Why the person gets it, when it is not simply for having an account. */
+  why?: string;
+  /** Who it goes to, for the admin page, when it is not everyone with an account. */
+  audience?: string;
 }
 
 export const CAMPAIGNS: readonly Campaign[] = [
@@ -58,6 +62,26 @@ export const CAMPAIGNS: readonly Campaign[] = [
     button: { label: "Run a Budget Checkup", path: "/tools/budget-checkup" },
     after: ["Living Budget. Built for Life."],
   },
+  {
+    // The key's start limits it to the plugin waitlist (migration 0026).
+    key: "plugin-waitlist-1",
+    planned: "the day the plugin's page is live",
+    subject: "The Living Budget plugin for WordPress is ready",
+    preview: "Download it, connect your site, and see your budget in WordPress.",
+    body: [
+      "You asked us to tell you when the WordPress and WooCommerce plugin was ready. It is.",
+      [
+        "Download the plugin and add it to your WordPress site.",
+        "In Living Budget, open your household or business, then WordPress, and make a site key.",
+        "Paste the key into the plugin. Your budget and its checkup show up in WordPress.",
+      ],
+      "On a WooCommerce store, it can also send your orders to Living Budget as store sales. No customer details are sent, and nothing is sent until you turn it on.",
+    ],
+    button: { label: "Get the plugin", path: "/wordpress" },
+    after: ["The plugin is free. Pro is $99.00 per site per year.", "Questions? Reply to this email.", "Living Budget. Built for Life."],
+    why: "You are getting this because you asked to hear when the WordPress plugin was ready.",
+    audience: "Goes only to people who joined the plugin waitlist.",
+  },
 ];
 
 export function campaignByKey(key: string): Campaign {
@@ -75,7 +99,7 @@ export function campaignMail(c: Campaign, to: { userId: string; email: string; n
   const first = firstName(to.name);
   const hello = first ? `Hi ${first},` : "Hi,";
   const url = `${appUrl.replace(/\/$/, "")}${c.button.path}`;
-  const why = "You are getting this because you have a Living Budget account.";
+  const why = c.why ?? "You are getting this because you have a Living Budget account.";
   const text = [
     hello,
     ...c.body.map((b) => (typeof b === "string" ? b : b.map((s, i) => `${i + 1}. ${s}`).join("\n"))),

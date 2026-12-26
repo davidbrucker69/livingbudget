@@ -27,7 +27,7 @@ export default async function AdminCampaigns({ searchParams }: { searchParams: P
       {rows.map(({ c, n }) => (
         <div className="card" key={c.key}>
           <h2>{c.subject}</h2>
-          <p className="muted">Planned for {c.planned}. You send it by hand.</p>
+          <p className="muted">Planned for {c.planned}. You send it by hand.{c.audience ? ` ${c.audience}` : ""}</p>
           <dl className="admin-facts">
             <dt>Waiting to get it</dt>
             <dd>{n.waiting}</dd>

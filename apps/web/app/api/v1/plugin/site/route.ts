@@ -1,4 +1,4 @@
-import { siteOverview } from "@livingbudget/core";
+import { ordersFrom, siteOverview } from "@livingbudget/core";
 import { asPlugin } from "@/lib/plugin-api";
 import { appUrl } from "@/lib/services";
 
@@ -6,7 +6,7 @@ import { appUrl } from "@/lib/services";
 export const dynamic = "force-dynamic";
 
 export const GET = (req: Request) =>
-  asPlugin(req, async ({ tx, c, site }) => {
+  asPlugin(req, async ({ tx, c, site, today }) => {
     const o = await siteOverview(tx, c, site);
-    return { ...o, links: { budget: o.budget ? `${appUrl()}/app/${c.tenantId}/budget/${o.budget.id}` : `${appUrl()}/app/${c.tenantId}` } };
+    return { ...o, ordersFrom: ordersFrom(site, today), links: { budget: o.budget ? `${appUrl()}/app/${c.tenantId}/budget/${o.budget.id}` : `${appUrl()}/app/${c.tenantId}` } };
   });

@@ -22,9 +22,16 @@ class LBWP_Woo {
 	const BATCH   = 200;
 
 	public static function init() {
-		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'queue_order' ), 10, 1 );
-		add_action( 'woocommerce_order_refunded', array( __CLASS__, 'queue_order' ), 10, 1 );
-		add_action( 'woocommerce_new_order', array( __CLASS__, 'queue_order' ), 10, 1 );
+		// woocommerce_update_order covers edits to an order's items; the rest are changes it misses.
+		foreach ( array( 'new_order', 'update_order', 'order_status_changed', 'order_refunded', 'trash_order', 'untrash_order', 'delete_order' ) as $h ) {
+			add_action( 'woocommerce_' . $h, array( __CLASS__, 'queue_order' ), 10, 1 );
+		}
+		add_action( 'woocommerce_refund_deleted', array( __CLASS__, 'queue_refunded' ), 10, 2 );
+		// Stores that keep orders as posts trash and delete them through WordPress.
+		add_action( 'trashed_post', array( __CLASS__, 'queue_post' ), 10, 1 );
+		add_action( 'untrashed_post', array( __CLASS__, 'queue_post' ), 10, 1 );
+		add_action( 'deleted_post', array( __CLASS__, 'queue_post' ), 10, 2 );
+		add_action( 'init', array( __CLASS__, 'schedule' ) );
 		add_action( self::HOOK, array( __CLASS__, 'cron' ) );
 		add_action( self::HISTORY, array( __CLASS__, 'history_step' ) );
 	}
@@ -37,9 +44,15 @@ class LBWP_Woo {
 		return self::active() && LBWP_Settings::has_key() && (int) LBWP_Settings::get( 'woo_sync' ) === 1;
 	}
 
-	public static function activate() {
-		if ( ! wp_next_scheduled( self::HOOK ) ) {
-			wp_schedule_event( time() + 300, 'hourly', self::HOOK );
+	/** The hourly send, on while orders are being sent and off otherwise. */
+	public static function schedule() {
+		$next = wp_next_scheduled( self::HOOK );
+		if ( self::enabled() ) {
+			if ( ! $next ) {
+				wp_schedule_event( time() + 300, 'hourly', self::HOOK );
+			}
+		} elseif ( $next ) {
+			wp_clear_scheduled_hook( self::HOOK );
 		}
 	}
 
@@ -48,21 +61,45 @@ class LBWP_Woo {
 		wp_clear_scheduled_hook( self::HISTORY );
 	}
 
+	/**
+	 * The queue: order id => a mark that changes each time the order does. Read from the
+	 * database, not this request's cache, because another request may have added to it.
+	 */
 	private static function queue() {
+		wp_cache_delete( self::QUEUE, 'options' );
 		$q = get_option( self::QUEUE, array() );
-		return is_array( $q ) ? array_values( array_unique( array_map( 'intval', $q ) ) ) : array();
+		return is_array( $q ) ? $q : array();
+	}
+
+	/** Add ids to the queue. A cap keeps the option small; past orders can always be sent again. */
+	private static function add_ids( $ids ) {
+		$q = self::queue();
+		foreach ( $ids as $id ) {
+			unset( $q[ (int) $id ] );
+			$q[ (int) $id ] = uniqid( '', true );
+		}
+		update_option( self::QUEUE, array_slice( $q, -5000, null, true ), false );
 	}
 
 	public static function queue_order( $order_id ) {
-		if ( ! self::enabled() ) {
+		if ( ! self::enabled() || (int) $order_id < 1 ) {
 			return;
 		}
-		$q   = self::queue();
-		$q[] = (int) $order_id;
-		// A cap keeps the option small; the history step can always send orders again.
-		update_option( self::QUEUE, array_slice( array_values( array_unique( $q ) ), -5000 ), false );
-		if ( ! wp_next_scheduled( self::HOOK ) || wp_next_scheduled( self::HOOK ) > time() + 120 ) {
+		self::add_ids( array( $order_id ) );
+		$next = wp_next_scheduled( self::HOOK );
+		if ( ! $next || $next > time() + 120 ) {
 			wp_schedule_single_event( time() + 60, self::HOOK );
+		}
+	}
+
+	public static function queue_refunded( $refund_id, $order_id ) {
+		self::queue_order( $order_id );
+	}
+
+	public static function queue_post( $post_id, $post = null ) {
+		$type = $post instanceof WP_Post ? $post->post_type : get_post_type( $post_id );
+		if ( 'shop_order' === $type ) {
+			self::queue_order( $post_id );
 		}
 	}
 
@@ -70,72 +107,65 @@ class LBWP_Woo {
 		self::flush();
 	}
 
-	/** The fields Living Budget needs for one order, or null for something that is not an order. */
+	/** The fields Living Budget needs for one order, or null for something that is not a placed order. */
 	public static function payload( $order_id ) {
 		$order = wc_get_order( $order_id );
-		if ( ! $order || ! is_a( $order, 'WC_Order' ) || is_a( $order, 'WC_Order_Refund' ) ) {
+		if ( ! $order ) {
+			// Deleted for good: a row that counts for nothing replaces what was sent before.
+			return array(
+				'id'                => (int) $order_id,
+				'date'              => current_time( 'Y-m-d' ),
+				'status'            => 'deleted',
+				'currency'          => 'USD',
+				'items_total_cents' => 0,
+				'refunded_cents'    => 0,
+			);
+		}
+		$created = is_a( $order, 'WC_Order' ) ? $order->get_date_created() : null;
+		if ( ! $created || in_array( $order->get_status(), array( 'auto-draft', 'checkout-draft', 'draft' ), true ) ) {
 			return null;
 		}
-		$created = $order->get_date_created();
-		if ( ! $created ) {
-			return null;
-		}
-		$items = '0';
+		$items = 0;
 		foreach ( $order->get_items( 'line_item' ) as $item ) {
-			$items = self::add( $items, LBWP_Format::cents_from_decimal( $item->get_total() ) );
+			$items += LBWP_Format::micros( $item->get_total() );
 		}
-		$refunded = '0';
+		$refunded = 0;
 		foreach ( $order->get_refunds() as $refund ) {
-			$lines = '0';
-			$any   = false;
-			foreach ( $refund->get_items( 'line_item' ) as $item ) {
-				$any   = true;
-				$lines = self::add( $lines, ltrim( LBWP_Format::cents_from_decimal( $item->get_total() ), '-' ) );
+			$lines = $refund->get_items( 'line_item' );
+			foreach ( $lines as $item ) {
+				$refunded += abs( LBWP_Format::micros( $item->get_total() ) );
 			}
-			// A refund of an amount with no items: count the whole amount less refunded tax and shipping.
-			if ( ! $any ) {
-				$amount = LBWP_Format::cents_from_decimal( $refund->get_amount() );
-				$tax    = ltrim( LBWP_Format::cents_from_decimal( $refund->get_total_tax() ), '-' );
-				$ship   = ltrim( LBWP_Format::cents_from_decimal( $refund->get_shipping_total() ), '-' );
-				$lines  = self::add( $amount, '-' . self::add( $tax, $ship ) );
-				$lines  = '-' === substr( $lines, 0, 1 ) ? '0' : $lines;
+			// A refund of an amount with no items: count it less any tax and shipping it names.
+			if ( ! $lines ) {
+				$refunded += max( 0, LBWP_Format::micros( $refund->get_amount() ) - abs( LBWP_Format::micros( $refund->get_total_tax() ) ) - abs( LBWP_Format::micros( $refund->get_shipping_total() ) ) );
 			}
-			$refunded = self::add( $refunded, $lines );
 		}
+		// Setting an order to Refunded makes one refund for its whole total, tax and shipping
+		// included. Sales can never be refunded past what the items sold for.
+		$refunded = min( $refunded, max( 0, $items ) );
 		return array(
 			'id'                => (int) $order->get_id(),
 			'date'              => $created->date( 'Y-m-d' ),
 			'status'            => (string) $order->get_status(),
 			'currency'          => (string) $order->get_currency(),
-			'items_total_cents' => $items,
-			'refunded_cents'    => $refunded,
+			'items_total_cents' => LBWP_Format::cents_from_micros( max( 0, $items ) ),
+			'refunded_cents'    => LBWP_Format::cents_from_micros( $refunded ),
 		);
 	}
 
-	/** Add two integer-cent strings exactly (no floats). */
-	private static function add( $a, $b ) {
-		if ( function_exists( 'bcadd' ) ) {
-			return bcadd( $a, $b, 0 );
-		}
-		return (string) ( (int) $a + (int) $b );
-	}
-
-	/** Send the queue in batches. Ids that were sent leave the queue; on an error the rest wait. */
+	/** Send the queue in batches. An order that changed while it was being sent stays for the next batch. */
 	public static function flush() {
 		if ( ! self::enabled() ) {
 			return new WP_Error( 'lbwp_off', __( 'Order sending is off, or the site key is missing.', 'living-budget' ) );
 		}
-		$q    = self::queue();
 		$sent = 0;
-		while ( $q ) {
-			$ids    = array_slice( $q, 0, self::BATCH );
-			$orders = array();
-			foreach ( $ids as $id ) {
-				$p = self::payload( $id );
-				if ( $p ) {
-					$orders[] = $p;
-				}
+		// Enough for the whole queue; a store busier than this finishes on the next run.
+		for ( $i = 0; $i < 50; $i++ ) {
+			$batch = array_slice( self::queue(), 0, self::BATCH, true );
+			if ( ! $batch ) {
+				break;
 			}
+			$orders = array_values( array_filter( array_map( array( __CLASS__, 'payload' ), array_keys( $batch ) ) ) );
 			if ( $orders ) {
 				$r = LBWP_Client::call( 'POST', '/woocommerce/sync', array( 'orders' => $orders ) );
 				if ( is_wp_error( $r ) ) {
@@ -144,8 +174,7 @@ class LBWP_Woo {
 				}
 				$sent += count( $orders );
 			}
-			$q = array_values( array_diff( self::queue(), $ids ) );
-			update_option( self::QUEUE, $q, false );
+			update_option( self::QUEUE, array_diff_assoc( self::queue(), $batch ), false );
 		}
 		if ( $sent ) {
 			LBWP_Client::forget();
@@ -175,19 +204,34 @@ class LBWP_Woo {
 	}
 
 	/**
-	 * Queue past orders, a page at a time in the background. The free plugin sends this month
-	 * and last month; Pro sends up to 24 months. Living Budget checks the same limits.
+	 * Queue past orders, a page at a time in the background. Living Budget says how far back it
+	 * takes orders for this site.
 	 */
 	public static function start_history() {
-		$months = 'pro' === LBWP_Client::tier() ? 23 : 1;
-		$from   = gmdate( 'Y-m-01', strtotime( '-' . $months . ' months', current_time( 'timestamp' ) ) ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested
-		update_option( self::HISTORY, array( 'from' => $from, 'page' => 1 ), false );
-		wp_schedule_single_event( time() + 5, self::HISTORY );
+		if ( ! self::enabled() ) {
+			return new WP_Error( 'lbwp_off', __( 'Turn on order sending in Settings, Living Budget first.', 'living-budget' ) );
+		}
+		$r = LBWP_Client::call( 'GET', '/plugin/license' );
+		if ( is_wp_error( $r ) ) {
+			return $r;
+		}
+		if ( ! isset( $r['ordersFrom'] ) || 1 !== preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $r['ordersFrom'] ) ) {
+			return new WP_Error( 'lbwp_answer', __( 'Living Budget did not answer as expected.', 'living-budget' ) );
+		}
+		self::save_history( array( 'from' => $r['ordersFrom'], 'page' => 1, 'tries' => 0 ), 5 );
+		return true;
+	}
+
+	private static function save_history( $h, $wait ) {
+		update_option( self::HISTORY, $h, false );
+		wp_clear_scheduled_hook( self::HISTORY );
+		wp_schedule_single_event( time() + $wait, self::HISTORY );
 	}
 
 	public static function history_step() {
 		$h = get_option( self::HISTORY );
 		if ( ! is_array( $h ) || ! self::enabled() ) {
+			delete_option( self::HISTORY );
 			return;
 		}
 		$ids = wc_get_orders(
@@ -201,15 +245,27 @@ class LBWP_Woo {
 				'return'       => 'ids',
 			)
 		);
-		if ( ! $ids ) {
-			delete_option( self::HISTORY );
-			self::flush();
+		if ( $ids ) {
+			self::add_ids( $ids );
+		}
+		if ( is_wp_error( self::flush() ) ) {
+			// Wait and try this page again, for about two hours. The orders also stay in the queue.
+			$h['tries'] = (int) $h['tries'] + 1;
+			if ( $h['tries'] > 12 ) {
+				delete_option( self::HISTORY );
+			} else {
+				self::save_history( $h, 600 );
+			}
 			return;
 		}
-		update_option( self::QUEUE, array_slice( array_values( array_unique( array_merge( self::queue(), array_map( 'intval', $ids ) ) ) ), -5000 ), false );
-		self::flush();
-		$h['page'] = (int) $h['page'] + 1;
-		update_option( self::HISTORY, $h, false );
-		wp_schedule_single_event( time() + 5, self::HISTORY );
+		if ( ! $ids ) {
+			delete_option( self::HISTORY );
+			return;
+		}
+		self::save_history( array( 'from' => $h['from'], 'page' => (int) $h['page'] + 1, 'tries' => 0 ), 5 );
+	}
+
+	public static function history_running() {
+		return is_array( get_option( self::HISTORY ) );
 	}
 }

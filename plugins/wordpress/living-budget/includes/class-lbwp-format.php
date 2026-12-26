@@ -40,15 +40,21 @@ class LBWP_Format {
 		return ltrim( $m[1] . $part, '0' ) === '' ? '0' : ltrim( $m[1] . $part, '0' );
 	}
 
-	/** A WooCommerce decimal amount as integer cents in a string, without floats. */
-	public static function cents_from_decimal( $value ) {
-		$s   = function_exists( 'wc_format_decimal' ) ? wc_format_decimal( $value, 2 ) : number_format( (float) $value, 2, '.', '' );
-		$s   = (string) $s;
-		$neg = '-' === substr( $s, 0, 1 );
-		$s   = ltrim( $s, '-' );
-		$bits = explode( '.', $s . '.' );
-		$cents = ltrim( $bits[0] . str_pad( substr( $bits[1], 0, 2 ), 2, '0' ), '0' );
-		$cents = '' === $cents ? '0' : $cents;
-		return ( $neg && '0' !== $cents ? '-' : '' ) . $cents;
+	/**
+	 * A WooCommerce decimal amount in millionths of a dollar. WooCommerce keeps up to six
+	 * decimals on a line (prices that include tax), so lines are added exactly and rounded once.
+	 */
+	public static function micros( $value ) {
+		$s    = function_exists( 'wc_format_decimal' ) ? wc_format_decimal( $value, 6 ) : number_format( (float) $value, 6, '.', '' );
+		$s    = (string) $s;
+		$neg  = '-' === substr( $s, 0, 1 );
+		$bits = explode( '.', ltrim( $s, '-' ) . '.' );
+		$n    = (int) $bits[0] * 1000000 + (int) str_pad( substr( $bits[1], 0, 6 ), 6, '0' );
+		return $neg ? -$n : $n;
+	}
+
+	/** Millionths of a dollar (zero or more) as integer cents, rounded half up. */
+	public static function cents_from_micros( $micros ) {
+		return intdiv( $micros + 5000, 10000 );
 	}
 }

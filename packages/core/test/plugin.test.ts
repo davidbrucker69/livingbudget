@@ -11,6 +11,7 @@ import {
   handleStripeEvent,
   LbError,
   listPluginSites,
+  ordersFrom,
   readSubscription,
   revokePluginSite,
   runSiteCheckup,
@@ -132,6 +133,9 @@ describe("site keys", () => {
       syncWooOrders(tx, c, s, [order(1, "2026-07-02", 5000), order(2, "2026-06-20", 7000), order(3, "2026-03-01", 9000)], "2026-07-10"),
     );
     expect(r).toMatchObject({ received: 3, saved: 2, counted: 2, skipped: { too_old: 1, invalid: 0 }, postedToBooks: false });
+    // The same limit the plugin is told, so it only sends what will be taken.
+    expect(ordersFrom({ pro: false }, "2026-07-10")).toBe("2026-06-01");
+    expect(ordersFrom({ pro: true }, "2026-07-10")).toBe("2024-07-01");
     const books = await db.owner`SELECT 1 FROM ledger_accounts WHERE source = 'woocommerce'`;
     expect(books).toHaveLength(0);
   });

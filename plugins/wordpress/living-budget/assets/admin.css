@@ -1,0 +1,31 @@
+/* The Living Budget screens in wp-admin, in the Main Street colors: sunrise peach, plum text,
+   brick for the main action, teal for links. */
+.lbwp-wrap { max-width: 960px; color: #3d1645; font-size: 16px; }
+.lbwp-wrap p, .lbwp-wrap li { font-size: 16px; }
+.lbwp-head { display: flex; align-items: center; gap: 12px; margin: 12px 0 16px; padding: 14px 20px; border-radius: 10px; background: #ffd3bd; }
+.lbwp-wrap .lbwp-head h1 { padding: 0; color: #3d1645; font-weight: 700; }
+.lbwp-wrap .lbwp-lead { font-size: 16px; }
+.lbwp-card { margin: 16px 0; padding: 18px 20px; border: 1px solid #ecd9cf; border-radius: 10px; background: #fff; }
+.lbwp-card h2, .lbwp-card h3 { color: #3d1645; }
+.lbwp-card h2:first-of-type { margin-top: 0; }
+.lbwp-wrap .description { color: #5a3f5e; }
+.lbwp-wrap a { color: #0a5f5b; }
+.lbwp-wrap .button { border-color: #0a5f5b; background: #fff; color: #0a5f5b; }
+.lbwp-wrap .button:hover, .lbwp-wrap .button:focus { border-color: #0a5f5b; background: #e6f4f2; color: #0a5f5b; }
+.lbwp-wrap .button-primary { border-color: #c93426; background: #c93426; color: #fff; }
+.lbwp-wrap .button-primary:hover, .lbwp-wrap .button-primary:focus { border-color: #a92a1e; background: #a92a1e; color: #fff; }
+.lbwp-wrap .button:focus { outline: 2px solid #0a5f5b; outline-offset: 2px; box-shadow: none; }
+.lbwp-form { margin: 8px 0; }
+.lbwp-inline { display: inline-block; margin-right: 6px; vertical-align: top; }
+.lbwp-form input[type="text"] { margin-bottom: 6px; }
+.lbwp-wrap .widefat td { color: #3d1645; }
+.lbwp-table td { vertical-align: top; }
+.lbwp-table td:last-child { min-width: 190px; }
+.lbwp-sales { max-width: 480px; }
+.lbwp-bad { color: #a3241a; }
+@media (max-width: 782px) {
+	.lbwp-table thead { display: none; }
+	.lbwp-table, .lbwp-table tbody, .lbwp-table tr, .lbwp-table td { display: block; width: auto; }
+	.lbwp-table td:nth-child(2)::before { content: attr(data-label) " "; font-weight: 600; }
+	.lbwp-table td:nth-child(3)::before { content: attr(data-label) " "; font-weight: 600; }
+}

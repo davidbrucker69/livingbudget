@@ -210,6 +210,9 @@ export function siteLicense(c: Caller, site: SiteContext) {
   };
 }
 
+/** The first day a site may send orders from. Free sites: last month on. Pro sites: 24 months back. */
+export const ordersFrom = (site: Pick<SiteContext, "pro">, today: string) => monthsBack(today, site.pro ? 24 : 1);
+
 /** Store sales by month for a site: counted orders only. */
 async function storeSales(tx: Tx, siteId: string) {
   const rows = await tx`SELECT to_char(order_month, 'YYYY-MM') AS month, sum(net_sales_cents)::bigint AS net, count(*)::int AS orders
@@ -325,8 +328,7 @@ export async function syncWooOrders(tx: Tx, c: Caller, site: SiteContext, orders
   if (!canAddTransactions(c)) throw forbidden("This key's owner cannot add actuals.");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) throw badInput("Bad date.");
   if (!Array.isArray(orders) || orders.length > MAX_ORDERS) throw badInput(`Send 0 to ${MAX_ORDERS} orders at a time.`);
-  // Free sites: this month and last month. Pro sites: 24 months of history.
-  const earliest = monthsBack(today, site.pro ? 24 : 1);
+  const earliest = ordersFrom(site, today);
   const latest = monthsBack(today, -1);
   const skipped = { invalid: 0, too_old: 0, other_currency: 0 };
   const months = new Set<string>();

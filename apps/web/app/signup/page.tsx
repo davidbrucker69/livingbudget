@@ -28,10 +28,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/signup" },
 };
 
-const INTERESTS: Record<string, { title: string; body: string }> = {
+const INTERESTS: Record<string, { title: string; body: string; ready?: boolean }> = {
   plugin: {
-    title: "WordPress & WooCommerce plugin: coming soon",
-    body: "The plugin is not available yet. Create an account and we will email you when it is ready.",
+    title: "Set up the WordPress and WooCommerce plugin",
+    body: "Create your account, then start a household or business. Open WordPress there to connect your site.",
+    ready: true,
   },
   licensing: {
     title: "B2B licensing: coming soon",
@@ -148,7 +149,7 @@ export default async function SignUp({
         </div>
       )}
 
-      <h1>{waitlistOnly ? "Get notified" : plan ? TRIAL_CTA : free ? FREE_CTA : "Get started"}</h1>
+      <h1>{waitlistOnly ? (inquiry.ready ? "Create your account" : "Get notified") : plan ? TRIAL_CTA : free ? FREE_CTA : "Get started"}</h1>
       <p className="auth-sub">
         {waitlistOnly
           ? "Watch your money. Easily track your budget."
@@ -165,7 +166,7 @@ export default async function SignUp({
           plan={free ? "free" : plan?.id}
           billing={billing}
           mode={free ? "personal" : plan?.mode}
-          interest={inquiry ? key : undefined}
+          interest={inquiry && !inquiry.ready ? key : undefined}
           waitlistOnly={waitlistOnly}
         />
       ) : (
