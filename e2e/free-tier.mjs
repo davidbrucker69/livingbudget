@@ -106,6 +106,13 @@ try {
   assert.ok(billingText.includes("30-day"), "billing page should explain the 30-day trial");
   assert.ok(!billingText.includes("Free is free forever"), "billing page should not sell a Free forever tier");
   step("still unpaid until checkout, trial copy is shown");
+
+  await page.goto(`${base}/account`);
+  await page.click("button:text-is('Sign out')");
+  await page.waitForURL(`${base}/`);
+  await page.goto(`${base}/account`);
+  assert.match(page.url(), /\/signin\?next=/, "after signing out, My account should ask for sign in");
+  step("signed out from My account");
   console.log("Trial signup acceptance passed.");
 } catch (e) {
   await page.screenshot({ path: "e2e-failure.png", fullPage: true }).catch(() => {});
