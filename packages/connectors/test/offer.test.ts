@@ -37,4 +37,14 @@ describe("public offer", () => {
     expect(checkoutSubmitMessage("personal_paid", "month")).toContain("$4.99");
     expect(checkoutSubmitMessage("business_multi", "year")).toContain("$566.00");
   });
+
+  it("names WordPress Pro on the plugin checkout and never throws", () => {
+    const pro = checkoutSubmitMessage("plugin_pro", "year");
+    expect(pro).toContain("Living Budget for WordPress Pro");
+    expect(pro).toContain("$99.00 per site per year");
+    expect(pro).toContain("30-day trial");
+    expect(pro).not.toMatch(/[\u2013\u2014]/);
+    expect(() => checkoutSubmitMessage("plugin_pro", "month")).not.toThrow();
+    expect(checkoutSubmitMessage("plugin_pro", "month")).toContain("$99.00");
+  });
 });

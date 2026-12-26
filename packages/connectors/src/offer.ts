@@ -133,13 +133,22 @@ export function trialRenewalSentence(plan: PublicPlan, billing: PublicBilling): 
   return `After ${TRIAL_PERIOD_DAYS} days, ${plan.name} renews at ${price} unless you cancel. Cancel anytime.`;
 }
 
+/** Checkout name for each paid plan. The Pro plugin is not one of the public plans. */
+const CHECKOUT_PLAN_NAMES: Record<PaidPlan, string> = {
+  personal_paid: "Personal",
+  business_paid: "Business Single Entity",
+  business_multi: "Business Multi-Entity",
+  plugin_pro: "Living Budget for WordPress Pro",
+};
+
 export function checkoutSubmitMessage(plan: PaidPlan, interval: Interval): string {
-  const spec = basePrice(plan, interval);
-  const pub = PUBLIC_PLANS.find((p) => p.paidPlan === plan)!;
-  const cadence = interval === "year" ? "year" : "month";
+  // The Pro plugin is annual only, so a monthly request still quotes the yearly price.
+  const spec = basePrice(plan, interval) ?? basePrice(plan, "year");
+  const name = CHECKOUT_PLAN_NAMES[plan] ?? PUBLIC_PLANS.find((p) => p.paidPlan === plan)?.name ?? "Living Budget";
+  const cadence = plan === "plugin_pro" ? "site per year" : interval === "year" ? "year" : "month";
   return (
     `Your card is saved today. You will not be charged during the ${TRIAL_PERIOD_DAYS}-day trial. ` +
-    `After ${TRIAL_PERIOD_DAYS} days, ${pub.name} renews at ${usd(spec.amountCents)} per ${cadence} unless you cancel. ` +
+    `After ${TRIAL_PERIOD_DAYS} days, ${name} renews at ${usd(spec.amountCents)} per ${cadence} unless you cancel. ` +
     `Cancel anytime from Plan and billing.`
   );
 }
