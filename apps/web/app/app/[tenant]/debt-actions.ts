@@ -9,6 +9,7 @@ import {
   parseRate,
   removePlannedChange,
   saveDebtPlan,
+  setBusinessCash,
   setCashOnHand,
   updateDebt,
   updateDebtBalance,
@@ -54,7 +55,7 @@ function fields(f: FormData): DebtFields {
 }
 
 export async function saveNewDebt(tenant: string, f: FormData) {
-  await run(tenant, "debts", "Debt added. Its payment is in your plan and your bills.", (tx, c, today) => addDebt(tx, c, fields(f), today));
+  await run(tenant, "debts", "Debt added. Its payment is in your plan and your forecast.", (tx, c, today) => addDebt(tx, c, fields(f), today));
 }
 
 export async function saveDebt(tenant: string, f: FormData) {
@@ -71,13 +72,20 @@ export async function endDebt(tenant: string, f: FormData) {
 }
 
 export async function savePayoff(tenant: string, f: FormData) {
-  await run(tenant, "debts", "Payoff plan saved. The extra is in your budget.", (tx, c, today) =>
+  await run(tenant, "debts", "Payoff plan saved. The extra is in your plan.", (tx, c, today) =>
     saveDebtPlan(tx, c, { order: text(f, "order"), extraCents: text(f, "extra").trim() ? cents(f, "extra", "the extra") : 0n }, today),
   );
 }
 
 export async function saveCash(tenant: string, f: FormData) {
   await run(tenant, "forecast", "Cash updated.", (tx, c, today) => setCashOnHand(tx, c, cents(f, "cash", "the cash you have today"), today));
+}
+
+export async function saveBusinessCash(tenant: string, f: FormData) {
+  await run(tenant, "forecast", "Cash updated.", (tx, c, today) => {
+    const owed = (k: string, what: string) => (text(f, k).trim() ? cents(f, k, what) : undefined);
+    return setBusinessCash(tx, c, { cashCents: cents(f, "cash", "the cash you have today"), receivableCents: owed("receivable", "what customers owe you"), payableCents: owed("payable", "what you owe vendors") }, today);
+  });
 }
 
 export async function saveChange(tenant: string, f: FormData) {

@@ -1,10 +1,27 @@
-type Row = Record<string, unknown>;
+import type { setupState } from "@livingbudget/core";
 import { addBusinessBudget } from "./actions";
 
-export function BusinessHome({ tenant, budgets, entities }: { tenant: string; budgets: readonly Row[]; entities: readonly Row[] }) {
+type Row = Record<string, unknown>;
+
+/** `setup` is null for people who cannot run it. */
+export function BusinessHome({ tenant, budgets, entities, setup }: { tenant: string; budgets: readonly Row[]; entities: readonly Row[]; setup: Awaited<ReturnType<typeof setupState>> | null }) {
   const year = new Date().getFullYear();
   return (
     <>
+      {setup && setup !== "done" ? (
+        <div className="card">
+          <h2 style={{ marginTop: 0 }}>{setup === "open" ? "Pick up where you left off" : "Set up your plan, step by step"}</h2>
+          <p>
+            {setup === "open"
+              ? "Your answers are saved. Nothing changes in your plan until you finish."
+              : "Start with where the business is and what you want. In about 20 minutes you have a plan that pays you, a cash forecast and a payoff plan for any debt."}
+          </p>
+          <a className="btn-open-budget" href={`/app/${tenant}/setup`}>
+            {setup === "open" ? "Continue setup" : "Start setup"}
+          </a>
+          {budgets.length === 0 ? <p className="muted">Rather do it by hand? Everything you need is below.</p> : null}
+        </div>
+      ) : null}
       <h2>Plans</h2>
       {budgets.length === 0 ? <p className="muted">No plan yet. Start one below, then load your books.</p> : null}
       {budgets.map((b) => (
@@ -12,6 +29,15 @@ export function BusinessHome({ tenant, budgets, entities }: { tenant: string; bu
           <a href={`/app/${tenant}/plan/${b.id}`}>{b.name as string}</a> <span className="muted">{b.entity as string}</span>
         </div>
       ))}
+      <p>
+        <a href={`/app/${tenant}/forecast`}>Cash forecast</a> · <a href={`/app/${tenant}/debts`}>Debts</a> · <a href={`/app/${tenant}/goals`}>Goals</a>
+        {setup === "done" ? (
+          <>
+            {" "}
+            · <a href={`/app/${tenant}/setup`}>Go through setup again</a>
+          </>
+        ) : null}
+      </p>
       <p>
         {entities.length ? (
           <>

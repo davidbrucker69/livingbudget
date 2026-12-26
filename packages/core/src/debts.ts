@@ -22,7 +22,7 @@ import { createCategory, setCommitmentLock } from "./setup.js";
 // for its required payment, so the plan, reminders and checkups treat it like any other bill.
 // Living Budget only plans: it never contacts a lender or moves money.
 
-export const DEBT_KINDS = ["credit_card", "car", "student", "medical", "personal_loan", "mortgage", "tax", "other"] as const;
+export const DEBT_KINDS = ["credit_card", "car", "student", "medical", "personal_loan", "mortgage", "tax", "other", "business_loan", "line_of_credit", "equipment", "cash_advance", "vendor"] as const;
 export type DebtKind = (typeof DEBT_KINDS)[number];
 export const EXTRA_CATEGORY = "Extra debt payment";
 export const isPayoffOrder = (v: unknown): v is PayoffOrder => v === "smallest" || v === "highest_rate";

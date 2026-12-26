@@ -1,15 +1,16 @@
 import type { Tx } from "@livingbudget/db";
-import { addMonths, goalPace, monthOf, realityCheck, runPayoff, type Month, type RealityResult } from "@livingbudget/engine";
+import { realityCheck, type RealityResult } from "@livingbudget/engine";
 import { requireEdit, type Caller } from "./access.js";
 import { audit, track } from "./audit.js";
 import { addBill, isFrequency, listBills, stopBill, updateBill } from "./bills.js";
-import { addDebt, cleanDebt, closeDebt, debtPlan, EXTRA_CATEGORY, ensureCategory, isPayoffOrder, listDebts, payoffStart, saveDebtPlan, updateDebt } from "./debts.js";
+import { EXTRA_CATEGORY, ensureCategory } from "./debts.js";
 import { badInput, notFound } from "./errors.js";
-import { addPlannedChange, cashOnHand, cleanChange, listIncomeSources, listPlannedChanges, plansOver, removePlannedChange, setCashOnHand } from "./forecast.js";
-import { closeGoal, createGoal, listGoals, scheduleGoal, updateGoal } from "./goals.js";
-import { activateBudget, checkAmount, monthlyEquivalent, openBudgets, setPlansFrom } from "./plans.js";
+import { addPlannedChange, cashOnHand, listIncomeSources, plansOver, setCashOnHand } from "./forecast.js";
+import { listGoals } from "./goals.js";
+import { activateBudget, monthlyEquivalent, openBudgets, setPlansFrom } from "./plans.js";
 import { createPersonalBudget, setCommitmentLock } from "./setup.js";
 import { setScheduledCheckups } from "./schedule.js";
+import { big, cents, checkRunDay, cleanChanges, cleanDebts, cleanGoals, gone, isDate, moveGoal, noTwice, paceGoals, refs, rows, sharedAnswers, staleChoice, title, writeChanges, writeDebts, writeGoals, type SetupChange, type SetupDebt, type SetupGoal } from "./setup-shared.js";
 import { myNoticePrefs, setNoticePref } from "./alerts.js";
 
 // The guided setup. A person's answers are kept as their own draft, one step at a time, and
@@ -21,8 +22,6 @@ export const SITUATIONS = ["scratch", "short", "debt", "behind", "savings", "var
 export type Situation = (typeof SITUATIONS)[number];
 export const SETUP_STEPS = ["situation", "goals", "income", "bills", "spending", "personal", "debts", "changes", "check", "settings", "review"] as const;
 export type SetupStep = (typeof SETUP_STEPS)[number];
-export const MAX_GOALS = 3;
-const MAX_ROWS = 40;
 export const PERSONAL_LINE = "Money for you";
 
 /** Suggested names only. A person keeps, renames or removes each one and types every amount. */
@@ -39,13 +38,9 @@ export const STARTER_SPENDING: readonly { name: string; flexible: boolean }[] = 
 
 // Amounts in answers are cents as text, so the JSON is exact. `ref` is the row an answer came
 // from when the person runs setup again.
-export interface SetupGoal { key: string; ref: string | null; kind: "savings" | "debt" | "steady"; name: string; why: string; target: string; date: string; saved: string }
 export interface SetupIncome { ref: string | null; name: string; amount: string; frequency: string; nextOn: string; varies: boolean; usual: string; best: string }
 export interface SetupBill { ref: string | null; name: string; amount: string; frequency: string; nextOn: string; locked: boolean; paidBy: string; /** One payment is owed from before; it counts today in the forecast. */ late?: boolean }
 export interface SetupSpending { name: string; amount: string; flexible: boolean }
-export interface SetupDebt { ref: string | null; name: string; kind: string; balance: string; rate: number; minimum: string; dueOn: string; pastDue: boolean }
-export interface SetupChange { ref: string | null; name: string; amount: string; startsOn: string; endsOn: string; once: boolean }
-
 export interface SetupAnswers {
   situations: Situation[];
   goals: SetupGoal[];
@@ -90,44 +85,14 @@ export const emptyAnswers = (): SetupAnswers => ({
 /** The steps this person sees: "What is changing" shows only when they said something is. */
 export const stepsFor = (a: SetupAnswers): SetupStep[] => SETUP_STEPS.filter((s) => s !== "changes" || a.situations.includes("change") || a.changes.length > 0);
 
-const big = (v: string | null) => BigInt(v || "0");
-const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
-function cents(v: string, message: string, min = 0n): bigint {
-  if (!/^\d{1,12}$/.test(v)) throw badInput(message);
-  const n = BigInt(v);
-  checkAmount(n);
-  if (n < min) throw badInput(message);
-  return n;
-}
-function title(v: string, what: string): string {
-  const n = v.trim();
-  if (n.length < 1 || n.length > 60) throw badInput(`Give ${what} a name of 1 to 60 characters.`);
-  return n;
-}
-
 /** Check one step's answers and return them clean. Every step is checked again at the end. */
 export function cleanStep(step: SetupStep, a: SetupAnswers, today: string): SetupAnswers {
-  const rows = <T>(xs: T[]) => {
-    if (xs.length > MAX_ROWS) throw badInput(`Use ${MAX_ROWS} rows or fewer.`);
-    return xs;
-  };
   const out = { ...a };
   if (step === "situation") {
     out.situations = SITUATIONS.filter((s) => a.situations.includes(s));
     if (!out.situations.length) throw badInput("Pick at least one, so we ask the right questions.");
   } else if (step === "goals") {
-    if (a.goals.length > MAX_GOALS) throw badInput(`Start with ${MAX_GOALS} goals or fewer. You can add more later.`);
-    out.goals = a.goals.map((g) => {
-      const why = g.why.trim();
-      if (why.length > 300) throw badInput("Keep each reason to 300 characters or fewer.");
-      if (g.kind !== "savings") return { ...g, ref: null, name: g.kind === "debt" ? "Pay off debt" : "Get through the month", why, target: "0", date: "", saved: "0" };
-      const name = title(g.name, "each savings goal");
-      cents(g.target, `Enter how much you want to save for ${name}.`, 1n);
-      cents(g.saved || "0", `Enter what you have saved for ${name} so far, or leave it blank.`);
-      if (!isDate(g.date) || g.date < today) throw badInput(`Pick a date from today on for ${name}.`);
-      return { ...g, name, why, saved: g.saved || "0" };
-    });
-    for (const k of ["debt", "steady"]) if (out.goals.filter((g) => g.kind === k).length > 1) throw badInput("Pick each kind of goal once, apart from savings.");
+    out.goals = cleanGoals(a.goals, today);
   } else if (step === "income") {
     out.incomes = rows(a.incomes).map((s) => {
       const name = title(s.name, "each kind of pay");
@@ -165,26 +130,14 @@ export function cleanStep(step: SetupStep, a: SetupAnswers, today: string): Setu
     if (a.personal === null) throw badInput("Choose an amount for yourself, even a small one.");
     cents(a.personal, "Enter an amount, like 60.00.");
   } else if (step === "debts") {
-    out.debts = rows(a.debts).map((d) => {
-      const v = cleanDebt({ name: d.name, kind: d.kind, balanceCents: big(d.balance), rateMilliPct: d.rate, minimumCents: big(d.minimum), dueOn: d.dueOn, pastDue: d.pastDue });
-      if (!d.ref && d.dueOn < today) throw badInput(`That due date for ${v.name} has passed. Pick the next one, and tick past due if you missed the last.`);
-      return { ...d, name: v.name };
-    });
-    if (!isPayoffOrder(a.order)) throw badInput("Pick which debt to pay first.");
-    cents(a.extra || "0", "Enter the extra you could put toward debt, or leave it blank.");
-    out.extra = out.debts.length ? a.extra || "0" : "0";
+    Object.assign(out, cleanDebts(a, today));
   } else if (step === "changes") {
-    out.changes = rows(a.changes).map((x) => ({ ...x, name: cleanChange({ name: x.name, amountCents: BigInt(x.amount), startsOn: x.startsOn, endsOn: x.endsOn || null, once: x.once }).name }));
+    out.changes = cleanChanges(a.changes);
   } else if (step === "settings") {
-    if (!Number.isInteger(a.runDay) || a.runDay < 1 || a.runDay > 28) throw badInput("Pick a day from 1 to 28.");
+    checkRunDay(a.runDay);
   }
   // One name, one line: each of these becomes its own category in the budget.
-  const seen = new Set<string>();
-  for (const n of [...out.goals.filter((g) => g.kind === "savings"), ...out.incomes, ...out.bills, ...out.spending, ...out.debts].map((x) => x.name).concat(PERSONAL_LINE, EXTRA_CATEGORY)) {
-    const k = n.trim().toLowerCase();
-    if (seen.has(k)) throw badInput(`${n} is used twice. Give each line its own name.`);
-    seen.add(k);
-  }
+  noTwice([...out.goals.filter((g) => g.kind === "savings"), ...out.incomes, ...out.bills, ...out.spending, ...out.debts].map((x) => x.name).concat(PERSONAL_LINE, EXTRA_CATEGORY));
   return out;
 }
 
@@ -239,15 +192,9 @@ async function answersFromBudget(tx: Tx, c: Caller, today: string): Promise<Setu
   const cats = await tx`SELECT id, name, kind, flexible FROM categories WHERE active ORDER BY created_at, name`;
   const sources = await listIncomeSources(tx);
   const bills = (await listBills(tx, today)).filter((b) => !b.debtId);
-  const debts = await listDebts(tx);
-  const goals = (await listGoals(tx, today)).filter((g) => g.status === "active").slice(0, MAX_GOALS);
-  const changes = (await listPlannedChanges(tx)).filter((x) => x.once ? x.startsOn >= today : !x.endsOn || x.endsOn >= today);
-  const whys = await myWhys(tx, c);
-  const saved = await debtPlan(tx);
   const cash = await cashOnHand(tx);
 
-  a.goals = goals.map((g) => ({ key: g.id, ref: g.id, kind: "savings", name: g.name, why: whys.find((w) => w.goalId === g.id)?.why ?? "", target: String(g.targetCents), date: g.targetDate ?? "", saved: String(g.savedCents > 0n ? g.savedCents : 0n) }));
-  for (const w of whys) if (w.kind !== "savings" && a.goals.length < MAX_GOALS) a.goals.push({ key: w.kind, ref: null, kind: w.kind, name: "", why: w.why, target: "0", date: "", saved: "0" });
+  Object.assign(a, await sharedAnswers(tx, c, today));
   a.incomes = sources.map((s) => ({ ref: s.id, name: s.name, amount: String(s.amountCents), frequency: s.frequency, nextOn: s.nextOn ?? "", varies: s.varies, usual: s.usualCents === null ? "" : String(s.usualCents), best: s.bestCents === null ? "" : String(s.bestCents) }));
   const paid = new Set(sources.map((s) => s.categoryId));
   for (const x of cats) if (x.kind === "income" && !paid.has(x.id as string) && plan(x.id as string) > 0n) a.incomes.push({ ref: null, name: x.name as string, amount: String(plan(x.id as string)), frequency: "monthly", nextOn: "", varies: false, usual: "", best: "" });
@@ -260,10 +207,6 @@ async function answersFromBudget(tx: Tx, c: Caller, today: string): Promise<Setu
     if ((x.name as string).toLowerCase() === PERSONAL_LINE.toLowerCase()) a.personal = String(plan(id));
     else a.spending.push({ name: x.name as string, amount: String(plan(id)), flexible: x.flexible as boolean });
   }
-  a.debts = debts.map((d) => ({ ref: d.id, name: d.name, kind: d.kind, balance: String(d.balanceCents), rate: d.rateMilliPct, minimum: String(d.minimumCents), dueOn: d.dueOn, pastDue: d.pastDue }));
-  a.order = saved?.order ?? "smallest";
-  a.extra = String(saved?.extraCents ?? 0n);
-  a.changes = changes.map((x) => ({ ref: x.id, name: x.name, amount: String(x.amountCents), startsOn: x.startsOn, endsOn: x.endsOn ?? "", once: x.once }));
   // Cash moves every day, so only today's figure carries over.
   a.cash = cash && cash.on === today ? String(cash.amountCents) : null;
   if (budget) {
@@ -274,7 +217,6 @@ async function answersFromBudget(tx: Tx, c: Caller, today: string): Promise<Setu
     }
     a.reminders = (await myNoticePrefs(tx, c)).bill_reminders;
   }
-  const refs = (xs: { ref: string | null }[]) => xs.map((x) => x.ref).filter((x): x is string => !!x);
   a.had = { incomes: refs(a.incomes), bills: refs(a.bills), debts: refs(a.debts), goals: refs(a.goals), changes: refs(a.changes), spending: a.spending.map((s) => s.name) };
   return a;
 }
@@ -311,8 +253,8 @@ export async function setupTotals(tx: Tx, a: SetupAnswers, today: string): Promi
   const billsCents = total(a.bills.map(billMonthly));
   const debtMinimumsCents = total(a.debts.map((d) => big(d.minimum)));
   const personalCents = big(a.personal);
-  const savings = a.goals.filter((g) => g.kind === "savings");
-  const paced = savings.map((g) => ({ g, p: goalPace({ targetCents: big(g.target), savedCents: big(g.saved), today, targetDate: g.date, recentMonthlyCents: [] }) }));
+  const paced = paceGoals(a.goals, today);
+  const savings = paced.map((x) => x.g);
   // Savings already in the plan that this setup does not list, such as a fourth goal.
   const { budget, planned } = await plansOver(tx, [planMonth(today)]);
   let otherCents = 0n;
@@ -345,12 +287,6 @@ export async function setupTotals(tx: Tx, a: SetupAnswers, today: string): Promi
   };
 }
 
-/** The last day of a month so many months after today's, which is how a goal's months are counted. */
-export function dateAfterMonths(today: string, months: number): string {
-  const m = addMonths(monthOf(today), months);
-  return `${m}-${String(new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0)).getUTCDate()).padStart(2, "0")}`;
-}
-
 export type SetupFix = { how: "later" | "smaller"; goal: string } | { how: "extra" } | { how: "trims" } | { how: "keep" };
 
 /** Take one of the reality check's options. The amount is worked out again here, never sent in. */
@@ -361,36 +297,13 @@ export async function applySetupFix(tx: Tx, c: Caller, fix: SetupFix, today: str
   const save = (step: SetupStep, patch: Partial<SetupAnswers>) => saveSetupStep(tx, c, step, patch, today, "check");
   if (fix.how === "keep") return void (await save("check", { keepAnyway: true }));
   const { reality } = await setupTotals(tx, a, today);
-  const stale = badInput("Your numbers have changed. Look at the choices again.");
-  if (reality.fits) throw stale;
+  if (reality.fits) throw staleChoice();
   if (fix.how === "extra") return void (await save("debts", { extra: String(reality.extraThatFitsCents) }));
   if (fix.how === "trims") {
-    if (!reality.trims.length) throw stale;
+    if (!reality.trims.length) throw staleChoice();
     return void (await save("spending", { spending: a.spending.map((s) => ({ ...s, amount: String(reality.trims.find((t) => t.id === s.name)?.toCents ?? s.amount) })) }));
   }
-  const { goal } = fix;
-  const option = reality.options.find((o) => o.id === goal);
-  const change = (g: SetupGoal): SetupGoal => {
-    if (g.key !== goal) return g;
-    if (fix.how === "later" && option?.laterMonths) return { ...g, date: dateAfterMonths(today, option.laterMonths) };
-    if (fix.how === "smaller" && option?.smallerRemainingCents) return { ...g, target: String(big(g.saved) + option.smallerRemainingCents) };
-    throw stale;
-  };
-  await save("goals", { goals: a.goals.map(change) });
-}
-
-/**
- * The debt-free month from the answers so far, and with the paid plan the interest it saves next
- * to paying only the minimums. Null without debts.
- */
-export function setupPayoff(c: Caller, a: SetupAnswers, today: string): { payoffMonth: Month | null; interestSavedCents: bigint | null } | null {
-  if (!a.debts.length) return null;
-  const debts = a.debts.map((d, i) => ({ id: String(i), name: d.name, balanceCents: big(d.balance), rateMilliPct: d.rate, minimumCents: big(d.minimum) }));
-  const base = { debts, order: a.order, startMonth: payoffStart(today) };
-  const plan = runPayoff({ ...base, extraCents: big(a.extra) });
-  const least = runPayoff({ ...base, extraCents: 0n, rollOver: false });
-  const both = c.features.has("payoff_forecast") && plan.interestCents !== null && least.interestCents !== null;
-  return { payoffMonth: plan.payoffMonth, interestSavedCents: both ? least.interestCents! - plan.interestCents! : null };
+  await save("goals", { goals: moveGoal(a.goals, fix.goal, fix.how, reality, today) });
 }
 
 /** Write the whole setup into the budget, all or nothing. Returns the budget it belongs to. */
@@ -412,7 +325,6 @@ export async function finishSetup(tx: Tx, c: Caller, today: string): Promise<{ b
     const year = Number(from.slice(0, 4));
     await activateBudget(tx, c, await createPersonalBudget(tx, c, { year, name: `Budget ${year}`, plans: carry }));
   }
-  const gone = (had: string[], now: { ref: string | null }[]) => had.filter((id) => !now.some((x) => x.ref === id));
   const plans: { categoryId: string; cents: bigint }[] = [];
 
   // Pay.
@@ -499,50 +411,12 @@ export async function finishSetup(tx: Tx, c: Caller, today: string): Promise<{ b
   }
   plans.push({ categoryId: await ensureCategory(tx, c, { name: PERSONAL_LINE, kind: "variable", flexible: false }), cents: big(a.personal) });
 
-  // Goals, each with its reason. A reason is only ever shown to the person who wrote it.
-  const goals = await listGoals(tx, today);
-  for (const id of gone(a.had.goals, a.goals)) {
-    const g = goals.find((x) => x.id === id && x.status === "active");
-    if (!g) continue;
-    await closeGoal(tx, c, id, "stopped");
-    plans.push({ categoryId: g.categoryId, cents: 0n });
-  }
-  await tx`UPDATE goal_whys SET active = false WHERE user_id = ${c.userId} AND active`;
-  for (const g of a.goals) {
-    let goalId: string | null = null;
-    if (g.kind === "savings") {
-      const old = g.ref ? goals.find((x) => x.id === g.ref && x.status === "active") : undefined;
-      if (old) {
-        goalId = old.id;
-        // "Saved so far" includes what was put in since the goal began, so only the difference moves its start.
-        const start = old.startSavedCents + big(g.saved) - old.savedCents;
-        if (start < 0n) throw badInput(`${g.name} already has more than that recorded. Change it on the Goals page.`);
-        await updateGoal(tx, c, old.id, { name: g.name, targetCents: big(g.target), targetDate: g.date, alreadySavedCents: start }, today);
-      } else {
-        const cat = await named(g.name);
-        goalId = await createGoal(tx, c, { name: g.name, targetCents: big(g.target), targetDate: g.date, alreadySavedCents: big(g.saved), categoryId: cat && (cat.kind === "goal" || cat.kind === "savings") ? cat.id : null }, today);
-      }
-      const row = (await listGoals(tx, today)).find((x) => x.id === goalId)!;
-      const monthly = row.pace.monthlyNeededCents ?? 0n;
-      if (monthly > 0n && !row.schedule?.locked) await scheduleGoal(tx, c, goalId, today);
-      plans.push({ categoryId: row.categoryId, cents: monthly });
-    }
-    if (g.why) await tx`INSERT INTO goal_whys (tenant_id, user_id, kind, goal_id, why) VALUES (${c.tenantId}, ${c.userId}, ${g.kind}, ${goalId}, ${g.why})`;
-  }
+  plans.push(...(await writeGoals(tx, c, a, today)));
   await setPlansFrom(tx, c, from, plans);
 
-  // Debts, then the payoff choice, which adds its own line to the plan.
-  for (const id of gone(a.had.debts, a.debts)) if ((await listDebts(tx)).some((d) => d.id === id)) await closeDebt(tx, c, id, "stopped", today);
-  for (const d of a.debts) {
-    const f = { name: d.name, kind: d.kind, balanceCents: big(d.balance), rateMilliPct: d.rate, minimumCents: big(d.minimum), dueOn: d.dueOn, pastDue: d.pastDue };
-    if (d.ref && a.had.debts.includes(d.ref)) await updateDebt(tx, c, d.ref, f, today);
-    else await addDebt(tx, c, f, today);
-  }
-  if (a.debts.length || (await debtPlan(tx))) await saveDebtPlan(tx, c, { order: a.order, extraCents: big(a.extra) }, today);
-
-  // Dated changes ahead: simplest is to replace the ones this run listed.
-  for (const id of a.had.changes) if ((await listPlannedChanges(tx)).some((x) => x.id === id)) await removePlannedChange(tx, c, id);
-  for (const x of a.changes) await addPlannedChange(tx, c, { name: x.name, amountCents: BigInt(x.amount), startsOn: x.startsOn, endsOn: x.endsOn || null, once: x.once });
+  // Debts, then the payoff choice, which adds its own line to the plan; then what is ahead.
+  await writeDebts(tx, c, a, today);
+  await writeChanges(tx, c, a);
 
   // A payment missed before setup is owed now, on top of the next one.
   for (const b of a.bills) if (b.late) await addPlannedChange(tx, c, { name: `Past due: ${b.name}`.slice(0, 60).trim(), amountCents: -big(b.amount), startsOn: today, once: true });
@@ -555,21 +429,6 @@ export async function finishSetup(tx: Tx, c: Caller, today: string): Promise<{ b
   await audit(tx, c, "setup.finish", { type: "budget", id: budget.id }, null, { situations: a.situations, fits: totals.reality.fits });
   await track(tx, c, "setup.finished", { outcome: totals.reality.fits ? "fits" : "kept" });
   return { budgetId: budget.id };
-}
-
-export interface MyWhy {
-  kind: "savings" | "debt" | "steady";
-  goalId: string | null;
-  goal: string | null;
-  why: string;
-}
-
-/** The caller's own reasons. Row level security hides everyone else's. */
-export async function myWhys(tx: Tx, c: Caller): Promise<MyWhy[]> {
-  if (!c.userId || c.assistant || c.site) return [];
-  const rows = await tx`SELECT w.kind, w.goal_id, w.why, g.name FROM goal_whys w LEFT JOIN savings_goals g ON g.id = w.goal_id
-    WHERE w.user_id = ${c.userId} AND w.active AND (g.id IS NULL OR g.status = 'active') ORDER BY w.created_at, w.id`;
-  return rows.map((r) => ({ kind: r.kind as MyWhy["kind"], goalId: (r.goal_id as string | null) ?? null, goal: (r.name as string | null) ?? null, why: r.why as string }));
 }
 
 /** Bills marked past due the last time this person finished setup. */

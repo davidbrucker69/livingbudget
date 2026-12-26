@@ -1,4 +1,4 @@
-import { listCheckups, loadBudget } from "@livingbudget/core";
+import { businessNumbers, businessTotals, listCheckups, loadBudget } from "@livingbudget/core";
 import { monthLabel } from "@livingbudget/engine";
 import { businessCheckup, businessDecide } from "../../actions";
 import { ErrorNote } from "@/lib/error";
@@ -16,6 +16,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
     budget: await loadBudget(tx, id, "business"),
     timezone: (await tx`SELECT timezone FROM tenants`)[0]!.timezone as string,
     checkups: await listCheckups(tx, id),
+    numbers: await businessNumbers(tx, id),
     divisions: await tx`SELECT name, forecast_sales_cents FROM budget_divisions WHERE budget_id = ${id} AND active ORDER BY position, id`,
     inputs: (await tx`SELECT pricing_adjustment_cents FROM business_budget_inputs WHERE budget_id = ${id}`)[0],
     lines: await tx`SELECT l.id, l.name, l.kind, l.amount_cents, string_agg(a.name, ', ' ORDER BY a.name) AS accounts
@@ -29,6 +30,8 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   const sales = data.divisions.reduce((t, d) => t + ((d.forecast_sales_cents as bigint | null) ?? 0n), 0n) + ((data.inputs?.pricing_adjustment_cents as bigint | null) ?? 0n);
   const overhead = data.lines.reduce((t, l) => t + (l.amount_cents as bigint), 0n);
   const canEdit = ["owner", "co_owner", "editor"].includes(data.caller.role);
+  // A plan from the guided setup knows its job costs and crew, so its profit can be shown.
+  const totals = data.numbers ? businessTotals(data.numbers) : null;
   return (
     <>
       <h1>{data.budget.name}</h1>
@@ -76,6 +79,39 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
           </tbody>
         </table>
       </div>
+
+      {totals ? (
+        <>
+          <h2>Profit for the year</h2>
+          <div className="card">
+            <table>
+              <tbody>
+                {(
+                  [
+                    ["Sales", totals.salesCents],
+                    ["Job costs", -totals.jobCostsCents],
+                    ["Payroll", -totals.crewCents],
+                    ["Overhead", -totals.overheadCents],
+                    ["Your pay", -totals.ownerCents],
+                  ] as const
+                ).map(([name, v]) => (
+                  <tr key={name}>
+                    <td>{name}</td>
+                    <td className="num">{usd(v)}</td>
+                  </tr>
+                ))}
+                <tr>
+                  <th>Profit{totals.marginPercent ? ` (${totals.marginPercent}% of sales)` : ""}</th>
+                  <th className="num">{usd(totals.profitCents)}</th>
+                </tr>
+              </tbody>
+            </table>
+            <p className="muted">
+              Before income taxes and debt payments. See when the money moves in your <a href={`/app/${tenant}/forecast`}>cash forecast</a>.
+            </p>
+          </div>
+        </>
+      ) : null}
 
       {canEdit ? (
         <>

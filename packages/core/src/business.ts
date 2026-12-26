@@ -231,6 +231,21 @@ export async function acceptBusinessProposal(tx: Tx, c: Caller, proposalId: stri
   return { status, versionNo };
 }
 
+/** A company by name, or a new one. */
+export async function ensureCompany(tx: Tx, c: Caller, name: string): Promise<string> {
+  requireFeature(c, "business_budget");
+  requireEdit(c);
+  const entityName = name.trim();
+  if (entityName.length < 1 || entityName.length > 120) throw badInput("Name the company.");
+  const [e] = await tx`SELECT id FROM legal_entities WHERE active AND lower(name) = lower(${entityName})`;
+  if (e) return e.id as string;
+  const [count] = await tx`SELECT count(*)::int AS n FROM legal_entities WHERE active`;
+  // Gap default: Business covers one company; more than one is Multi-Entity.
+  if (Number(count!.n) >= 1) requireFeature(c, "multi_entity");
+  const [made] = await tx`INSERT INTO legal_entities (tenant_id, name) VALUES (${c.tenantId}, ${entityName}) RETURNING id`;
+  return made!.id as string;
+}
+
 /** A business budget for a year: its company (legal entity), the kinds of work with their planned sales, active. */
 export async function createBusinessBudget(
   tx: Tx,
@@ -239,20 +254,11 @@ export async function createBusinessBudget(
 ) {
   requireFeature(c, "business_budget");
   requireEdit(c);
-  const entityName = input.entityName.trim();
-  if (entityName.length < 1 || entityName.length > 120) throw badInput("Name the company.");
   if (!Number.isInteger(input.year) || input.year < 2000 || input.year > 2200) throw badInput("Pick a year.");
   const divisions = input.divisions.filter((d) => d.name.trim());
   if (divisions.length === 0) throw badInput("Add at least one kind of work.");
   for (const d of divisions) checkAmount(d.salesCents);
-  let [e] = await tx`SELECT id FROM legal_entities WHERE active AND lower(name) = lower(${entityName})`;
-  if (!e) {
-    const [count] = await tx`SELECT count(*)::int AS n FROM legal_entities WHERE active`;
-    // Gap default: Business covers one company; more than one is Multi-Entity.
-    if (Number(count!.n) >= 1) requireFeature(c, "multi_entity");
-    [e] = await tx`INSERT INTO legal_entities (tenant_id, name) VALUES (${c.tenantId}, ${entityName}) RETURNING id`;
-  }
-  const entityId = e!.id as string;
+  const entityId = await ensureCompany(tx, c, input.entityName);
   const [b] = await tx`INSERT INTO budgets (tenant_id, mode, entity_id, budget_year, name, status, activated_at, created_by)
     VALUES (${c.tenantId}, 'business', ${entityId}, ${input.year}, ${`Plan ${input.year}`}, 'active', now(), ${c.userId}) RETURNING id`;
   const budgetId = b!.id as string;
