@@ -2,7 +2,7 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { ADMIN_SESSION_SECONDS, LbError, adminEmails, adminSendPasswordReset, countAdminCodeRequest, endAdmin, finishAdminEmailCode, newAdminBrowserToken, sendCampaign, sendCampaignTest, startAdminEmailCode } from "@livingbudget/core";
+import { ADMIN_SESSION_SECONDS, LbError, adminEmails, adminSendPasswordReset, countAdminCodeRequest, endAdmin, finishAdminEmailCode, newAdminBrowserToken, sendCampaign, sendCampaignTest, setAdminGoal, startAdminEmailCode } from "@livingbudget/core";
 import { ADMIN_BROWSER_COOKIE, ADMIN_COOKIE, adminCtx, safeAdminNext } from "@/lib/admin";
 import { sql } from "@/lib/server";
 import { appUrl, mailer } from "@/lib/services";
@@ -70,6 +70,20 @@ export async function adminPasswordResetAction(userId: string) {
       ? say(path, "note", "Password reset email sent. The link works once, for one hour.")
       : say(path, "error", "No email went out. Email may be off, or this person already got five reset links in the last hour."),
   );
+}
+
+/** Set or clear the goal behind a dial, then open that dial again. */
+export async function setGoalAction(key: "monthly_income" | "signups", f: FormData) {
+  const ctx = await adminCtx();
+  const open = key === "signups" ? "signups" : "income";
+  let to = `/admin?open=${open}`;
+  try {
+    await setAdminGoal(ctx, key === "signups" ? "signups" : "monthly_income", String(f.get("goal") ?? "").slice(0, 40));
+  } catch (e) {
+    if (!(e instanceof LbError)) throw e;
+    to += `&error=${encodeURIComponent(e.message)}`;
+  }
+  redirect(to);
 }
 
 const CAMPAIGNS_PAGE = "/admin/campaigns";
