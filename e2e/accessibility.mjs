@@ -102,7 +102,8 @@ try {
   await page.check("text=I want to pay off debt");
   await page.click("text=Save and continue");
   await page.waitForURL(/step=goals/);
-  assert.match(await page.title(), /^Goals: set up your plan/);
+  // Next puts the new title in just after the address changes.
+  await page.waitForFunction(() => document.title.startsWith("Goals: set up your plan"));
   await page.goto(`${base}${home}/setup?step=bills`);
   await page.click("text=+ Rent or mortgage");
   await page.click("text=+ Electric");
