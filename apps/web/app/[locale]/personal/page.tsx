@@ -19,7 +19,7 @@ export default async function LocalePageView({ params }: Props) {
   const m = c.personal;
   const url = localeUrl(locale, PAGE);
   const business: boolean = false;
-  const trialHref = business ? "/signup?mode=business&plan=business" : "/signup?mode=personal&plan=personal";
+  const trialHref = "/signup?plan=free";
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -53,13 +53,13 @@ export default async function LocalePageView({ params }: Props) {
           <p className="about-lead loc-webapp">{c.home.webapp}</p>
           <div className="about-actions">
             <a href={trialHref} className="lp-btn-ink is-lg">
-              {c.ui.cta.trial}
+              {c.ui.cta.free}
             </a>
             <a href="/tools/budget-checkup" hrefLang="en" className="lp-btn-outline is-lg">
               {c.ui.cta.checkup}
             </a>
           </div>
-          <p className="loc-card-note">{c.ui.cta.cardNote}</p>
+          <p className="loc-card-note">{c.ui.cta.freeNote}</p>
         </div>
       </section>
 

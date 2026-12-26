@@ -31,7 +31,7 @@ export interface LocaleCopy {
     pricing: string;
     footer: { home: string; personal: string; business: string; answers: string; tools: string; mcp: string; signin: string; privacy: string; terms: string };
     tagline: string;
-    cta: { trial: string; checkup: string; mcp: string; answers: string; personal: string; business: string; cardNote: string };
+    cta: { trial: string; free: string; freeShort: string; freeNote: string; checkup: string; mcp: string; answers: string; personal: string; business: string; cardNote: string };
   };
   home: {
     title: string; description: string; kicker: string; h1: string; lead: string; webapp: string;
@@ -86,7 +86,10 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         "answers": "Lee las preguntas y respuestas",
         "personal": "Ver Living Budget Personal",
         "business": "Ver Living Budget para Empresas",
-        "cardNote": "Se requiere una tarjeta. Cancela cuando quieras."
+        "cardNote": "Se requiere una tarjeta. Cancela cuando quieras.",
+        "free": "Empieza gratis",
+        "freeShort": "Gratis",
+        "freeNote": "Sin tarjeta. Mejora tu plan cuando quieras."
       }
     },
     "home": {
@@ -309,7 +312,10 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         "answers": "Lire les questions et réponses",
         "personal": "Voir Living Budget Particuliers",
         "business": "Voir Living Budget Entreprises",
-        "cardNote": "Une carte est requise. Annulez à tout moment."
+        "cardNote": "Une carte est requise. Annulez à tout moment.",
+        "free": "Commencez gratuitement",
+        "freeShort": "Gratuit",
+        "freeNote": "Sans carte. Passez à une offre payante quand vous voulez."
       }
     },
     "home": {
@@ -532,7 +538,10 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         "answers": "Fragen und Antworten lesen",
         "personal": "Living Budget für Privathaushalte ansehen",
         "business": "Living Budget für Unternehmen ansehen",
-        "cardNote": "Eine Karte ist erforderlich. Jederzeit kündbar."
+        "cardNote": "Eine Karte ist erforderlich. Jederzeit kündbar.",
+        "free": "Kostenlos starten",
+        "freeShort": "Kostenlos",
+        "freeNote": "Keine Karte nötig. Sie können jederzeit upgraden."
       }
     },
     "home": {
@@ -755,7 +764,10 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         "answers": "Leia as perguntas e respostas",
         "personal": "Ver Living Budget Pessoal",
         "business": "Ver Living Budget para Empresas",
-        "cardNote": "É necessário um cartão. Cancele quando quiser."
+        "cardNote": "É necessário um cartão. Cancele quando quiser.",
+        "free": "Comece grátis",
+        "freeShort": "Grátis",
+        "freeNote": "Sem cartão. Mude para um plano pago quando quiser."
       }
     },
     "home": {

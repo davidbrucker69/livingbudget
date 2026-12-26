@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { VideoShareButton } from "@/app/components/landing/video-share-button";
 import { WerksLinkText } from "@/app/components/landing/werks-link-text";
-import { FREE_CTA } from "@/lib/offer";
+import { FREE_CTA, FREE_HREF, TRIAL_CTA, signupHref } from "@/lib/offer";
 import {
   ALL_VIDEOS,
   SITE_URL,
@@ -12,6 +12,14 @@ import {
   watchUrl,
   type LandingVideo,
 } from "@/lib/videos";
+
+/** Business starts with the trial; households and the shared videos point to Free. */
+function startHref(video: LandingVideo) {
+  return video.audience === "business" ? signupHref("business", "monthly") : FREE_HREF;
+}
+function StartLabel({ video }: { video: LandingVideo }) {
+  return video.audience === "business" ? <>{TRIAL_CTA}</> : <>{FREE_CTA}</>;
+}
 
 type WatchParams = { params: Promise<{ slug: string }> };
 
@@ -102,9 +110,9 @@ export default async function WatchPage({ params }: WatchParams) {
             <a href="/signin" className="lp-nav-link is-always">
               Sign in
             </a>
-            <a href="/signup" className="lp-btn-ink is-header">
-              <span className="lp-cta-full">{FREE_CTA}</span>
-              <span className="lp-cta-short">{FREE_CTA}</span>
+            <a href={startHref(video)} className="lp-btn-ink is-header">
+              <span className="lp-cta-full"><StartLabel video={video} /></span>
+              <span className="lp-cta-short"><StartLabel video={video} /></span>
             </a>
           </nav>
         </div>
@@ -126,11 +134,11 @@ export default async function WatchPage({ params }: WatchParams) {
               </video>
             </figure>
 
-            <div className="watch-actions" role="group" aria-label="Share this video or start a free trial">
+            <div className="watch-actions" role="group" aria-label="Share this video or get started">
               <VideoShareButton slug={video.slug} title={video.title} label="Share video" />
               <VideoShareButton slug={video.slug} title={video.title} label="Copy link" mode="copy" />
-              <a href="/signup" className="ed-btn-accept watch-cta">
-                {FREE_CTA}
+              <a href={startHref(video)} className="ed-btn-accept watch-cta">
+                <StartLabel video={video} />
               </a>
               {backLinks(video).map((link) => (
                 <a key={link.href} href={link.href} className="watch-back">
@@ -193,7 +201,7 @@ export default async function WatchPage({ params }: WatchParams) {
             <a href="/business">Business</a>
             <a href="/about">About</a>
             <a href="/signin">Sign in</a>
-            <a href="/signup">{FREE_CTA}</a>
+            <a href={startHref(video)}><StartLabel video={video} /></a>
             <a href="/help">Help</a>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>

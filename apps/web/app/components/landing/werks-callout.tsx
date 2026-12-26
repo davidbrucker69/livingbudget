@@ -2,7 +2,7 @@ import { WerksLinkText } from "./werks-link-text";
 
 export function WerksCallout() {
   return (
-    <aside className="ed-werks-callout" aria-label="Werks For You inclusion">
+    <div className="ed-werks-callout">
       <p className="ed-werks-kicker">
         <a href="https://werksforyou.com" target="_blank" rel="noopener noreferrer">
           Included free with Werks For You
@@ -17,6 +17,6 @@ export function WerksCallout() {
       <a href="https://werksforyou.com" className="ed-text-arrow" target="_blank" rel="noopener noreferrer">
         Open Werks For You
       </a>
-    </aside>
+    </div>
   );
 }
