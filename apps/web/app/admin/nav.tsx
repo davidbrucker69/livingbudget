@@ -4,6 +4,7 @@ const LINKS: [string, string][] = [
   ["/admin", "Overview"],
   ["/admin/users", "People"],
   ["/admin/workspaces", "Workspaces and billing"],
+  ["/admin/campaigns", "Campaign emails"],
   ["/admin/health", "System health"],
   ["/admin/audit", "Admin log"],
 ];

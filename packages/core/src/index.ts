@@ -30,3 +30,4 @@ export * from "./rules.js";
 export * from "./debts.js";
 export * from "./forecast.js";
 export * from "./setup-wizard.js";
+export * from "./campaigns.js";
