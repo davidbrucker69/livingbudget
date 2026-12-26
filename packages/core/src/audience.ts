@@ -7,7 +7,7 @@ import { MAILING_ADDRESS, oneLine } from "./email-blocks.js";
 import { badInput, notFound } from "./errors.js";
 
 // The email audience: everyone with an account plus the news list, with tags and segments
-// (migration 0029). Budget figures and transactions are never used to pick people.
+// (migration 0030). Budget figures and transactions are never used to pick people.
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -41,6 +41,8 @@ export interface Segment {
   id: string;
   name: string;
   rules: SegmentRules;
+  /** An unsent email or an automation goes to it, so it cannot be deleted. */
+  inUse: boolean;
 }
 
 /** What each rule may be set to. "days", "tag" and "email" are typed or picked. */
@@ -77,9 +79,11 @@ export function cleanRules(raw: unknown): SegmentRules {
   };
 }
 
+const segmentInUse = (tx: Tx) => tx`(EXISTS (SELECT 1 FROM emails e WHERE e.segment_id = g.id AND e.status <> 'sent') OR EXISTS (SELECT 1 FROM email_automations w WHERE w.segment_id = g.id))`;
+
 export async function segments(a: AdminCtx): Promise<Segment[]> {
-  const rows = await asAdmin(a, (tx) => tx`SELECT id, name, rules FROM email_segments ORDER BY lower(name), id`);
-  return rows.map((r) => ({ id: r.id as string, name: r.name as string, rules: r.rules as SegmentRules }));
+  const rows = await asAdmin(a, (tx) => tx`SELECT g.id, g.name, g.rules, ${segmentInUse(tx)} AS in_use FROM email_segments g ORDER BY lower(g.name), g.id`);
+  return rows.map((r) => ({ id: r.id as string, name: r.name as string, rules: r.rules as SegmentRules, inUse: r.in_use as boolean }));
 }
 
 export async function saveSegment(a: AdminCtx, id: string | null, name: string, raw: unknown): Promise<string> {
@@ -100,8 +104,7 @@ export async function saveSegment(a: AdminCtx, id: string | null, name: string, 
 export async function deleteSegments(a: AdminCtx, ids: readonly unknown[]): Promise<{ deleted: number; inUse: string[] }> {
   const want = cleanIds(ids);
   const out = await asAdmin(a, async (tx) => {
-    const used = await tx`SELECT g.id, g.name FROM email_segments g WHERE g.id = ANY (${want}) AND (
-      EXISTS (SELECT 1 FROM emails e WHERE e.segment_id = g.id AND e.status <> 'sent') OR EXISTS (SELECT 1 FROM email_automations w WHERE w.segment_id = g.id))`;
+    const used = await tx`SELECT g.id, g.name FROM email_segments g WHERE g.id = ANY (${want}) AND ${segmentInUse(tx)}`;
     const free = want.filter((i) => !used.some((u) => u.id === i));
     await tx`UPDATE emails SET segment_id = NULL WHERE segment_id = ANY (${free}) AND status = 'sent'`;
     const gone = await tx`DELETE FROM email_segments WHERE id = ANY (${free}) RETURNING id`;
@@ -146,6 +149,9 @@ export interface AudienceQuery {
   status?: string | null;
   tag?: string | null;
   segmentId?: string | null;
+  /** email, name, or when they joined. */
+  sort?: string;
+  desc?: boolean;
   limit?: number;
   offset?: number;
 }
@@ -153,7 +159,7 @@ export interface AudienceQuery {
 export async function audience(a: AdminCtx, q: AudienceQuery = {}): Promise<{ people: AudienceMember[]; total: number }> {
   // A tag filter and a segment are both rules; a segment wins when both are asked for.
   const rules = q.segmentId ? await rulesOf(a, q.segmentId) : q.tag ? { match: "all", rules: [{ field: "tag", op: "is", value: q.tag }] } : null;
-  const rows = await a.sql`SELECT * FROM lb_admin_news_people(${a.adminHash}, ${oneLine(q.search, 120) || null}, ${q.status || null}, ${rules ? a.sql.json(rules as never) : null}, ${q.limit ?? 50}, ${q.offset ?? 0})`;
+  const rows = await a.sql`SELECT * FROM lb_admin_news_people(${a.adminHash}, ${oneLine(q.search, 120) || null}, ${q.status || null}, ${rules ? a.sql.json(rules as never) : null}, ${q.sort ?? ""}, ${q.desc ?? true}, ${q.limit ?? 50}, ${q.offset ?? 0})`;
   return {
     total: num(rows[0]?.total),
     people: rows.map((r) => ({ id: r.member_id, kind: r.kind, email: r.email, name: r.name, joinedAt: new Date(r.joined_at), status: r.status, tags: r.tags })),

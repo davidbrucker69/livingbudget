@@ -1,4 +1,4 @@
--- 0029 EMAIL MARKETING: campaigns written and scheduled in /admin, an audience with tags and
+-- 0030 EMAIL MARKETING: campaigns written and scheduled in /admin, an audience with tags and
 -- segments, automations, and reports. Builds on 0024 and keeps its promises:
 --
 --   * Each person gets an email at most once (campaign_sends, one row per email and person).
@@ -577,7 +577,7 @@ $$;
 
 -- ---------- Admin reads and actions on people ----------
 
-CREATE FUNCTION lb_admin_news_people(p_admin_hash text, p_search text, p_status text, p_rules jsonb, p_limit integer, p_offset integer)
+CREATE FUNCTION lb_admin_news_people(p_admin_hash text, p_search text, p_status text, p_rules jsonb, p_sort text, p_desc boolean, p_limit integer, p_offset integer)
   RETURNS TABLE (member_id uuid, kind text, email text, name text, joined_at timestamptz, status text, tags text[], total bigint)
   LANGUAGE plpgsql SECURITY DEFINER SET search_path = public STABLE AS $$
 DECLARE
@@ -589,9 +589,12 @@ BEGIN
       count(*) OVER ()
     FROM news_members m
     WHERE (v_q IS NULL OR strpos(lower(m.email), v_q) > 0 OR strpos(lower(coalesce(m.name, '')), v_q) > 0)
-      AND (p_status IS NULL OR m.status = p_status)
+      AND (p_status IS NULL OR m.status = p_status OR (p_status = 'bounced' AND m.status = 'complaint'))
       AND lb_news_match(m, p_rules)
-    ORDER BY m.joined_at DESC, m.member_id
+    ORDER BY
+      CASE WHEN p_desc THEN CASE p_sort WHEN 'email' THEN lower(m.email) WHEN 'name' THEN lower(m.name) END END DESC NULLS LAST,
+      CASE WHEN NOT p_desc THEN CASE p_sort WHEN 'email' THEN lower(m.email) WHEN 'name' THEN lower(m.name) END END ASC NULLS LAST,
+      CASE WHEN p_desc THEN m.joined_at END DESC, m.joined_at, m.member_id
     LIMIT least(greatest(coalesce(p_limit, 50), 1), 50000) OFFSET greatest(coalesce(p_offset, 0), 0);
 END
 $$;

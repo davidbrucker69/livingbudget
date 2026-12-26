@@ -10,7 +10,7 @@ import { badInput, notFound } from "./errors.js";
 // Campaign (news) emails, written in /admin/campaigns. An admin sends or schedules each one;
 // the scheduler then sends it, along with any automation that is on. Every email has the
 // business mailing address and an unsubscribe link, and refuses to go out without them. Who
-// gets one, and the at-most-once rule, are in migration 0029.
+// gets one, and the at-most-once rule, are in migration 0030.
 
 export type EmailStatus = "draft" | "scheduled" | "sending" | "paused" | "sent";
 
@@ -138,19 +138,19 @@ export async function saveEmail(a: AdminCtx, id: string, raw: Record<string, unk
 }
 
 /** Archive or bring back. One that is scheduled or going out is left alone. */
-export async function archiveEmails(a: AdminCtx, ids: readonly unknown[], archived: boolean): Promise<number> {
+export async function archiveEmails(a: AdminCtx, ids: readonly unknown[], archived: boolean): Promise<string[]> {
   const want = cleanIds(ids);
-  const rows = await asAdmin(a, (tx) => tx`UPDATE emails SET archived_at = ${archived ? new Date() : null} WHERE id = ANY (${want}) AND kind <> 'step' AND status IN ('draft', 'sent') RETURNING id`);
-  if (rows.length) await adminLog(a, archived ? "admin.email_archive" : "admin.email_restore", null, { count: rows.length });
-  return rows.length;
+  const rows = await asAdmin(a, (tx) => tx`UPDATE emails SET archived_at = ${archived ? new Date() : null} WHERE id = ANY (${want}) AND kind <> 'step' AND status IN ('draft', 'sent') AND (archived_at IS NULL) = ${archived} RETURNING id`);
+  return rows.map((r) => r.id as string);
 }
 
-/** Delete for good. One that is scheduled, going out or paused is kept, and so is a step of an automation that is on. */
+/** Delete unsent emails for good. One that has gone out to anyone stays as a record, and so does a step of an automation that is on. */
 export async function deleteEmails(a: AdminCtx, ids: readonly unknown[]): Promise<number> {
   const want = cleanIds(ids);
+  const sentKeys = [...(await allResults(a)).keys()];
   const rows = await asAdmin(
     a,
-    (tx) => tx`DELETE FROM emails e WHERE e.id = ANY (${want}) AND e.status IN ('draft', 'sent')
+    (tx) => tx`DELETE FROM emails e WHERE e.id = ANY (${want}) AND e.status = 'draft' AND NOT (e.key = ANY (${sentKeys}))
       AND NOT EXISTS (SELECT 1 FROM email_automations w WHERE w.id = e.automation_id AND w.is_on) RETURNING e.id`,
   );
   if (rows.length) await adminLog(a, "admin.email_delete", null, { count: rows.length });

@@ -6,6 +6,9 @@ import {
   MAILING_ADDRESS,
   STARTERS,
   addAutomationStarter,
+  adminArchive,
+  adminDelete,
+  adminDeleteCheck,
   adminAuditLog,
   allResults,
   archiveEmails,
@@ -156,6 +159,8 @@ describe("what an email says", () => {
     expect(stops({ subject: "Patent pending" })).toBe(0);
     for (const s of AUTOMATION_STARTERS) for (const m of s.emails) expect(checkEmail({ ...words, subject: m.subject, preview: m.preview, blocks: m.blocks }, APP)).toEqual([]);
     expect(STARTERS.length).toBeGreaterThan(2);
+    // A layout nobody has written in yet cannot go out.
+    for (const s of STARTERS) expect(checkEmail({ ...words, ...s.words, subject: "Hello" }, APP).some((c) => c.level === "stop" && c.message.startsWith("Write your own"))).toBe(true);
   });
 
   it("links that count cannot be changed to lead somewhere else", async () => {
@@ -489,12 +494,15 @@ describe("tidying up", () => {
   it("archives, brings back and deletes, and finds by name", async () => {
     const e = await draft("Find me 100%");
     expect((await listEmails(a, { search: "me 100%" })).map((x) => x.id)).toEqual([e.id]);
-    expect(await archiveEmails(a, [e.id, "nonsense"], true)).toBe(1);
+    expect(await archiveEmails(a, [e.id, "nonsense"], true)).toEqual([e.id]);
     expect((await listEmails(a, { search: "Find me" })).length).toBe(0);
     expect((await listEmails(a, { archived: true })).map((x) => x.id)).toEqual([e.id]);
     await expect(scheduleEmail(a, new Box(), e.id, null, APP)).rejects.toThrow();
-    expect(await archiveEmails(a, [e.id], false)).toBe(1);
-    expect(await deleteEmails(a, [e.id])).toBe(1);
+    expect(await adminArchive(a, "campaigns", [e.id], false)).toEqual([e.id]);
+    const sent = (await listEmails(a, { status: "sent" }))[0]!;
+    expect((await adminDeleteCheck(a, "campaigns", [e.id, sent.id])).map((i) => i.blocked)).toEqual([null, "sent"]);
+    await expect(adminDelete(a, "campaigns", [e.id], "yes", { stripe: null, bank: null })).rejects.toThrow(/Type DELETE/);
+    expect(await adminDelete(a, "campaigns", [e.id, sent.id], "DELETE", { stripe: null, bank: null })).toEqual({ deleted: 1, skipped: 1, failed: 0 });
     await expect(getEmail(a, e.id)).rejects.toThrow(/not found/);
   });
 

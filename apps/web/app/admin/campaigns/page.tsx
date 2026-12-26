@@ -1,81 +1,98 @@
+import { ADMIN_PAGE_SIZE, allResults, listEmails, noResults, segments, type Email } from "@livingbudget/core";
+import { when } from "@/lib/admin";
+import { listDetail, listState, type AdminListParams } from "@/lib/admin-list";
+import { BulkForm, ListNotes, ListPages, ListTools, RowArchive, RowCheck, SortHead } from "../clean-up";
 import { adminPage } from "../gate";
-import type { AdminSignInQuery } from "../sign-in";
-import { CAMPAIGNS, campaignCounts, campaignMail } from "@livingbudget/core";
-import { ErrorNote } from "@/lib/error";
-import { requireAdmin } from "@/lib/admin";
-import { appUrl, mailer } from "@/lib/services";
-import { campaignSendAction, campaignTestAction } from "../actions";
-import { AdminNav } from "../nav";
+import { CampaignFrame, percent } from "./frame";
+import { StatusBadge } from "./status";
 
-// News emails to people with an account. Nothing goes out by itself: an admin sends a test,
-// then types SEND.
-export default async function AdminCampaigns({ searchParams }: { searchParams: Promise<{ error?: string; note?: string }> }) {
-  const q = await searchParams;
-  const g = await adminPage("/admin/campaigns", searchParams);
+const time = (e: Email) => e.scheduledAt && e.status === "scheduled" ? e.scheduledAt : (e.finishedAt ?? e.startedAt ?? e.updatedAt);
+const timeText = (e: Email) => ({ draft: "Changed", scheduled: "Goes out", sending: "Started", paused: "Started", sent: "Sent" })[e.status];
+
+// Campaign emails: write one, pick who gets it, send or schedule it, and see how it did.
+export default async function AdminCampaigns({ searchParams }: { searchParams: Promise<AdminListParams> }) {
+  const params = await searchParams;
+  const state = listState("campaigns", params);
+  const g = await adminPage("/admin/campaigns", searchParams, null, listDetail(state));
   if ("signIn" in g) return g.signIn;
   const a = g.ctx;
-  const rows = [];
-  for (const c of CAMPAIGNS) rows.push({ c, n: await campaignCounts(a, c.key) });
-  const live = mailer().live && Boolean(process.env.LB_SEAL_KEY);
+  const [found, results, segs] = await Promise.all([
+    listEmails(a, { search: state.q, archived: state.show === "archived", status: ["draft", "scheduled", "sent"].includes(state.show) ? state.show : "" }),
+    allResults(a),
+    segments(a),
+  ]);
+  const all = found.map((e) => ({ e, r: results.get(e.key) ?? noResults() }));
+  const rate = (n: number, of: number) => (of ? n / of : -1);
+  const by: Record<string, (x: (typeof all)[number]) => number | string> = { name: (x) => x.e.name.toLowerCase(), time: (x) => time(x.e).getTime(), sent: (x) => x.r.sent, opened: (x) => rate(x.r.opened, x.r.sent), clicked: (x) => rate(x.r.clicked, x.r.sent) };
+  const key = by[state.sort];
+  if (key) all.sort((x, y) => (key(x) < key(y) ? -1 : key(x) > key(y) ? 1 : 0) * (state.dir === "asc" ? 1 : -1));
+  const rows = all.slice((state.page - 1) * ADMIN_PAGE_SIZE, state.page * ADMIN_PAGE_SIZE);
+  const head = { kind: "campaigns", state } as const;
   return (
-    <>
-      <h1>Campaign emails</h1>
-      <AdminNav current="/admin/campaigns" />
-      <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note.slice(0, 300)}</p> : null}
-      <p>
-        These go to people with an account and a confirmed email who have not unsubscribed. Nobody gets the same email twice. People who only asked for a Budget Checkup report are never
-        included. Nothing goes out until you send it.
-      </p>
-      {live ? null : <p className="muted">Email or unsubscribe links are not set up on this server, so nothing can be sent.</p>}
-      {rows.map(({ c, n }) => (
-        <div className="card" key={c.key}>
-          <h2>{c.subject}</h2>
-          <p className="muted">Planned for {c.planned}. You send it by hand.{c.audience ? ` ${c.audience}` : ""}</p>
-          <dl className="admin-facts">
-            <dt>Waiting to get it</dt>
-            <dd>{n.waiting}</dd>
-            <dt>Sent</dt>
-            <dd>{n.sent}</dd>
-            <dt>Did not go out</dt>
-            <dd>{n.failed ? `${n.failed} (they are tried again on the next send)` : 0}</dd>
-            {n.unclear ? (
-              <>
-                <dt>Not sure</dt>
-                <dd>{n.unclear} (not tried again, so no one gets two)</dd>
-              </>
-            ) : null}
-            <dt>Unsubscribed</dt>
-            <dd>{n.optedOut}</dd>
-            <dt>Email not confirmed</dt>
-            <dd>{n.unconfirmed} (left out)</dd>
-          </dl>
-          {live ? (
-            <>
-              <details>
-                <summary>Read the email</summary>
-                <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", font: "inherit" }}>{campaignMail(c, { userId: a.userId, email: "", name: null }, appUrl()).text}</pre>
-              </details>
-              <form action={campaignTestAction.bind(null, c.key)} style={{ margin: "12px 0" }}>
-                <button type="submit" className="plain">
-                  Send me a test
-                </button>
-              </form>
-              {n.waiting ? (
-                <form className="stack" action={campaignSendAction.bind(null, c.key)}>
-                  <label>
-                    Type SEND to send it to {n.waiting} {n.waiting === 1 ? "person" : "people"}
-                    <input name="confirm" autoComplete="off" required pattern="[Ss][Ee][Nn][Dd]" />
-                  </label>
-                  <button type="submit">Send the email</button>
-                </form>
-              ) : (
-                <p>No one is waiting for this email.</p>
-              )}
-            </>
-          ) : null}
-        </div>
-      ))}
-    </>
+    <CampaignFrame
+      title="Campaign emails"
+      tab="/admin/campaigns"
+      action={
+        <a className="btn-open-budget" href="/admin/campaigns/new">
+          New email
+        </a>
+      }
+    >
+      <ListNotes {...head} params={params} />
+      <ListTools {...head} label="Find by name or subject" />
+      <ListPages {...head} total={all.length} shown={rows.length} noun={["email", "emails"]} />
+      {rows.length ? (
+        <BulkForm {...head} canDelete>
+          <div className="admin-table">
+            <table>
+              <thead>
+                <tr>
+                  <th aria-label="Select" />
+                  <SortHead {...head} sort="name">
+                    Email
+                  </SortHead>
+                  <th>Status</th>
+                  <SortHead {...head} sort="time" first="desc">
+                    When
+                  </SortHead>
+                  <SortHead {...head} sort="sent" first="desc" num>
+                    Sent
+                  </SortHead>
+                  <SortHead {...head} sort="opened" first="desc" num>
+                    Opened
+                  </SortHead>
+                  <SortHead {...head} sort="clicked" first="desc" num>
+                    Clicked
+                  </SortHead>
+                  <th aria-label="Archive" />
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(({ e, r }) => (
+                  <tr key={e.id}>
+                    <RowCheck id={e.id} label={e.name} />
+                    <td>
+                      <a href={`/admin/campaigns/${e.id}`}>{e.name}</a>
+                      <div className="muted">To: {e.sentTo ?? segs.find((s) => s.id === e.segmentId)?.name ?? "Everyone"}</div>
+                    </td>
+                    <td>
+                      <StatusBadge status={e.status} />
+                    </td>
+                    <td>
+                      {timeText(e)} {when(time(e))}
+                    </td>
+                    <td className="num">{r.sent}</td>
+                    <td className="num">{r.sent ? percent(r.opened, r.sent) : ""}</td>
+                    <td className="num">{r.sent ? percent(r.clicked, r.sent) : ""}</td>
+                    <RowArchive id={e.id} label={e.name} archived={Boolean(e.archivedAt)} off={e.status === "draft" || e.status === "sent" ? undefined : " "} />
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </BulkForm>
+      ) : null}
+      <p className="muted">Only people who have confirmed their email and not unsubscribed get these, and nobody gets the same email twice. People who only asked for a Budget Checkup report are never included.</p>
+    </CampaignFrame>
   );
 }

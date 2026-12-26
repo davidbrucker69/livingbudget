@@ -2,7 +2,7 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { ADMIN_SESSION_SECONDS, LbError, adminEmails, adminSendPasswordReset, countAdminCodeRequest, endAdmin, finishAdminEmailCode, newAdminBrowserToken, sendCampaign, sendCampaignTest, startAdminEmailCode } from "@livingbudget/core";
+import { ADMIN_SESSION_SECONDS, adminEmails, adminSendPasswordReset, countAdminCodeRequest, endAdmin, finishAdminEmailCode, newAdminBrowserToken, startAdminEmailCode } from "@livingbudget/core";
 import { ADMIN_BROWSER_COOKIE, ADMIN_COOKIE, adminCtx, safeAdminNext } from "@/lib/admin";
 import { sql } from "@/lib/server";
 import { appUrl, mailer } from "@/lib/services";
@@ -70,37 +70,4 @@ export async function adminPasswordResetAction(userId: string) {
       ? say(path, "note", "Password reset email sent. The link works once, for one hour.")
       : say(path, "error", "No email went out. Email may be off, or this person already got five reset links in the last hour."),
   );
-}
-
-const CAMPAIGNS_PAGE = "/admin/campaigns";
-const people = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
-
-/** One copy of a campaign email to the admin's own address. */
-export async function campaignTestAction(key: string) {
-  const ctx = await adminCtx(CAMPAIGNS_PAGE);
-
-  let to: string;
-  try {
-    const ok = await sendCampaignTest(ctx, mailer(), key, ctx.email ?? "", appUrl());
-    to = ok ? say(CAMPAIGNS_PAGE, "note", `Test sent to ${ctx.email}.`) : say(CAMPAIGNS_PAGE, "error", "Email is not set up on this server, so nothing was sent.");
-  } catch (e) {
-    to = say(CAMPAIGNS_PAGE, "error", e instanceof LbError ? e.message : "The test did not go out. See System health.");
-  }
-  redirect(to);
-}
-
-/** Send a campaign to everyone still waiting for it. Needs the word SEND typed in. */
-export async function campaignSendAction(key: string, f: FormData) {
-  const ctx = await adminCtx(CAMPAIGNS_PAGE);
-  if (String(f.get("confirm") ?? "").trim().toUpperCase() !== "SEND") redirect(say(CAMPAIGNS_PAGE, "error", "Type SEND in the box to send it. Nothing was sent."));
-  let to: string;
-  try {
-    const r = await sendCampaign(ctx, mailer(), key, appUrl());
-    const bad = r.failed ? ` ${r.failed} did not go out.` : "";
-    const left = r.left ? ` ${people(r.left)} still waiting: send again for the rest.` : "";
-    to = say(CAMPAIGNS_PAGE, r.stoppedEarly ? "error" : "note", `Sent to ${people(r.sent)}.${bad}${r.stoppedEarly ? " It stopped early because the mail service had a problem. See System health." : ""}${left}`);
-  } catch (e) {
-    to = say(CAMPAIGNS_PAGE, "error", e instanceof LbError ? e.message : "The send stopped. Check the counts below before sending again.");
-  }
-  redirect(to);
 }

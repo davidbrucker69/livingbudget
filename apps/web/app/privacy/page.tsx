@@ -49,6 +49,10 @@ export default function PrivacyPage() {
           handles your card details. We keep your plan, billing status, and invoices, not your full card number.
         </li>
         <li>
+          <strong>News emails.</strong> If you join our news list, your email and your name if you give it. For each news
+          email, whether it arrived, was opened, and which links in it were used, so we can see which emails are useful.
+        </li>
+        <li>
           <strong>Basic usage measurement.</strong> Which features are used and when, such as
           creating a budget, running a checkup, or accepting a proposal, so we can see what works
           and what breaks.
@@ -70,7 +74,8 @@ export default function PrivacyPage() {
         <li>To keep your account secure, send account emails, and handle billing.</li>
         <li>
           To send you occasional news emails about Living Budget. Every one has an unsubscribe link,
-          and turning them off does not change your account emails.
+          and turning them off does not change your account emails. After you unsubscribe we keep a scrambled (hashed) copy
+          of your email, only so we do not send you news again.
         </li>
         <li>To fix problems and improve the service.</li>
       </ul>

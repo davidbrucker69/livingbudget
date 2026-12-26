@@ -169,6 +169,9 @@ export interface CheckItem {
   message: string;
 }
 
+/** Words the layouts below hold open for the writer. An email with one left in cannot go out. */
+const FILLER = ["Say one thing here.", "**First update.** What it does for people.", "**Second update.** What it does for people.", "Here is one thing you can do this week.", "First step.", "Second step.", "Third step."];
+
 /** What to fix before an email goes out. */
 export function checkEmail(w: EmailWords, appUrl: string): CheckItem[] {
   const out: CheckItem[] = [];
@@ -189,9 +192,11 @@ export function checkEmail(w: EmailWords, appUrl: string): CheckItem[] {
       for (const m of words.matchAll(LINK)) if (!fullUrl(m[2]!, appUrl)) stop(`The link on "${m[1]}" needs a page such as /app, or an https address.`);
     }
   }
+  const left = w.blocks.flatMap((b) => (b.t === "list" ? b.items : b.t === "text" ? b.text.split("\n") : [])).find((x) => FILLER.includes(x.trim()));
+  if (left) stop(`Write your own words in place of "${left.trim().replaceAll("**", "")}"`);
   const all = [w.subject, w.subjectB, w.preview, w.why, JSON.stringify(w.blocks)].join("\n");
   // The house copy rules, same as the site's copy check.
-  if (/\bpatent(?!\s+pending\b)\w*/i.test(all) || /[\u00AE\u2122]/.test(all)) stop('The only patent or trademark wording allowed is "Patent pending".');
+  if (/\bpatent(?!\s+pending\b)\w*/i.test(all) || /[\u00AE\u2122]/.test(all)) stop('Say "Patent pending" and nothing else about it, with no trademark or registered signs.');
   if (/\u2014/.test(all)) look("There is a long dash in the words. Living Budget copy does not use them.");
   if (/\{(?!first name\})[^}\n"]{0,30}\}/i.test([w.subject, w.subjectB, w.preview, ...w.blocks.map((b) => ("text" in b ? b.text : b.t === "list" ? b.items.join("\n") : ""))].join("\n"))) look("Something in { } is not filled in. Only {first name} is.");
   if (w.subject.length > 60) look("The subject is over 60 letters, so phones may cut it off.");

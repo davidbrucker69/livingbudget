@@ -1,6 +1,6 @@
 import { adminLog, type AdminCtx } from "./admin.js";
 import { UUID_RE, asAdmin, cleanIds } from "./audience.js";
-import { createEmail, emailRow, type Email } from "./campaigns.js";
+import { allResults, createEmail, emailRow, type Email } from "./campaigns.js";
 import { checkEmail, oneLine, type Block } from "./email-blocks.js";
 import { badInput, notFound } from "./errors.js";
 import type { Mailer } from "@livingbudget/connectors";
@@ -104,15 +104,21 @@ export async function switchAutomation(a: AdminCtx, mailer: Mailer, id: string, 
   await adminLog(a, on ? "admin.automation_on" : "admin.automation_off", { type: "automation", id });
 }
 
-/** Archive, bring back or delete automations that are off. */
-export async function tidyAutomations(a: AdminCtx, ids: readonly unknown[], what: "archive" | "restore" | "delete"): Promise<number> {
-  const want = cleanIds(ids);
-  const rows = await asAdmin(a, (tx) =>
-    what === "delete"
-      ? tx`DELETE FROM email_automations WHERE id = ANY (${want}) AND NOT is_on RETURNING id`
-      : tx`UPDATE email_automations SET archived_at = ${what === "archive" ? new Date() : null} WHERE id = ANY (${want}) AND NOT is_on RETURNING id`,
+/** Archive or bring back automations. One that is on is left alone. */
+export async function archiveAutomations(a: AdminCtx, ids: readonly unknown[], archived: boolean): Promise<string[]> {
+  const rows = await asAdmin(a, (tx) => tx`UPDATE email_automations SET archived_at = ${archived ? new Date() : null} WHERE id = ANY (${cleanIds(ids)}) AND NOT is_on AND (archived_at IS NULL) = ${archived} RETURNING id`);
+  return rows.map((r) => r.id as string);
+}
+
+/** Delete automations for good. One that is on, or has sent anything, is kept. */
+export async function deleteAutomations(a: AdminCtx, ids: readonly unknown[]): Promise<number> {
+  const sentKeys = [...(await allResults(a)).keys()];
+  const rows = await asAdmin(
+    a,
+    (tx) => tx`DELETE FROM email_automations w WHERE w.id = ANY (${cleanIds(ids)}) AND NOT w.is_on
+      AND NOT EXISTS (SELECT 1 FROM emails e WHERE e.automation_id = w.id AND e.key = ANY (${sentKeys})) RETURNING w.id`,
   );
-  if (rows.length) await adminLog(a, `admin.automation_${what}`, null, { count: rows.length });
+  if (rows.length) await adminLog(a, "admin.automation_delete", null, { count: rows.length });
   return rows.length;
 }
 
