@@ -1,7 +1,7 @@
 import { asUser } from "@livingbudget/db";
 import { myTenants } from "@livingbudget/core";
 import { publicBilling, publicPlan } from "@livingbudget/connectors";
-import { createTenantAction, signOutAction } from "../actions";
+import { createTenantAction } from "../actions";
 import { InstallApp } from "../components/pwa";
 import { ErrorNote } from "@/lib/error";
 import { requireUser, sql } from "@/lib/server";
@@ -64,11 +64,6 @@ export default async function MyBudgets({
           <a href="/privacy">Privacy Policy</a>.
         </label>
         <button type="submit">Start</button>
-      </form>
-      <form action={signOutAction} style={{ marginTop: 24 }}>
-        <button className="plain" type="submit">
-          Sign out
-        </button>
       </form>
     </>
   );
