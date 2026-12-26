@@ -2,11 +2,9 @@
 
 > This is a general guide, for education only. It is not legal, tax or credit advice, and it isn't advice for your own situation. It may not cover your state's rules. Living Budget does not contact creditors, negotiate for you or handle debt payments, and we can't promise any result. If you have been sued, or are thinking about bankruptcy, talk to a lawyer before you call anyone. For tax questions, talk to a tax professional.
 
-*Draft for legal review. Not published. Facts last checked: December 26, 2026.*
-
 The IRS has set options for people who can't pay in full, each with its own rules. This guide describes them so you know what to ask about. It doesn't tell you which one to choose. A tax professional or a Low Income Taxpayer Clinic can help with that.
 
-Do [Before you call](1-before-you-call.md) first, so you know what you can pay each month.
+Do [Before you call](/guides/before-you-call) first, so you know what you can pay each month.
 
 ## Start here
 

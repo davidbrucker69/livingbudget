@@ -44,6 +44,9 @@ export default async function DebtsPage({ params, searchParams }: { params: Prom
       <p className="muted">
         A plan for paying down what you owe. Living Budget never contacts a lender or moves money: you make the payments, and update a balance here when a statement comes.
       </p>
+      <p className="muted">
+        Finding a payment hard to make? Our <a href="/guides">free guides</a> cover how talking to a card company, a collector or the IRS generally works. They are for education, not advice.
+      </p>
 
       {v && data.debts.length ? (
         <div className="card">

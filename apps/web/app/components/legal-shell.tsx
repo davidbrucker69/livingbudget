@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-// Shared frame for the public legal pages (/privacy, /terms).
+// Shared frame for the public legal pages (/privacy, /terms), help and the guides.
 // Same warm-paper, stark-ink, money-green header and footer as the landing page.
 export function LegalShell({ children }: { children: ReactNode }) {
   return (
@@ -37,6 +37,7 @@ export function LegalShell({ children }: { children: ReactNode }) {
           <nav className="ed-footer-links" aria-label="Footer">
             <a href="/">Home</a>
             <a href="/about">About</a>
+            <a href="/guides">Guides</a>
             <a href="/help">Help</a>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>

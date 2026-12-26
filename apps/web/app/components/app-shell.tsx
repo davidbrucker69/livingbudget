@@ -14,6 +14,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Video share pages (/watch/<slug>) bring their own marketing header and footer.
   // Answer hub pages (/answers and /answers/<slug>) bring their own marketing header and footer.
   if (SELF_FRAMED.has(path) || path === "/watch" || path.startsWith("/watch/") || path === "/answers" || path.startsWith("/answers/") ||
+    // The guides (/guides and /guides/<slug>) use the same frame as the legal pages.
+    path === "/guides" || path.startsWith("/guides/") ||
     // Localized pages (/es, /fr, /de, /pt and their personal, business, and answers pages).
     /^\/(es|fr|de|pt)(\/(personal|business|answers))?$/.test(path)) {
     return <>{children}</>;
