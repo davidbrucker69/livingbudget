@@ -150,9 +150,8 @@ export default function NewYearPage() {
                 Do this first. It is free.
               </h2>
               <p>
-                Grab last month&apos;s bank or card statement. Enter your income, your bills, and what you meant to
-                spend next to what you did spend. The Budget Checkup shows the gap in each category and a proposed next
-                budget, right in your browser.
+                No statement handy? Rough numbers are fine. Put in your income, your bills and a few categories, and see
+                where you stand.
               </p>
               <div className="about-actions">
                 <a href={CHECKUP_HREF} className="lp-btn-ink is-lg">
