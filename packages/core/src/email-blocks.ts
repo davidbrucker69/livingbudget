@@ -144,7 +144,7 @@ export function renderEmail(w: EmailWords, o: RenderOptions): { html: string; te
       html.push(`<p style="margin:0 0 16px">${href ? `<a href="${escapeHtml(href)}">${img}</a>` : img}</p>`);
       if (b.alt) text.push(href ? `${b.alt}: ${fullUrl(b.url, o.appUrl)}` : b.alt);
     } else {
-      html.push(`<hr style="border:0;border-top:1px solid #ecd9cf;margin:24px 0">`);
+      html.push(`<hr style="border:0;border-top:1px solid #c5d4d3;margin:24px 0">`);
       text.push("----------");
     }
   }
