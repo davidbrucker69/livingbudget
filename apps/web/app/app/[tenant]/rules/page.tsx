@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { canAddTransactions, listRules, pendingRuleMatches, type RuleRow } from "@livingbudget/core";
 import { deleteRule, newRule, runRules, saveRule, shiftRule } from "../rule-actions";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { usd } from "@/lib/money";
 import { inTenant } from "@/lib/server";
+
+export const metadata: Metadata = { title: "Category rules | Living Budget" };
 
 type Opt = { id: string; name: string };
 const dollars = (c: bigint | null) => (c === null ? undefined : `${c / 100n}.${(c % 100n).toString().padStart(2, "0")}`);
@@ -87,7 +90,7 @@ export default async function RulesPage({ params, searchParams }: { params: Prom
     <>
       <h1>Category rules</h1>
       <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note}</p> : null}
+      <StatusNote note={q.note} />
       <p className="muted">
         New transactions are sorted by these rules first, top to bottom; the first one that matches sets the category. Rules never change a category you picked yourself. &quot;Always for this payee&quot; on the{" "}
         <a href={`/app/${tenant}/transactions`}>Transactions</a> screen adds a rule here too.

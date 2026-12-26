@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { myTenants, SCOPE_LABELS } from "@livingbudget/core";
 import { ErrorNote } from "@/lib/error";
 import { requireUser, sql } from "@/lib/server";
 import { answerAuthorize } from "./actions";
 import { AUTHORIZE_FIELDS, checkAuthorize, type AuthorizeParams } from "./request";
+
+export const metadata: Metadata = { title: "Connect an assistant | Living Budget" };
 
 export const dynamic = "force-dynamic";
 

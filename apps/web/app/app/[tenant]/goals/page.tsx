@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { canEditBudget, listGoals, myWhys, type GoalRow } from "@livingbudget/core";
 import { finishGoal, recordToGoal, saveGoal, saveNewGoal, scheduleForGoal } from "../goal-actions";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { usd } from "@/lib/money";
 import { inTenant, todayIn } from "@/lib/server";
 import { WhyList } from "@/lib/why-list";
+
+export const metadata: Metadata = { title: "Savings goals | Living Budget" };
 
 const dollars = (c: bigint) => `${c / 100n}.${(c % 100n).toString().padStart(2, "0")}`;
 const monthName = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -43,7 +46,7 @@ export default async function GoalsPage({ params, searchParams }: { params: Prom
     <>
       <h1>Savings goals</h1>
       <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note}</p> : null}
+      <StatusNote note={q.note} />
       <WhyList whys={data.whys} kinds={["savings", "steady"]} />
       <p className="muted">
         {data.business

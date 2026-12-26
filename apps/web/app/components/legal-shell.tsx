@@ -25,7 +25,7 @@ export function LegalShell({ children }: { children: ReactNode }) {
           </nav>
         </div>
       </header>
-      <main className="legal-main">
+      <main id="main" tabIndex={-1} className="legal-main">
         <article className="legal-doc">{children}</article>
       </main>
       <footer className="ed-footer legal-footer">

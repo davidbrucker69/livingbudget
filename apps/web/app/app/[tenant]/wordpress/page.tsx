@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { budgetsList, listPluginSites } from "@livingbudget/core";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { inTenant } from "@/lib/server";
 import { stripe } from "@/lib/services";
 import { addSite, buyPro, changeSite, removeSite } from "./actions";
 import { NewSiteForm } from "./new-site-form";
+
+export const metadata: Metadata = { title: "WordPress and WooCommerce | Living Budget" };
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +26,7 @@ export default async function WordPress({ params, searchParams }: { params: Prom
     <>
       <h1>WordPress and WooCommerce</h1>
       <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note.slice(0, 200)}</p> : null}
+      <StatusNote note={q.note} />
       {q.checkout === "done" ? <p className="note">Thanks. Pro turns on for your sites as soon as the payment goes through.</p> : null}
       <p>
         The Living Budget plugin shows your budget and its checkup inside WordPress, and on a WooCommerce store it sends your orders here as sales.

@@ -1,7 +1,7 @@
 import { adminPage } from "../../gate";
 import { notFound } from "next/navigation";
 import { adminUser, adminWorkspaceAudit, adminWorkspaces } from "@livingbudget/core";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { when } from "@/lib/admin";
 import { adminPasswordResetAction } from "../../actions";
 import { AdminNav } from "../../nav";
@@ -24,7 +24,7 @@ export default async function AdminUser({ params, searchParams }: { params: Prom
       <h1>{u.email}</h1>
       <AdminNav current="/admin/users" />
       <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note.slice(0, 300)}</p> : null}
+      <StatusNote note={q.note} />
       <div className="card">
         <dl className="admin-facts">
           <dt>Name</dt>

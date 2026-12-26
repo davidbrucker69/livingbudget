@@ -31,7 +31,7 @@ export function AuthShell({
           </nav>
         </div>
       </header>
-      <main className="auth-main">
+      <main id="main" tabIndex={-1} className="auth-main">
         <div className="auth-card">{children}</div>
         <p className="auth-back">
           <a href="/">Back to livingbudget.com</a>

@@ -2,7 +2,7 @@ import { businessForecastView, canEditBudget, PAY_DAYS } from "@livingbudget/cor
 import { saveBusinessCash } from "../debt-actions";
 import { BusinessCashTable } from "@/lib/business-cash-table";
 import { longDate, monthName } from "@/lib/dates";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { dollarsToCents, usd } from "@/lib/money";
 import { inTenant, todayIn } from "@/lib/server";
 import { ChangesCard } from "./changes-card";
@@ -55,7 +55,7 @@ export async function BusinessForecast({ tenant, q }: { tenant: string; q: { err
     <>
       <h1>{v.full ? "Cash for the next 12 months" : "Cash this month and next"}</h1>
       <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note.slice(0, 200)}</p> : null}
+      <StatusNote note={q.note} />
       <p className="muted">
         An estimate from your plan, when customers pay, payroll, due dates, debts, goals and the changes you list below. Real life will move it. Update your cash as you go.
         {v.companies.length > 1 ? ` It adds up ${v.companies.map((x) => x.company).join(", ")}.` : ""}

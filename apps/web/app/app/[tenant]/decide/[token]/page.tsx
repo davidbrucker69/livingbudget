@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { openDecisionLink } from "@livingbudget/core";
 import { ErrorNote } from "@/lib/error";
 import { usd } from "@/lib/money";
 import { inTenant, messageOf, requireUser } from "@/lib/server";
 import { answerDecision } from "../../assistant-actions";
+
+export const metadata: Metadata = { title: "Decide a suggestion | Living Budget" };
 
 export const dynamic = "force-dynamic";
 

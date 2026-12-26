@@ -4,7 +4,7 @@ import { DELETE_PHRASE, myTenants, openSessions, ownedTenantCount, twoStepStatus
 import { changeEmailAction, changeNameAction, changePasswordAction, deleteAccountAction, disableTwoStepAction, resendConfirmAction, signOutOthersAction, startTwoStepAction } from "./actions";
 import { SignOutButton } from "../components/sign-out";
 import { NewRecoveryCodes } from "./recovery-form";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { requireUser, sql } from "@/lib/server";
 
 export const metadata: Metadata = { title: "My account | Living Budget", robots: { index: false } };
@@ -23,7 +23,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     <>
       <h1>My account</h1>
       <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note}</p> : null}
+      <StatusNote note={q.note} />
       <div className="card">
         <h2>Sign in</h2>
         <p>

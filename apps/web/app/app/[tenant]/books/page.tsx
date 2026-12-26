@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { importBooksAction } from "../actions";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { inTenant } from "@/lib/server";
+
+export const metadata: Metadata = { title: "Load your books | Living Budget" };
 
 export default async function BooksPage({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ error?: string; note?: string }> }) {
   const { tenant } = await params;
@@ -14,7 +17,7 @@ export default async function BooksPage({ params, searchParams }: { params: Prom
     <>
       <h1>Load your books</h1>
       <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note.slice(0, 200)}</p> : null}
+      <StatusNote note={q.note} />
       {l && l.accounts ? (
         <p className="muted">
           Loaded so far: {String(l.accounts)} accounts, {l.first as string} to {l.last as string}.

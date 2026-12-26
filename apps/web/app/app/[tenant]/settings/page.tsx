@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { canChangeDataSharing, canExportTenant, dataSharing, tenantPostalCode } from "@livingbudget/core";
 import { closeTenantAction } from "@/app/account/actions";
 import { saveDataSharing, savePostalCode, saveTenantName } from "../money-actions";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { inTenant } from "@/lib/server";
+
+export const metadata: Metadata = { title: "Account settings | Living Budget" };
 
 export default async function SettingsPage({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ error?: string; note?: string }> }) {
   const { tenant } = await params;
@@ -20,7 +23,7 @@ export default async function SettingsPage({ params, searchParams }: { params: P
     <>
       <h1>Account settings</h1>
       <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note}</p> : null}
+      <StatusNote note={q.note} />
       <div className="card">
         <h2 id="name">Name</h2>
         {canChange ? (
