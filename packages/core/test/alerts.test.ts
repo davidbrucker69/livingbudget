@@ -110,7 +110,8 @@ describe("alert pass", () => {
     expect(mail.subject).toBe("Spending alert: Groceries");
     expect(mail.text).toContain("Groceries has reached 92% of its plan.");
     expect(mail.text).toContain("December");
-    expect(mail.text).not.toMatch(/\$|460|500\.00/);
+    // Leave the links out: their random ids can contain "460" by chance.
+    expect(mail.text.replace(/https?:\/\/\S+/g, "")).not.toMatch(/\$|460|500\.00/);
     expect(mail.text).toContain("Patent pending");
     expect(mail.unsubscribeUrl).toMatch(/^https:\/\/app\.example\.test\/api\/unsubscribe\?t=/);
     expect(mail.text).toContain(`${APP}/unsubscribe?t=`);
