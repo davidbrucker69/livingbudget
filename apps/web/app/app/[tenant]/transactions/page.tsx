@@ -1,10 +1,13 @@
+import type { Metadata } from "next";
 import { canAddTransactions, MAX_SPLIT_PARTS, monthTransactions } from "@livingbudget/core";
 import { addMonths, monthLabel } from "@livingbudget/engine";
 import { categorize, oneTime } from "../actions";
 import { changeTransaction, newTransaction, noteTransaction, removeTransaction, split, unsplit } from "../txn-actions";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { usd } from "@/lib/money";
 import { inTenant, todayIn } from "@/lib/server";
+
+export const metadata: Metadata = { title: "Transactions | Living Budget" };
 
 export default async function Transactions({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ month?: string; error?: string; note?: string }> }) {
   const { tenant } = await params;
@@ -29,7 +32,7 @@ export default async function Transactions({ params, searchParams }: { params: P
         <a href={`/app/${tenant}/rules`}>Category rules</a> sort new transactions for you.
       </p>
       <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note.slice(0, 200)}</p> : null}
+      <StatusNote note={q.note} />
       <p>
         <a href={`${path}?month=${addMonths(data.month, -1)}`}>Earlier</a> · <strong>{monthLabel(data.month)}</strong> ·{" "}
         <a href={`${path}?month=${addMonths(data.month, 1)}`}>Later</a>

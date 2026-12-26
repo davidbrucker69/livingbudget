@@ -1,12 +1,15 @@
+import type { Metadata } from "next";
 import { businessNumbers, businessTotals, listCheckups, loadBudget } from "@livingbudget/core";
 import { monthLabel } from "@livingbudget/engine";
 import { businessCheckup, businessDecide } from "../../actions";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { usd } from "@/lib/money";
 import { VERSION_REASON } from "@/lib/labels";
 import { CheckupReports, DownloadLinks } from "@/lib/downloads";
 import { ScheduleCard } from "@/lib/schedule-card";
 import { inTenant } from "@/lib/server";
+
+export const metadata: Metadata = { title: "Business plan | Living Budget" };
 
 export default async function PlanPage({ params, searchParams }: { params: Promise<{ tenant: string; id: string }>; searchParams: Promise<{ error?: string; note?: string }> }) {
   const { tenant, id } = await params;
@@ -36,7 +39,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
     <>
       <h1>{data.budget.name}</h1>
       <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note.slice(0, 200)}</p> : null}
+      <StatusNote note={q.note} />
 
       <h2>Sales for the year</h2>
       <div className="card">

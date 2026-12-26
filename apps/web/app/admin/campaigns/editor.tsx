@@ -307,7 +307,7 @@ function ImageFields({ b, set }: { b: Block & { t: "image" }; set: (b: Block) =>
         {busy ? "Uploading…" : b.src ? "Change the picture" : "Pick a PNG, JPG or GIF, up to 2 MB"}
         <input type="file" accept="image/png,image/jpeg,image/gif" disabled={busy} onChange={(e) => void upload(e.target.files?.[0])} />
       </label>
-      {error ? <p className="error">{error}</p> : null}
+      {error ? <p className="error" role="alert">{error}</p> : null}
       <label>
         What it shows, for people who cannot see it
         <input value={b.alt} onChange={(e) => set({ ...b, alt: e.target.value })} maxLength={200} />

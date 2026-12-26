@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { billSuggestions, canEditBudget, FREQUENCIES, listBills, upcomingBills } from "@livingbudget/core";
 import { acceptSuggestion, endBill, lockBill, saveBill, saveNewBill, skipSuggestion } from "../bill-actions";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { usd } from "@/lib/money";
 import { inTenant, todayIn } from "@/lib/server";
+
+export const metadata: Metadata = { title: "Bills | Living Budget" };
 
 const FREQ_LABEL: Record<string, string> = {
   weekly: "Every week",
@@ -97,7 +100,7 @@ export default async function BillsPage({ params, searchParams }: { params: Prom
     <>
       <h1>Bills</h1>
       <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note}</p> : null}
+      <StatusNote note={q.note} />
 
       <div className="card">
         <h2>Next 30 days</h2>

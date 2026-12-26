@@ -7,7 +7,7 @@ function VideoFrame({ video, kind }: { video: LandingVideo; kind: "main" | "snip
     <figure className={kind === "main" ? "ed-video is-main" : "ed-video is-snippet"} id={video.id}>
       <video controls playsInline preload="metadata" poster={video.poster} aria-label={video.title}>
         <source src={video.src} type="video/mp4" />
-        <track kind="captions" srcLang="en" label="English" src={video.src.replace("/videos/", "/videos/captions/").replace(".mp4", ".vtt")} />
+        <track kind="captions" src={video.captions} srcLang="en" label="English" />
       </video>
       <figcaption>
         <span className="ed-video-caption-text">

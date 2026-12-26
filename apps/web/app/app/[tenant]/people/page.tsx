@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { canManageMembers, INVITE_ROLES, listInvites, listMembers, MEMBER_LIMIT, ROLE_HELP, ROLE_LABELS } from "@livingbudget/core";
 import { changeRoleAction, inviteAction, leaveAction, removeMemberAction, revokeInviteAction } from "../member-actions";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { inTenant, requireUser } from "@/lib/server";
+
+export const metadata: Metadata = { title: "People | Living Budget" };
 
 const date = (d: Date) => d.toLocaleDateString("en-US", { dateStyle: "medium" });
 
@@ -22,7 +25,7 @@ export default async function PeoplePage({ params, searchParams }: { params: Pro
     <>
       <h1>People</h1>
       <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note}</p> : null}
+      <StatusNote note={q.note} />
       {link ? (
         <p>
           <code style={{ wordBreak: "break-all" }}>{link}</code>
@@ -34,7 +37,7 @@ export default async function PeoplePage({ params, searchParams }: { params: Pro
           <tbody>
             {data.members.map((m) => (
               <tr key={m.userId}>
-                <td>
+                <td style={{ overflowWrap: "anywhere" }}>
                   {m.name ? <strong>{m.name}</strong> : null} {m.email}
                   {m.userId === userId ? <span className="muted"> (you)</span> : null}
                 </td>
@@ -80,7 +83,7 @@ export default async function PeoplePage({ params, searchParams }: { params: Pro
             <tbody>
               {data.invites.map((i) => (
                 <tr key={i.id}>
-                  <td>{i.email}</td>
+                  <td style={{ overflowWrap: "anywhere" }}>{i.email}</td>
                   <td>{ROLE_LABELS[i.role]}</td>
                   <td className="muted">Ends {date(i.expiresAt)}</td>
                   <td>

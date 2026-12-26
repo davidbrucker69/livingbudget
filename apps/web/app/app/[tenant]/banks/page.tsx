@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { bankLinks } from "@livingbudget/core";
 import { syncNow, toggleAccountSync, unlink } from "../money-actions";
 import { LinkButton } from "./link-button";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { inTenant } from "@/lib/server";
 import { bankDeps } from "@/lib/services";
+
+export const metadata: Metadata = { title: "Linked banks | Living Budget" };
 
 const TYPE: Record<string, string> = { checking: "Checking", savings: "Savings", credit_card: "Credit card", loan: "Loan", investment: "Investment", other: "Other" };
 
@@ -16,7 +19,7 @@ export default async function BanksPage({ params, searchParams }: { params: Prom
     <>
       <h1>Linked banks</h1>
       <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note.slice(0, 200)}</p> : null}
+      <StatusNote note={q.note} />
       <p className="muted">
         Your bank sign in goes to Plaid, never to us. Access is read only: nothing here can move money. Pending charges show up once they post.
       </p>

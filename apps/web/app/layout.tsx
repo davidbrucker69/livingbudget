@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Nunito } from "next/font/google";
 import { AppShell } from "./components/app-shell";
+import { HtmlShell } from "./components/html-shell";
 import { ServiceWorker } from "./components/pwa";
 import "./globals.css";
 import "./landing.css";
@@ -55,12 +56,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={nunito.variable}>
-      <body>
-        <a className="skip-link" href="#main">Skip to main content</a>
-        <AppShell>{children}</AppShell>
-        <ServiceWorker />
-      </body>
-    </html>
+    <HtmlShell className={nunito.variable}>
+      <AppShell>{children}</AppShell>
+      <ServiceWorker />
+    </HtmlShell>
   );
 }

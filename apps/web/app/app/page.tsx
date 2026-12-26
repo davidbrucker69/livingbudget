@@ -1,10 +1,13 @@
+import type { Metadata } from "next";
 import { asUser } from "@livingbudget/db";
 import { myTenants } from "@livingbudget/core";
 import { publicBilling, publicPlan } from "@livingbudget/connectors";
 import { createTenantAction } from "../actions";
 import { InstallApp } from "../components/pwa";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { requireUser, sql } from "@/lib/server";
+
+export const metadata: Metadata = { title: "My budgets | Living Budget" };
 
 export default async function MyBudgets({
   searchParams,
@@ -23,7 +26,7 @@ export default async function MyBudgets({
       <h1>My budgets</h1>
       <InstallApp />
       <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note.slice(0, 200)}</p> : null}
+      <StatusNote note={q.note} />
       {me && !me.email_confirmed_at ? (
         <p className="note">
           Please confirm your email with the link we sent you. <a href="/account#security">Send it again</a>

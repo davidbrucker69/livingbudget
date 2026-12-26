@@ -2,7 +2,7 @@ import type { Audience } from "@/lib/videos";
 
 export function AudienceSwitch({ audience }: { audience: Audience }) {
   return (
-    <nav className="ed-audience-bar" aria-label="Choose Personal or Business">
+    <nav className="ed-audience-bar" aria-label="Personal or Business">
       <div className="ed-wrap ed-audience-inner">
         <div className="ed-audience-lead">
           <p className="ed-audience-label">I am budgeting for</p>
@@ -27,19 +27,17 @@ export function AudienceSwitch({ audience }: { audience: Audience }) {
             </svg>
           </span>
         </div>
-        <div className="ed-audience-switch" role="tablist" aria-label="Personal or Business">
+        <div className="ed-audience-switch">
           <a
             href="/personal"
-            role="tab"
-            aria-selected={audience === "personal"}
+            aria-current={audience === "personal" ? "true" : undefined}
             className={audience === "personal" ? "ed-audience-btn is-active" : "ed-audience-btn"}
           >
             Personal
           </a>
           <a
             href="/business"
-            role="tab"
-            aria-selected={audience === "business"}
+            aria-current={audience === "business" ? "true" : undefined}
             className={audience === "business" ? "ed-audience-btn is-active" : "ed-audience-btn"}
           >
             Business

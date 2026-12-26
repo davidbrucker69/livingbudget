@@ -7,6 +7,8 @@ export interface LandingVideo {
   /** Which landing page this video belongs to, for the share page back link. */
   audience: Audience | "both";
   src: string;
+  /** Timed captions (WebVTT). Their words are the transcript, word for word. */
+  captions: string;
   poster: string;
   title: string;
   caption: string;
@@ -52,6 +54,7 @@ export const PERSONAL_DEMO: LandingVideo = {
   slug: "personal",
   audience: "personal",
   src: "/videos/livingbudget-personal-demo.mp4",
+  captions: "/videos/livingbudget-personal-demo.vtt",
   poster: "/videos/livingbudget-personal-demo-poster.jpg",
   title: "Personal full demo",
   caption: "57 seconds. Household checkup, locked rent, and a dated version.",
@@ -74,6 +77,7 @@ export const BUSINESS_DEMO: LandingVideo = {
   slug: "business",
   audience: "business",
   src: "/videos/livingbudget-business-demo.mp4",
+  captions: "/videos/livingbudget-business-demo.vtt",
   poster: "/videos/livingbudget-business-demo-poster.jpg",
   title: "Business full demo",
   caption: "76 seconds. Operating checkup, locked overhead, dated versions, and Werks For You.",
@@ -97,6 +101,7 @@ export const SNIPPETS: LandingVideo[] = [
     slug: "personal-and-business",
     audience: "both",
     src: "/videos/snippet-1-personal-and-business.mp4",
+    captions: "/videos/snippet-1-personal-and-business.vtt",
     poster: "/videos/snippet-1-personal-and-business-poster.jpg",
     title: "Personal and Business mode",
     caption: "34 seconds.",
@@ -118,6 +123,7 @@ export const SNIPPETS: LandingVideo[] = [
     slug: "locked-bills",
     audience: "both",
     src: "/videos/snippet-2-locked-bills.mp4",
+    captions: "/videos/snippet-2-locked-bills.vtt",
     poster: "/videos/snippet-2-locked-bills-poster.jpg",
     title: "Fixed bills stay locked",
     caption: "25 seconds.",
@@ -139,6 +145,7 @@ export const SNIPPETS: LandingVideo[] = [
     slug: "version-history",
     audience: "both",
     src: "/videos/snippet-3-version-history.mp4",
+    captions: "/videos/snippet-3-version-history.vtt",
     poster: "/videos/snippet-3-version-history-poster.jpg",
     title: "Dated version history",
     caption: "19 seconds.",
@@ -160,6 +167,7 @@ export const SNIPPETS: LandingVideo[] = [
     slug: "you-decide",
     audience: "both",
     src: "/videos/snippet-4-you-decide.mp4",
+    captions: "/videos/snippet-4-you-decide.vtt",
     poster: "/videos/snippet-4-you-decide-poster.jpg",
     title: "You decide every change",
     caption: "23 seconds.",

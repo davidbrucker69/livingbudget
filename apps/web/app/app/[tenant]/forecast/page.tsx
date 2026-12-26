@@ -1,12 +1,15 @@
+import type { Metadata } from "next";
 import { canEditBudget, forecastView } from "@livingbudget/core";
 import { monthLabel } from "@livingbudget/engine";
 import { saveCash } from "../debt-actions";
 import { BusinessForecast } from "./business";
 import { ChangesCard } from "./changes-card";
 import { longDate, monthName, shortDate } from "@/lib/dates";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { dollarsToCents, usd } from "@/lib/money";
 import { inTenant, todayIn } from "@/lib/server";
+
+export const metadata: Metadata = { title: "Forecast | Living Budget" };
 
 const dollars = (c: bigint) => `${c / 100n}.${(c % 100n).toString().padStart(2, "0")}`;
 
@@ -32,7 +35,7 @@ export default async function ForecastPage({ params, searchParams }: { params: P
     <>
       <h1>{v.full ? "Your next 12 months" : "This month and next"}</h1>
       <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note.slice(0, 200)}</p> : null}
+      <StatusNote note={q.note} />
       <p className="muted">An estimate from your plan, bills, paydays, debts, goals and the changes you list below. Real life will move it. Update it as you go.</p>
 
       {!v.budgetId || !v.hasIncome ? (

@@ -1,13 +1,16 @@
+import type { Metadata } from "next";
 import { budgetMonths, listCheckups, loadBudget, monthsOfHistory, myWhys, personalVsActual } from "@livingbudget/core";
 import { monthLabel } from "@livingbudget/engine";
 import { changePlan, checkup, decide } from "../../actions";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { usd } from "@/lib/money";
 import { VERSION_REASON } from "@/lib/labels";
 import { CheckupReports, DownloadLinks } from "@/lib/downloads";
 import { ScheduleCard } from "@/lib/schedule-card";
 import { inTenant, todayIn } from "@/lib/server";
 import { WhyList } from "@/lib/why-list";
+
+export const metadata: Metadata = { title: "Monthly budget | Living Budget" };
 
 type Search = { error?: string; note?: string; month?: string };
 
@@ -45,7 +48,7 @@ export default async function BudgetPage({ params, searchParams }: { params: Pro
         {data.budget.name.includes(String(data.budget.budgetYear)) ? null : <span className="muted"> {data.budget.budgetYear}</span>}
       </h1>
       <ErrorNote error={q.error} />
-      {q.note ? <p className="note">{q.note.slice(0, 200)}</p> : null}
+      <StatusNote note={q.note} />
       {data.held[0]!.n > 0 ? <p className="note">Some months you changed by hand were left as they are. Check them when you can.</p> : null}
 
       <WhyList whys={data.whys} />

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { signInAction } from "../actions";
-import { ErrorNote } from "@/lib/error";
+import { ErrorNote, StatusNote } from "@/lib/error";
 import { AuthShell } from "../components/auth-shell";
 import { PasswordField } from "../components/password-field";
 import { safeNext } from "@/lib/server";
@@ -18,8 +18,8 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
     <AuthShell page="signin">
       <h1>Sign in</h1>
       <ErrorNote error={error} />
-      {signedout ? <p className="note">You are signed out.</p> : null}
-      {reset ? <p className="note">Your new password is set. Sign in with it.</p> : null}
+      <StatusNote note={signedout ? "You are signed out." : undefined} />
+      <StatusNote note={reset ? "Your new password is set. Sign in with it." : undefined} />
       {back?.startsWith("/oauth/") ? <p className="note">Sign in to connect your AI assistant to Living Budget.</p> : null}
       <form className="stack" action={signInAction}>
         {back ? <input type="hidden" name="next" value={back} /> : null}
