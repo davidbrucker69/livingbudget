@@ -210,7 +210,12 @@ export async function adminWorkspaces(a: AdminCtx, opts: { search?: string | nul
   const user = opts.userId && UUID.test(opts.userId) ? opts.userId : null;
   if (opts.userId && !user) return [];
   const rows = await a.sql`SELECT * FROM lb_admin_tenants(${a.adminHash}, ${q}, ${user}, ${opts.limit ?? 100})`;
-  return rows.map((r) => ({
+  return rows.map(workspaceRow);
+}
+
+/** A workspace row of any admin workspace function, mapped for the pages. */
+export function workspaceRow(r: Record<string, any>): AdminWorkspaceRow {
+  return {
     id: r.id,
     name: r.name,
     mode: r.mode,
@@ -229,7 +234,7 @@ export async function adminWorkspaces(a: AdminCtx, opts: { search?: string | nul
     lastCheckupAt: date(r.last_checkup_at),
     lastCheckupKind: r.last_checkup_kind ?? null,
     lastCheckupState: r.last_checkup_state ?? null,
-  }));
+  };
 }
 
 export interface AdminAuditEntry {

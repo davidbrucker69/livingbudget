@@ -206,7 +206,7 @@ describe("what an admin sees", () => {
     expect(h.mailLastError).toBe("SendGrid 401");
     expect(h.banksActive).toBe(1);
     const cols = await db.owner`SELECT column_name FROM information_schema.columns WHERE table_name = 'mail_failures' ORDER BY ordinal_position`;
-    expect(cols.map((c) => c.column_name)).toEqual(["id", "at", "error"]);
+    expect(cols.map((c) => c.column_name)).toEqual(["id", "at", "error", "archived_at"]);
   });
 
   it("sends a password reset to a login and audits it", async () => {
