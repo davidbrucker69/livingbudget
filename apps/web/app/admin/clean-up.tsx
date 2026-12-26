@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ADMIN_PAGE_SIZE, type AdminArchiveKind } from "@livingbudget/core";
+import { ADMIN_PAGE_SIZE, type AdminArchiveKind, type AdminDeleteKind } from "@livingbudget/core";
 import { ErrorNote } from "@/lib/error";
 import { ADMIN_LISTS, backValue, listHref, type AdminListKind, type AdminListParams, type AdminListState } from "@/lib/admin-list";
 import { cleanUpAction } from "./clean-up-actions";
@@ -19,7 +19,7 @@ export function ListNotes({ kind, state, params }: { kind: AdminListKind; state:
       {note ? (
         <div className="note admin-note" role="status">
           <span>{note.slice(0, 300)}</span>
-          {undo && kind !== "audit" ? (
+          {undo && kind !== "audit" && kind !== "segments" && kind !== "audience" ? (
             <form action={cleanUpAction.bind(null, kind)}>
               <input type="hidden" name="back" value={backValue(kind, state)} />
               {undo[2]!.split(",").map((id) => (
@@ -91,16 +91,19 @@ export function ListPages({ kind, state, total, shown, noun }: { kind: AdminList
 }
 
 /** The form around a table whose rows can be archived, restored or deleted. */
-export function BulkForm({ kind, state, canDelete = false, children }: { kind: AdminArchiveKind; state: AdminListState; canDelete?: boolean; children: ReactNode }) {
+export function BulkForm({ kind, state, canDelete = false, canArchive = true, action = cleanUpAction, more, children }: { kind: AdminArchiveKind | AdminDeleteKind; state: AdminListState; canDelete?: boolean; canArchive?: boolean; action?: typeof cleanUpAction; more?: ReactNode; children: ReactNode }) {
   const archived = state.show === "archived";
   return (
-    <form action={cleanUpAction.bind(null, kind)}>
+    <form action={action.bind(null, kind)}>
       <input type="hidden" name="back" value={backValue(kind, state)} />
       <div className="admin-bulk">
         <SelectAll />
-        <button type="submit" className="plain" name="do" value={archived ? "restore" : "archive"}>
-          {archived ? "Restore selected" : "Archive selected"}
-        </button>
+        {canArchive ? (
+          <button type="submit" className="plain" name="do" value={archived ? "restore" : "archive"}>
+            {archived ? "Restore selected" : "Archive selected"}
+          </button>
+        ) : null}
+        {more}
         {canDelete ? (
           <button type="submit" className="danger" name="do" value="delete">
             Delete selected
