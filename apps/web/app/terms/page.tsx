@@ -83,7 +83,9 @@ export default function TermsPage() {
       <h2>Planning tool, not advice</h2>
       <p>
         Living Budget is budgeting software for planning. It is not tax, legal, accounting, or
-        investment advice. Check important decisions with a qualified professional.
+        investment advice. Check important decisions with a qualified professional. Any
+        guides in Living Budget, including guides about talking to creditors, collectors, the IRS or
+        customers, are general information only.
       </p>
 
       <h2>Availability and changes</h2>

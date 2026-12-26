@@ -1,8 +1,6 @@
 # Collecting from customers who owe you
 
-> This guide is general information, not legal or tax advice, and it may not cover your state's rules. Living Budget does not contact your customers, collect debts for you or promise any result. Talk to a lawyer before you threaten or start legal action, or if a customer files for bankruptcy.
-
-*Draft for legal review. Not published. Facts last checked: December 2026.*
+> This is a general guide, for education only. It is not legal or tax advice, and it isn't advice for your own situation. It may not cover your state's rules. Living Budget does not contact your customers, collect debts for you or promise any result. Talk to a lawyer before you threaten or start legal action, or if a customer files for bankruptcy.
 
 Ask early, stay polite and make it easy to pay. Most of this guide is about steps you take before a lawyer is needed.
 
@@ -68,6 +66,8 @@ Even when that law doesn't apply, the FTC can act against unfair or deceptive co
 - **Don't** pretend to be a lawyer, a court, the government or a collection agency.
 - **Don't** tell the customer's family, neighbors, employer or social media about the debt.
 - **Don't** call over and over, or early in the morning or late at night. The rule for debt collectors is 8 a.m. to 9 p.m. in the customer's time zone, and it is a good habit for you too.
+- **Don't** use an autodialer or a recorded message to call or text a customer's cell phone unless the customer agreed to it.
+- **Don't** record a call unless everyone on it agrees. Some states require that.
 - **Don't** add late fees or interest unless your contract and state law allow it.
 - **Do** put disputes in writing and answer them before you ask for payment again.
 - **Do** stop and call a lawyer if the customer files for bankruptcy. Filing generally stops most collection, including calls.
@@ -76,14 +76,14 @@ Even when that law doesn't apply, the FTC can act against unfair or deceptive co
 
 | Option | Good to know |
 | --- | --- |
-| Stop work until you are paid | Check your contract first. Stopping when you aren't allowed to could put you in the wrong **[Legal to confirm]** |
+| Stop work until you are paid | Check your contract first. If it doesn't allow you to stop, stopping could put you in breach |
 | A lawyer's demand letter | Sometimes a letter is enough |
 | Small claims court | Made for smaller amounts. The limit is different in each state |
-| A collection agency | It keeps a share of what it collects. Ask about fees, and how it treats your customers **[Legal to confirm]** |
+| A collection agency | It keeps a share of what it collects. Ask about fees. If your customer is a household, the agency is generally a debt collector under federal law, so ask how it treats customers and pick one that follows the rules |
 | Sell the invoice (factoring) | You get cash sooner, but less than the full amount |
 | Write it off | Ask your tax professional how to record it |
 
-**If you work in construction,** you may have lien rights with short deadlines. Ask a lawyer early, not after the final notice **[Legal to confirm]**.
+**If you work in construction,** you may have lien rights on private jobs, or bond claim rights on public jobs, and the deadlines can be short. Some states also require notices before or soon after work starts, especially on homes. Check your deadline as soon as a payment is late, and ask a lawyer early, not after the final notice. Don't threaten a lien or bond claim unless you can legally file it and mean to.
 
 ## Next time
 
@@ -96,5 +96,9 @@ Even when that law doesn't apply, the FTC can act against unfair or deceptive co
 
 - FTC, [Think your company's not covered by the FDCPA?](https://www.ftc.gov/business-guidance/blog/2015/12/think-your-companys-not-covered-fdcpa-you-may-want-think-again)
 - FTC, [Fair Debt Collection Practices Act text](https://www.ftc.gov/legal-library/browse/rules/fair-debt-collection-practices-act-text)
+- U.S. Code, [Limits on automated calls, 47 U.S.C. 227](https://www.law.cornell.edu/uscode/text/47/227)
+- Reporters Committee, [Recording guide](https://reporterscommittee.org/introduction-to-reporters-recording-guide) (not a government source)
 - U.S. Courts, [Chapter 7 Bankruptcy Basics](https://www.uscourts.gov/court-programs/bankruptcy/bankruptcy-basics/chapter-7-bankruptcy-basics)
 - SCORE, [8 Options When Your Clients Refuse to Pay You](https://score.org/resource/blog-post/8-options-when-your-clients-refuse-pay-you) (not a government source)
+
+> This is a general guide, for education only. It is not legal or tax advice, and it isn't advice for your own situation. It may not cover your state's rules. Living Budget does not contact your customers, collect debts for you or promise any result. Talk to a lawyer before you threaten or start legal action, or if a customer files for bankruptcy.

@@ -76,6 +76,9 @@ export default function HelpPage() {
           <a href="/answers">Answers to budgeting questions</a>
         </li>
         <li>
+          <a href="/guides">Free guides on talking to people you owe, and customers who owe you</a>
+        </li>
+        <li>
           <a href="/wordpress">The WordPress and WooCommerce plugin</a>
         </li>
         <li>

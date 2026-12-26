@@ -157,6 +157,7 @@ export default function AnswersHubPage() {
             <a href="/about">About</a>
             <a href="/tools">Free tools</a>
             <a href="/answers" aria-current="page">Answers</a>
+            <a href="/guides">Guides</a>
             <a href="/mcp">AI Connector (MCP)</a>
             <a href="/signin">Sign in</a>
             <a href="/signup">{FREE_CTA}</a>
