@@ -8,6 +8,13 @@ import { autosaveAction, editorAction } from "./actions";
 // same function that makes the one people get), saved by itself a moment after typing stops.
 
 const NAMES: Record<Block["t"], string> = { heading: "Heading", text: "Words", list: "List", button: "Button", image: "Picture", divider: "Line" };
+// The first text block in the email is the intro; any later text block is a paragraph.
+// This is only the name shown in the editor. The saved block type stays "text".
+const blockName = (blocks: readonly Block[], at: number): string => {
+  const b = blocks[at]!;
+  if (b.t !== "text") return NAMES[b.t];
+  return blocks.findIndex((x) => x.t === "text") === at ? "Intro" : "Paragraph";
+};
 const BLANK: Record<Block["t"], Block> = {
   heading: { t: "heading", text: "" },
   text: { t: "text", text: "" },
@@ -43,7 +50,7 @@ export function Editor({ id, kind, initial, segments, everyone, delayAfter, appU
   const [f, setF] = useState<Fields>({ name: initial.name, subject: initial.subject, subjectB: initial.subjectB, preview: initial.preview, why: initial.why, segmentId: initial.segmentId ?? "", delayDays: String(initial.delayDays ?? 0) });
   const nextId = useRef(initial.blocks.length);
   const [items, setItems] = useState<Item[]>(initial.blocks.map((b, i) => ({ id: i, b })));
-  const [removed, setRemoved] = useState<{ item: Item; at: number } | null>(null);
+  const [removed, setRemoved] = useState<{ item: Item; at: number; name: string } | null>(null);
   const [phone, setPhone] = useState(false);
   const [saved, setSaved] = useState("All changes saved");
   const [origin, setOrigin] = useState(appUrl);
@@ -73,7 +80,7 @@ export function Editor({ id, kind, initial, segments, everyone, delayAfter, appU
       return out;
     });
   const remove = (at: number) => {
-    setRemoved({ item: items[at]!, at });
+    setRemoved({ item: items[at]!, at, name: blockName(items.map((i) => i.b), at) });
     setItems(items.filter((_, n) => n !== at));
   };
 
@@ -151,26 +158,29 @@ export function Editor({ id, kind, initial, segments, everyone, delayAfter, appU
               </label>
             </div>
           </details>
-          {items.map(({ id: key, b }, at) => (
+          {items.map(({ id: key, b }, at) => {
+            const name = blockName(items.map((i) => i.b), at);
+            return (
             <fieldset className="ce-block" key={key}>
               <div className="ce-block-head">
-                <strong>{NAMES[b.t]}</strong>
-                <button type="button" className="plain" onClick={() => move(at, -1)} disabled={at === 0} aria-label={`Move ${NAMES[b.t]} up`}>
+                <strong>{name}</strong>
+                <button type="button" className="plain" onClick={() => move(at, -1)} disabled={at === 0} aria-label={`Move ${name} up`}>
                   ↑
                 </button>
-                <button type="button" className="plain" onClick={() => move(at, 1)} disabled={at === items.length - 1} aria-label={`Move ${NAMES[b.t]} down`}>
+                <button type="button" className="plain" onClick={() => move(at, 1)} disabled={at === items.length - 1} aria-label={`Move ${name} down`}>
                   ↓
                 </button>
-                <button type="button" className="plain" onClick={() => remove(at)} aria-label={`Remove ${NAMES[b.t]}`}>
+                <button type="button" className="plain" onClick={() => remove(at)} aria-label={`Remove ${name}`}>
                   Remove
                 </button>
               </div>
-              <BlockFields b={b} set={(x) => change(at, x)} />
+              <BlockFields b={b} name={name} set={(x) => change(at, x)} />
             </fieldset>
-          ))}
+            );
+          })}
           {removed ? (
             <p className="note admin-note" role="status">
-              <span>{NAMES[removed.item.b.t]} removed.</span>
+              <span>{removed.name} removed.</span>
               <button
                 type="button"
                 className="plain"
@@ -229,12 +239,12 @@ export function Editor({ id, kind, initial, segments, everyone, delayAfter, appU
   );
 }
 
-function BlockFields({ b, set }: { b: Block; set: (b: Block) => void }) {
+function BlockFields({ b, name, set }: { b: Block; name: string; set: (b: Block) => void }) {
   switch (b.t) {
     case "heading":
       return <input aria-label="Heading" value={b.text} onChange={(e) => set({ ...b, text: e.target.value })} maxLength={200} />;
     case "text":
-      return <textarea aria-label="Words" value={b.text} onChange={(e) => set({ ...b, text: e.target.value })} maxLength={5000} />;
+      return <textarea aria-label={name} value={b.text} onChange={(e) => set({ ...b, text: e.target.value })} maxLength={5000} />;
     case "list":
       return <ListFields b={b} set={set} />;
     case "button":
