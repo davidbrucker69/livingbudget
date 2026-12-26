@@ -1,7 +1,7 @@
 /* The Living Budget screens in wp-admin, in the Main Street colors: sunrise peach, plum text,
    brick for the main action, teal for links. */
-.lbwp-wrap { max-width: 960px; color: #3d1645; font-size: 14px; }
-.lbwp-wrap p, .lbwp-wrap li { font-size: 14px; }
+.lbwp-wrap { max-width: 960px; color: #3d1645; font-size: 16px; }
+.lbwp-wrap p, .lbwp-wrap li { font-size: 16px; }
 .lbwp-head { display: flex; align-items: center; gap: 12px; margin: 12px 0 16px; padding: 14px 20px; border-radius: 10px; background: #ffd3bd; }
 .lbwp-wrap .lbwp-head h1 { padding: 0; color: #3d1645; font-weight: 700; }
 .lbwp-wrap .lbwp-lead { font-size: 16px; }
