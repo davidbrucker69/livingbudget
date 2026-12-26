@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { TRIAL_CTA } from "@/lib/offer";
 
-export function StickyMobileCta({ href }: { href: string }) {
+export function StickyMobileCta({ href, label }: { href: string; label: string }) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -19,9 +18,9 @@ export function StickyMobileCta({ href }: { href: string }) {
 
   if (!visible) return null;
   return (
-    <div className="ed-sticky-cta" role="region" aria-label="Start a trial">
+    <div className="ed-sticky-cta" role="region" aria-label="Get started">
       <a href={href} className="lp-btn-ink is-full">
-        {TRIAL_CTA}
+        {label}
       </a>
     </div>
   );

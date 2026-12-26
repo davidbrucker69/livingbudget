@@ -7,12 +7,16 @@ import {
   publicBilling,
   publicPlan,
   signupHref,
+  wantsFree,
 } from "../src/offer.js";
 
 describe("public offer", () => {
-  it("keeps the 30-day trial, hides the Free forever tier, and leaves promo codes off", () => {
+  it("keeps the 30-day trial, offers Free with no card, and leaves promo codes off", () => {
     expect(TRIAL_PERIOD_DAYS).toBe(30);
-    expect(PUBLIC_FREE_TIER).toBe(false);
+    expect(PUBLIC_FREE_TIER).toBe(true);
+    expect(wantsFree("free")).toBe(true);
+    expect(wantsFree("personal")).toBe(false);
+    expect(publicPlan("free")).toBeNull();
     expect(ALLOW_PROMOTION_CODES).toBe(false);
   });
 

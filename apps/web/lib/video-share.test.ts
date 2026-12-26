@@ -47,11 +47,11 @@ describe("/watch/[slug] share pages", () => {
     expect(page).toContain("if (!video) notFound()");
   });
 
-  it("renders the player, Share video, Copy link, trial CTA, transcript, and other videos", () => {
+  it("renders the player, Share video, Copy link, start free CTA, transcript, and other videos", () => {
     expect(page).toMatch(/<video controls playsInline preload="metadata" poster=\{video\.poster\}/);
     expect(page).toContain('label="Share video"');
     expect(page).toContain('label="Copy link" mode="copy"');
-    expect(page).toContain("{TRIAL_CTA}");
+    expect(page).toContain("{FREE_CTA}");
     expect(page).toContain('label: "See Personal"');
     expect(page).toContain('label: "See Business"');
     expect(page).toContain("{video.transcript}");

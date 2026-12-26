@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LanguageSwitcher } from "@/app/components/language-switcher";
-import { TRIAL_CTA, TRIAL_PERIOD_DAYS } from "@/lib/offer";
+import { FREE_CTA, START_NOTE } from "@/lib/offer";
 
 const TITLE = "Free Budget Tools: Budget Checkup and Drift Calculator";
 const DESCRIPTION =
@@ -49,8 +49,8 @@ export default function ToolsPage() {
               Sign in
             </a>
             <a href="/signup" className="lp-btn-ink is-header">
-              <span className="lp-cta-full">{TRIAL_CTA}</span>
-              <span className="lp-cta-short">Start trial</span>
+              <span className="lp-cta-full">{FREE_CTA}</span>
+              <span className="lp-cta-short">{FREE_CTA}</span>
             </a>
           </nav>
         </div>
@@ -102,15 +102,15 @@ export default function ToolsPage() {
                 </p>
               </article>
               <article className="about-card">
-                <p className="ed-section-index">{TRIAL_PERIOD_DAYS}-day free trial</p>
+                <p className="ed-section-index">Free to start</p>
                 <h3>Let Living Budget do the checkup every month</h3>
                 <p>
                   Living Budget compares your plan with your real transactions, proposes the update with the exact
-                  math behind it, and waits for your OK. A card is required to start the trial. Cancel anytime.
+                  math behind it, and waits for your OK. {START_NOTE}
                 </p>
                 <p>
                   <a className="lp-btn-ink is-lg" href="/signup">
-                    {TRIAL_CTA}
+                    {FREE_CTA}
                   </a>
                 </p>
               </article>
@@ -134,7 +134,7 @@ export default function ToolsPage() {
             <a href="/answers">Answers</a>
             <a href="/mcp">AI Connector (MCP)</a>
             <a href="/signin">Sign in</a>
-            <a href="/signup">{TRIAL_CTA}</a>
+            <a href="/signup">{FREE_CTA}</a>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
           </nav>

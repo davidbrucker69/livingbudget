@@ -16,6 +16,7 @@ export function signupNotifyEmail(env: Record<string, string | undefined> = proc
 }
 
 const PLAN_LABELS: Record<string, string> = {
+  free: "Free",
   personal_paid: "Personal",
   business_paid: "Business Single Entity",
   business_multi: "Business Multi-Entity",
@@ -96,6 +97,8 @@ export interface WelcomeOptions {
   name: string | null;
   /** True when the 30-day free trial is active (checkout finished). */
   trialActive: boolean;
+  /** True when they started on the Free plan. */
+  free?: boolean;
 }
 
 /** The welcome email to a new person, with a button to https://livingbudget.com/app. */
@@ -106,7 +109,9 @@ export function welcomeMail(to: string, o: WelcomeOptions): Mail {
     "Welcome to Living Budget.",
     o.trialActive
       ? `Your ${TRIAL_DAYS}-day free trial is active. Let's set up your first budget.`
-      : `Your account is ready. When you pick a plan, your ${TRIAL_DAYS}-day free trial starts at checkout. Let's set up your first budget.`,
+      : o.free
+        ? "Your Free plan is ready, with no card needed. Let's set up your first budget."
+        : `Your account is ready. When you pick a plan, your ${TRIAL_DAYS}-day free trial starts at checkout. Let's set up your first budget.`,
     "Living Budget keeps your plan, your actual spending and what is safe to spend in one place, and nothing changes until you accept it.",
     `Questions? Just reply to this email or write to ${SUPPORT_EMAIL}. A real person replies within one business day.`,
     "Glad you are here,",
@@ -172,7 +177,7 @@ export async function notifyNewSignup(sql: Sql, mailer: Mailer, s: NewSignup, en
       "signup alert",
     );
     if (!s.goesToCheckout && (await claimWelcome(sql, s.userId))) {
-      await sendQuietly(mailer, welcomeMail(s.email, { name: s.name, trialActive: false }), "welcome email");
+      await sendQuietly(mailer, welcomeMail(s.email, { name: s.name, trialActive: false, free: s.plan === "free" }), "welcome email");
     }
   } catch (e) {
     console.error("signup emails failed", { error: (e as Error).message });

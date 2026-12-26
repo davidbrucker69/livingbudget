@@ -15,14 +15,15 @@ Living Budget is a web app. It runs in any phone or computer browser with nothin
 - [Budget Checkup and Drift Calculator](https://livingbudget.com/tools/budget-checkup): free calculator that shows monthly budget drift and a proposed next budget.
 - [New Year budget](https://livingbudget.com/new-year): how to start a household budget from scratch using what you really spend.
 - [AI connector (MCP)](https://livingbudget.com/mcp): connect Living Budget to Claude, ChatGPT, or Grok Bot.
-- [Pricing and signup](https://livingbudget.com/signup): plans and the 30-day free trial.
+- [Pricing and signup](https://livingbudget.com/signup): the Free household plan (no card), paid plans, and the 30-day free trial.
 
 ## Pricing
 
+- Free, for a household: $0.00. No card needed. Guided setup, debt-free date, forecast for this month and next, imports, and checkups you run yourself.
 - Personal: $4.99/mo or $48.00/yr. Automatic bank and card sync is coming soon; 2 accounts included, +$1.00/mo or +$12.00/yr per extra account.
 - Business Single Entity: $29.00/mo or $278.00/yr.
 - Business Multi-Entity: $59.00/mo or $566.00/yr.
-- Every paid plan starts with a 30-day free trial. A card is required. Cancel anytime.
+- Every paid plan starts with a 30-day free trial, which needs a card. Cancel anytime.
 
 ## Getting transactions in
 

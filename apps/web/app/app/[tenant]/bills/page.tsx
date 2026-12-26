@@ -17,7 +17,7 @@ const dollars = (c: bigint) => `${c / 100n}.${(c % 100n).toString().padStart(2, 
 
 type Cat = { id: string; name: string };
 
-function BillFields({ cats, v }: { cats: Cat[]; v?: { name: string; categoryId: string; amountCents: bigint; frequency: string; startsOn: string; endsOn: string | null; matchPayee: string | null } }) {
+function BillFields({ cats, v }: { cats: Cat[]; v?: { name: string; categoryId: string; amountCents: bigint; frequency: string; startsOn: string; endsOn: string | null; matchPayee: string | null; paidBy: string | null } }) {
   return (
     <>
       <label>
@@ -62,6 +62,10 @@ function BillFields({ cats, v }: { cats: Cat[]; v?: { name: string; categoryId: 
       <label>
         Payee on statement (optional)
         <input name="payee" maxLength={200} defaultValue={v?.matchPayee ?? undefined} placeholder="city water" />
+      </label>
+      <label>
+        Who pays it (optional)
+        <input name="paidBy" maxLength={60} defaultValue={v?.paidBy ?? undefined} />
       </label>
     </>
   );
@@ -189,8 +193,13 @@ export default async function BillsPage({ params, searchParams }: { params: Prom
               <strong>{b.name}</strong> {usd(b.amountCents)} <span className="muted">{FREQ_LABEL[b.frequency]?.toLowerCase()}, {b.category}</span>
               {b.nextDue ? <span className="muted"> · next {day(b.nextDue)}</span> : <span className="muted"> · no more due dates</span>}
               {b.locked ? <span className="muted"> · locked in plan</span> : null}
+              {b.paidBy ? <span className="muted"> · {b.paidBy} pays</span> : null}
             </summary>
-            {data.edit ? (
+            {b.debtId ? (
+              <p className="muted">
+                This is a debt payment. Change it on <a href={`/app/${tenant}/debts`}>Debts</a>.
+              </p>
+            ) : data.edit ? (
               <>
                 <form className="row" action={saveBill.bind(null, tenant)} style={{ marginTop: 8 }}>
                   <input type="hidden" name="id" value={b.id} />

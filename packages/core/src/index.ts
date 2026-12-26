@@ -27,3 +27,6 @@ export * from "./bills.js";
 export * from "./goals.js";
 export * from "./transactions.js";
 export * from "./rules.js";
+export * from "./debts.js";
+export * from "./forecast.js";
+export * from "./setup-wizard.js";

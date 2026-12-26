@@ -1,8 +1,9 @@
 import { addAccount, addBudget, addCategory } from "./actions";
 import { BusinessHome } from "./business-home";
 import { WelcomeBanner } from "./welcome-banner";
+import { budgetYearFor, canEditBudget, setupState } from "@livingbudget/core";
 import { ErrorNote } from "@/lib/error";
-import { inTenant } from "@/lib/server";
+import { inTenant, todayIn } from "@/lib/server";
 
 const KIND_LABEL: Record<string, string> = {
   income: "Income",
@@ -23,6 +24,7 @@ export default async function Household({ params, searchParams }: { params: Prom
     categories: await tx`SELECT id, name, kind, flexible FROM categories WHERE active ORDER BY kind, name`,
     budgets: await tx`SELECT b.id, b.name, b.budget_year, b.status, b.mode, e.name AS entity FROM budgets b LEFT JOIN legal_entities e ON e.id = b.entity_id
       ORDER BY b.budget_year DESC, b.name`,
+    setup: await setupState(tx, c),
     entities: await tx`SELECT id, name FROM legal_entities WHERE active ORDER BY name`,
   }));
   if (data.t.mode === "business") {
@@ -39,7 +41,8 @@ export default async function Household({ params, searchParams }: { params: Prom
       </>
     );
   }
-  const year = new Date().getFullYear();
+  const year = budgetYearFor(todayIn(data.t.timezone as string));
+  const home = `/app/${tenant}`;
   return (
     <>
       {welcome === "1" ? <WelcomeBanner tenant={tenant} plan={data.caller.plan} /> : null}
@@ -50,6 +53,21 @@ export default async function Household({ params, searchParams }: { params: Prom
         Plan: {data.caller.plan.replace("_", " ")}. Your role: {data.caller.role.replace("_", " ")}.
       </p>
 
+      {canEditBudget(data.caller) && data.setup !== "done" ? (
+        <div className="card">
+          <h2 style={{ marginTop: 0 }}>{data.setup === "open" ? "Pick up where you left off" : "Set up your plan, step by step"}</h2>
+          <p>
+            {data.setup === "open"
+              ? "Your answers are saved. Nothing changes in your budget until you finish."
+              : "Start with where you are and what you want. In about 15 minutes you have a budget that fits, a plan for any debt, and money left for you."}
+          </p>
+          <a className="btn-open-budget" href={`${home}/setup`}>
+            {data.setup === "open" ? "Continue setup" : "Start setup"}
+          </a>
+          {data.budgets.length === 0 ? <p className="muted">Rather do it by hand? Everything you need is below.</p> : null}
+        </div>
+      ) : null}
+
       <h2>Budgets</h2>
       {data.budgets.length === 0 ? <p className="muted">No budget yet. Add your categories, then start one below.</p> : null}
       {data.budgets.map((b) => (
@@ -57,6 +75,16 @@ export default async function Household({ params, searchParams }: { params: Prom
           <a href={`/app/${tenant}/budget/${b.id}`}>{b.name as string}</a> <span className="muted">{String(b.budget_year)}, {b.status as string}</span>
         </div>
       ))}
+
+      <p>
+        <a href={`${home}/forecast`}>Forecast</a> · <a href={`${home}/debts`}>Debts</a> · <a href={`${home}/goals`}>Goals</a> · <a href={`${home}/bills`}>Bills</a>
+        {data.setup === "done" && canEditBudget(data.caller) ? (
+          <>
+            {" "}
+            · <a href={`${home}/setup`}>Go through setup again</a>
+          </>
+        ) : null}
+      </p>
 
       <h2>Accounts</h2>
       {data.accounts.map((a) => (
@@ -90,7 +118,7 @@ export default async function Household({ params, searchParams }: { params: Prom
             · <a href={`/app/${tenant}/import`}>Import a bank file</a> · <a href={`/app/${tenant}/transactions`}>Transactions</a> · <a href={`/app/${tenant}/rules`}>Category rules</a>
           </>
         ) : null}{" "}
-        · <a href={`/app/${tenant}/billing`}>Plan and billing</a> · <a href={`/app/${tenant}/assistants`}>Connected assistants</a> · <a href={`/app/${tenant}/wordpress`}>WordPress</a> · <a href={`/app/${tenant}/bills`}>Bills</a> · <a href={`/app/${tenant}/goals`}>Goals</a> · <a href={`/app/${tenant}/alerts`}>Alerts</a> · <a href={`/app/${tenant}/people`}>People</a> · <a href={`/app/${tenant}/settings`}>Account settings</a>
+        · <a href={`/app/${tenant}/billing`}>Plan and billing</a> · <a href={`/app/${tenant}/assistants`}>Connected assistants</a> · <a href={`/app/${tenant}/wordpress`}>WordPress</a> · <a href={`/app/${tenant}/alerts`}>Alerts</a> · <a href={`/app/${tenant}/people`}>People</a> · <a href={`/app/${tenant}/settings`}>Account settings</a>
       </p>
 
       <h2>Categories</h2>

@@ -4,7 +4,11 @@ import { SignUpForm } from "./signup-form";
 import { safeNext, sql } from "@/lib/server";
 import { ErrorNote } from "@/lib/error";
 import { AuthShell } from "../components/auth-shell";
+import { wantsFree } from "@livingbudget/connectors";
 import {
+  FREE_CTA,
+  FREE_HREF,
+  FREE_POINTS,
   PUBLIC_PLANS,
   TRIAL_CTA,
   TRIAL_PERIOD_DAYS,
@@ -18,9 +22,9 @@ import {
 } from "@/lib/offer";
 
 export const metadata: Metadata = {
-  title: "Start 30-day free trial | Living Budget",
+  title: "Start free | Living Budget",
   description:
-    "Create a Living Budget account and start a 30-day free trial. A card is required. Cancel anytime.",
+    "Start a household budget free, with no card needed. Paid plans start with a 30-day free trial, which needs a card.",
   alternates: { canonical: "/signup" },
 };
 
@@ -43,13 +47,14 @@ export default async function SignUp({
   const q = await searchParams;
   const key = q.interest?.toLowerCase();
   const inquiry = key ? INTERESTS[key] : undefined;
-  const plan = publicPlan(q.plan) ?? publicPlan(q.mode);
+  const free = wantsFree(q.plan);
+  const plan = free ? null : (publicPlan(q.plan) ?? publicPlan(q.mode));
   const billing: PublicBilling = publicBilling(q.billing) ?? "monthly";
-  const waitlistOnly = !!inquiry && !plan;
+  const waitlistOnly = !!inquiry && !plan && !free;
   // Joining someone's budget from an invite: a free account, no plan to pick.
   const next = safeNext(q.next);
   const inviteToken = next?.startsWith("/invite?t=") ? next.slice("/invite?t=".length) : null;
-  const invite = inviteToken && !plan ? await peekInvite(sql(), inviteToken) : null;
+  const invite = inviteToken && !plan && !free ? await peekInvite(sql(), inviteToken) : null;
   if (invite) {
     return (
       <AuthShell page="signup">
@@ -75,7 +80,20 @@ export default async function SignUp({
         </div>
       ) : null}
 
-      {plan ? (
+      {free ? (
+        <div className="auth-plan" role="status">
+          <p className="auth-plan-kicker">Your plan</p>
+          <p className="auth-plan-name">Free, $0.00</p>
+          <p className="auth-plan-trial">
+            For your household. No card needed, and it does not run out. You can move to Personal whenever you want more.
+          </p>
+          <p className="auth-plan-switch">
+            <span className="auth-plan-switch-line">
+              <a href="/signup">Choose a different plan</a>
+            </span>
+          </p>
+        </div>
+      ) : plan ? (
         <div className="auth-plan" role="status">
           <p className="auth-plan-kicker">Your plan</p>
           <p className="auth-plan-name">
@@ -104,9 +122,16 @@ export default async function SignUp({
         <div className="auth-plan-pick">
           <p className="auth-plan-kicker">Choose a plan to start</p>
           <p className="auth-plan-note">
-            Every plan starts with a {TRIAL_PERIOD_DAYS}-day free trial. A card is required at checkout.
+            Households can start free, with no card. Paid plans start with a {TRIAL_PERIOD_DAYS}-day free trial, which needs a card.
           </p>
           <div className="auth-plan-grid">
+            <div className="auth-plan-option">
+              <strong>Free</strong>
+              <span>$0.00. No card needed. {FREE_POINTS[0]}.</span>
+              <div className="auth-plan-option-links">
+                <a href={FREE_HREF}>{FREE_CTA}</a>
+              </div>
+            </div>
             {PUBLIC_PLANS.map((p) => (
               <div key={p.id} className="auth-plan-option">
                 <strong>{p.name}</strong>
@@ -123,21 +148,23 @@ export default async function SignUp({
         </div>
       )}
 
-      <h1>{waitlistOnly ? "Get notified" : TRIAL_CTA}</h1>
+      <h1>{waitlistOnly ? "Get notified" : plan ? TRIAL_CTA : free ? FREE_CTA : "Get started"}</h1>
       <p className="auth-sub">
         {waitlistOnly
           ? "Watch your money. Easily track your budget."
-          : plan
+          : free
+            ? "Create your account and we will walk you through your first plan."
+            : plan
             ? `Create your account, then add a card to start the ${TRIAL_PERIOD_DAYS}-day trial.`
             : "Pick a plan above, then create your account."}
       </p>
       <ErrorNote error={q.error} />
 
-      {plan || waitlistOnly ? (
+      {plan || free || waitlistOnly ? (
         <SignUpForm
-          plan={plan?.id}
+          plan={free ? "free" : plan?.id}
           billing={billing}
-          mode={plan?.mode}
+          mode={free ? "personal" : plan?.mode}
           interest={inquiry ? key : undefined}
           waitlistOnly={waitlistOnly}
         />
@@ -147,7 +174,7 @@ export default async function SignUp({
         </p>
       )}
 
-      {plan || waitlistOnly ? (
+      {plan || free || waitlistOnly ? (
         <p className="auth-alt">
           Already have an account? <a href="/signin">Sign in</a>
         </p>

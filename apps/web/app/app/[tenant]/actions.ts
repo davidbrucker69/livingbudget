@@ -86,13 +86,15 @@ export async function changePlan(tenant: string, budget: string, f: FormData) {
 
 export async function checkup(tenant: string, budget: string) {
   const path = `/app/${tenant}/budget/${budget}`;
-  await attempt(path, () =>
-    inTenant(tenant, async (tx, c) => {
+  let note = "";
+  await attempt(path, async () => {
+    const r = await inTenant(tenant, async (tx, c) => {
       const [t] = await tx`SELECT timezone FROM tenants WHERE id = ${tenant}`;
       return runPersonalCheckup(tx, c, budget, todayIn(t!.timezone as string).slice(0, 7));
-    }),
-  );
-  go(path, { note: "Checkup done." });
+    });
+    note = r.skippedReason ? `Not enough to go on yet. ${r.skippedReason} Import a bank file or link a bank, and run it again.` : "Checkup done.";
+  });
+  go(path, { note });
 }
 
 export async function decide(tenant: string, budget: string, f: FormData) {

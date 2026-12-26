@@ -19,6 +19,7 @@ function input(f: FormData): BillInput {
     startsOn: text(f, "starts"),
     endsOn: text(f, "ends") || null,
     matchPayee: text(f, "payee") || null,
+    paidBy: text(f, "paidBy") || null,
   };
 }
 

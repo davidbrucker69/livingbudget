@@ -21,7 +21,7 @@ export function AuthShell({
           <nav className="lp-nav" aria-label="Account">
             {onSignIn ? (
               <a href="/signup" className="lp-btn-ink is-header">
-                Start 30-day free trial
+                Start free
               </a>
             ) : (
               <a href="/signin" className="lp-nav-link is-always">

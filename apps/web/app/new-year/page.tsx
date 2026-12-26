@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { HeroCheckupPreview } from "@/app/components/landing/hero-checkup-preview";
 import { LanguageSwitcher } from "@/app/components/language-switcher";
-import { TRIAL_CARD_NOTE, TRIAL_CTA, TRIAL_PERIOD_DAYS, planPriceLabel, publicPlan, signupHref } from "@/lib/offer";
+import { FREE_CTA, FREE_HREF, FREE_NOTE, TRIAL_PERIOD_DAYS, planPriceLabel, publicPlan } from "@/lib/offer";
 
 const URL_ = "https://livingbudget.com/new-year";
 const TITLE = "New Year Budget: Start From What You Really Spend";
@@ -18,33 +18,32 @@ export const metadata: Metadata = {
 
 const PERSONAL = publicPlan("personal")!;
 const CHECKUP_HREF = "/tools/budget-checkup";
-const TRIAL_HREF = signupHref("personal", "monthly");
 
-// Steps describe the product as it works today: people import files, type their own first plan,
-// and the checkup needs at least 2 months of transactions before it suggests changes.
+// Steps describe the product as it works today: the guided setup builds the first plan, and the
+// checkup needs at least 2 months of transactions before it suggests changes.
 const STEPS = [
   {
-    title: "Look back first",
-    body: "Download the last three months from your bank or card website and import the files: CSV, Excel, OFX, QFX, or QIF. You can also enter transactions by hand.",
+    title: "Say what you want, and why",
+    body: "Start the guided setup. Pick what is going on right now, set a goal, and write down why it matters to you. You can stop and pick it up later.",
   },
   {
-    title: "Write a simple first plan",
-    body: "Add your bills, like rent and insurance, as fixed bills. For groceries, gas, and the rest, put in your best guess. It does not have to be right yet.",
+    title: "See if it all fits",
+    body: "Add your pay, bills, debts, and a best guess for the rest, with some money for you. The reality check shows what is left or what is short, and gives you ways to fix it.",
   },
   {
     title: "Let the checkup correct the guess",
-    body: "With at least two months of transactions, the checkup compares your plan with what you really spent and shows the math. Accept each change, type your own number, or decline.",
+    body: "Import files from your bank or enter transactions by hand. With at least two months of them, the checkup compares your plan with what you really spent and shows the math. Accept each change, type your own number, or decline.",
   },
 ];
 
 const FAQS = [
   {
     q: "I have never kept a budget. Can I start here?",
-    a: "Yes. Start with your income, your fixed bills, and a best guess for everything else. Once you add two or three months of transactions, the monthly checkup shows where the guess was off and proposes a new number. Nothing changes until you accept it.",
+    a: "Yes. The guided setup asks for your pay, your bills, and a best guess for everything else, one step at a time. Once you add two or three months of transactions, the monthly checkup shows where the guess was off and proposes a new number. Nothing changes until you accept it.",
   },
   {
     q: "What does it cost to try?",
-    a: `The Budget Checkup is free, with no account and no card. Living Budget starts with a ${TRIAL_PERIOD_DAYS}-day free trial, and a card is required. After the trial, Personal is ${planPriceLabel(PERSONAL, "monthly")} or ${planPriceLabel(PERSONAL, "yearly")}. Cancel anytime.`,
+    a: `The Budget Checkup is free, with no account and no card. Living Budget has a Free plan for your household, with no card needed. If you want more, Personal starts with a ${TRIAL_PERIOD_DAYS}-day free trial, which needs a card, and is then ${planPriceLabel(PERSONAL, "monthly")} or ${planPriceLabel(PERSONAL, "yearly")}. Cancel anytime.`,
   },
   {
     q: "Do I have to link my bank?",
@@ -100,9 +99,9 @@ export default function NewYearPage() {
             <a href="/signin" className="lp-nav-link is-always">
               Sign in
             </a>
-            <a href={TRIAL_HREF} className="lp-btn-ink is-header">
-              <span className="lp-cta-full">{TRIAL_CTA}</span>
-              <span className="lp-cta-short">Start trial</span>
+            <a href={FREE_HREF} className="lp-btn-ink is-header">
+              <span className="lp-cta-full">{FREE_CTA}</span>
+              <span className="lp-cta-short">{FREE_CTA}</span>
             </a>
           </nav>
         </div>
@@ -127,13 +126,12 @@ export default function NewYearPage() {
                 <a href={CHECKUP_HREF} className="lp-btn-ink is-lg">
                   Run the free Budget Checkup
                 </a>
-                <a href={TRIAL_HREF} className="ed-hero-link">
-                  {TRIAL_CTA}
+                <a href={FREE_HREF} className="ed-hero-link">
+                  {FREE_CTA}
                 </a>
               </div>
               <p className="ed-hero-meta">
-                The Budget Checkup needs no account and no card. The {TRIAL_PERIOD_DAYS}-day trial needs a card, with no
-                charge today. Cancel anytime.
+                The Budget Checkup needs no account. Starting your own budget is free, with no card needed.
               </p>
             </div>
             <div className="ed-hero-visual">
@@ -206,11 +204,11 @@ export default function NewYearPage() {
             <div>
               <h2 className="ed-close-title">Realistic goals. Not a financial prison.</h2>
               <p className="ed-close-sub">Living Budget. Built for Life.</p>
-              <p className="ed-close-sub">{TRIAL_CARD_NOTE}</p>
+              <p className="ed-close-sub">{FREE_NOTE}</p>
             </div>
             <div className="ed-close-actions">
-              <a href={TRIAL_HREF} className="lp-btn-cream is-lg">
-                {TRIAL_CTA}
+              <a href={FREE_HREF} className="lp-btn-cream is-lg">
+                {FREE_CTA}
               </a>
               <a href={CHECKUP_HREF} className="ed-close-signin">
                 Try the free checkup first
@@ -235,7 +233,7 @@ export default function NewYearPage() {
             <a href="/answers">Answers</a>
             <a href="/mcp">AI Connector (MCP)</a>
             <a href="/signin">Sign in</a>
-            <a href={TRIAL_HREF}>{TRIAL_CTA}</a>
+            <a href={FREE_HREF}>{FREE_CTA}</a>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
           </nav>

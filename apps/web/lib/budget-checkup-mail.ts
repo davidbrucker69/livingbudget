@@ -62,8 +62,11 @@ export function reportMail(to: string, firstName: string | null, input: CheckupI
   ];
   const next =
     "In your proposed next budget, every locked bill stays at its exact amount. Flexible categories that drifted more than 5% move to what you actually spent, and the rest stay as planned. Nothing changes until you say so.";
-  const trial = "Want this done for you every month from your real transactions? Start your 30-day free trial of Living Budget. A card is required. Cancel anytime.";
-  const button = { label: "Start your 30-day free trial", url };
+  const free = input.mode === "personal";
+  const trial = free
+    ? "Want to do this with your real transactions? Start a Living Budget free, with no card needed."
+    : "Want this done for you every month from your real transactions? Start your 30-day free trial of Living Budget. A card is required. Cancel anytime.";
+  const button = { label: free ? "Start free" : "Start your 30-day free trial", url };
 
   const textRows = (rows: Row[], head: [string, string, string]) =>
     rows.map((x) => "  " + x.name + ": " + head[0] + " " + x.a + ", " + head[1] + " " + x.b + ", " + head[2] + " " + x.c + " (" + x.note + ")");

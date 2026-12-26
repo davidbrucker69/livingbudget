@@ -58,7 +58,7 @@ export default async function BillingPage({ params, searchParams }: { params: Pr
           </div>
         ) : (
           <div className="muted">
-            This workspace does not have a paid plan yet. Start a {TRIAL_PERIOD_DAYS}-day free trial below. A card is required. After {TRIAL_PERIOD_DAYS} days the plan renews at the price you pick unless you cancel. Cancel anytime.
+            {mode === "personal" ? "You are on Free. It needs no card and does not run out. When you want more, start" : "This workspace does not have a paid plan yet. Start"} a {TRIAL_PERIOD_DAYS}-day free trial below. The trial needs a card. After {TRIAL_PERIOD_DAYS} days the plan renews at the price you pick unless you cancel. Cancel anytime.
           </div>
         )}
         {mode === "personal" ? (

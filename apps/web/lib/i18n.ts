@@ -125,7 +125,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         "body": "Para empresas en marcha. Mantén bloqueados los gastos generales fijos y mantén el presupuesto al día cuando cambian las ventas, el combustible, los materiales y los costes. Planes para una sola entidad o para varias entidades."
       },
       "pricingTitle": "Precios sencillos, con 30 días de prueba gratis",
-      "pricingLead": "Todos los planes de pago empiezan con una prueba gratis de 30 días. Se requiere una tarjeta. Cancela cuando quieras."
+      "pricingLead": "Los hogares pueden empezar gratis, sin tarjeta. Todos los planes de pago empiezan con una prueba gratis de 30 días, que requiere una tarjeta. Cancela cuando quieras."
     },
     "personal": {
       "title": "Living Budget Personal: presupuestos del hogar que se actualizan con tu aprobación",
@@ -245,7 +245,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         },
         {
           "q": "¿Cuánto cuesta Living Budget y cómo funciona la prueba gratis de 30 días?",
-          "a": "Personal cuesta $4.99/mo o $48.00/yr, Business Single Entity cuesta $29.00/mo o $278.00/yr, y Business Multi-Entity cuesta $59.00/mo o $566.00/yr. Todos los planes de pago empiezan con una prueba gratis de 30 días. Se requiere una tarjeta, y si cancelas antes de que termine la prueba no se te cobra nada."
+          "a": "Personal cuesta $4.99/mo o $48.00/yr, Business Single Entity cuesta $29.00/mo o $278.00/yr, y Business Multi-Entity cuesta $59.00/mo o $566.00/yr. Los hogares pueden empezar gratis, sin tarjeta. Todos los planes de pago empiezan con una prueba gratis de 30 días, que requiere una tarjeta, y si cancelas antes de que termine la prueba no se te cobra nada."
         }
       ]
     },
@@ -348,7 +348,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         "body": "Pour les entreprises en activité. Gardez les frais généraux fixes verrouillés et tenez le budget à jour quand les ventes, le carburant, les matériaux et les coûts évoluent. Formules pour une seule entité ou pour plusieurs entités."
       },
       "pricingTitle": "Des tarifs simples, avec 30 jours d'essai gratuit",
-      "pricingLead": "Chaque formule payante commence par un essai gratuit de 30 jours. Une carte est requise. Annulez à tout moment."
+      "pricingLead": "Les ménages peuvent commencer gratuitement, sans carte. Chaque formule payante commence par un essai gratuit de 30 jours, qui nécessite une carte. Annulez à tout moment."
     },
     "personal": {
       "title": "Living Budget Particuliers : des budgets de foyer qui se mettent à jour avec votre accord",
@@ -468,7 +468,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         },
         {
           "q": "Combien coûte Living Budget et comment fonctionne l'essai gratuit de 30 jours ?",
-          "a": "Particuliers coûte $4.99/mo ou $48.00/yr, Business Single Entity coûte $29.00/mo ou $278.00/yr, et Business Multi-Entity coûte $59.00/mo ou $566.00/yr. Chaque formule payante commence par un essai gratuit de 30 jours. Une carte est requise, et si vous annulez avant la fin de l'essai, rien ne vous est facturé."
+          "a": "Particuliers coûte $4.99/mo ou $48.00/yr, Business Single Entity coûte $29.00/mo ou $278.00/yr, et Business Multi-Entity coûte $59.00/mo ou $566.00/yr. Les ménages peuvent commencer gratuitement, sans carte. Chaque formule payante commence par un essai gratuit de 30 jours, qui nécessite une carte, et si vous annulez avant la fin de l'essai, rien ne vous est facturé."
         }
       ]
     },
@@ -571,7 +571,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         "body": "Für laufende Betriebe. Halte feste Gemeinkosten gesperrt und halte das Budget aktuell, wenn sich Umsatz, Kraftstoff, Material und Kosten ändern. Tarife für ein einzelnes Unternehmen oder für mehrere Unternehmen."
       },
       "pricingTitle": "Einfache Preise mit 30 Tagen kostenlosem Test",
-      "pricingLead": "Jeder kostenpflichtige Tarif beginnt mit 30 Tagen kostenlosem Test. Eine Karte ist erforderlich. Jederzeit kündbar."
+      "pricingLead": "Haushalte können kostenlos und ohne Karte starten. Jeder kostenpflichtige Tarif beginnt mit 30 Tagen kostenlosem Test, für den eine Karte erforderlich ist. Jederzeit kündbar."
     },
     "personal": {
       "title": "Living Budget für Privathaushalte: Haushaltsbudgets, die sich mit deiner Zustimmung aktualisieren",
@@ -691,7 +691,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         },
         {
           "q": "Was kostet Living Budget und wie funktioniert der kostenlose 30-Tage-Test?",
-          "a": "Privat kostet $4.99/mo oder $48.00/yr, Business Single Entity kostet $29.00/mo oder $278.00/yr, und Business Multi-Entity kostet $59.00/mo oder $566.00/yr. Jeder kostenpflichtige Tarif beginnt mit 30 Tagen kostenlosem Test. Eine Karte ist erforderlich, und wenn du vor Ende des Tests kündigst, wird dir nichts berechnet."
+          "a": "Privat kostet $4.99/mo oder $48.00/yr, Business Single Entity kostet $29.00/mo oder $278.00/yr, und Business Multi-Entity kostet $59.00/mo oder $566.00/yr. Haushalte können kostenlos und ohne Karte starten. Jeder kostenpflichtige Tarif beginnt mit 30 Tagen kostenlosem Test, für den eine Karte erforderlich ist, und wenn du vor Ende des Tests kündigst, wird dir nichts berechnet."
         }
       ]
     },
@@ -794,7 +794,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         "body": "Para empresas em atividade. Mantenha as despesas gerais fixas bloqueadas e mantenha o orçamento em dia quando vendas, combustível, materiais e custos mudam. Planos para uma única entidade ou para várias entidades."
       },
       "pricingTitle": "Preços simples, com 30 dias de teste grátis",
-      "pricingLead": "Todo plano pago começa com um teste grátis de 30 dias. É necessário um cartão. Cancele quando quiser."
+      "pricingLead": "As famílias podem começar grátis, sem cartão. Todo plano pago começa com um teste grátis de 30 dias, que exige um cartão. Cancele quando quiser."
     },
     "personal": {
       "title": "Living Budget Pessoal: orçamentos familiares que se atualizam com a sua aprovação",
@@ -914,7 +914,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         },
         {
           "q": "Quanto custa o Living Budget e como funciona o teste grátis de 30 dias?",
-          "a": "O Pessoal custa $4.99/mo ou $48.00/yr, o Business Single Entity custa $29.00/mo ou $278.00/yr e o Business Multi-Entity custa $59.00/mo ou $566.00/yr. Todo plano pago começa com um teste grátis de 30 dias. É necessário um cartão, e se você cancelar antes do fim do teste, nada será cobrado."
+          "a": "O Pessoal custa $4.99/mo ou $48.00/yr, o Business Single Entity custa $29.00/mo ou $278.00/yr e o Business Multi-Entity custa $59.00/mo ou $566.00/yr. As famílias podem começar grátis, sem cartão. Todo plano pago começa com um teste grátis de 30 dias, que exige um cartão, e se você cancelar antes do fim do teste, nada será cobrado."
         }
       ]
     },
