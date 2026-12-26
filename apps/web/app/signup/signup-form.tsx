@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { PasswordField } from "../components/password-field";
 import { signUpAction, type SignUpState } from "../actions";
 
 export function SignUpForm({
@@ -62,18 +63,15 @@ export function SignUpForm({
           Email
           <input name="email" type="email" autoComplete="email" required defaultValue={v?.email ?? email ?? ""} />
         </label>
-        <label>
-          Password (10 characters or more)
-          <input
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            minLength={10}
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </label>
+        <PasswordField
+          label="Password (10 characters or more)"
+          name="password"
+          autoComplete="new-password"
+          minLength={10}
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
         <label>
           ZIP code
           <input

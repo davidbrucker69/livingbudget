@@ -1934,7 +1934,18 @@ html {
 /* Legal pages (/privacy, /terms) */
 .legal-main {
   flex: 1;
+}
+
+/* Two classes, so ".lp-root main" does not take the space back off the sides. */
+.lp-root .legal-main,
+.lp-root .auth-main {
   padding: 48px 20px 64px;
+}
+
+/* A link inside a sentence stays in line; only a link on its own gets the tall tap area. */
+.legal-doc li > a:not(:only-child) {
+  display: inline;
+  min-height: 0;
 }
 
 .legal-doc {

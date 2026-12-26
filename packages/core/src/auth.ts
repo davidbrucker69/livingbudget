@@ -1,7 +1,7 @@
 import { createHash, randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { asUser, type Sql } from "@livingbudget/db";
-import { badInput } from "./errors.js";
+import { badInput, LbError } from "./errors.js";
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number, opts: { N: number; r: number; p: number }) => Promise<Buffer>;
 const PARAMS = { N: 16384, r: 8, p: 1 };
@@ -40,8 +40,13 @@ export async function signUp(sql: Sql, input: { email: string; name: string | nu
 // A fixed hash so a sign in for an unknown email takes as long as one for a known email.
 let decoy: string | null = null;
 
-/** The login for an email and password, or null. Takes the same time for an unknown email. */
-async function checkCredentials(sql: Sql, email: string, password: string): Promise<string | null> {
+/**
+ * The login for an email and password, or null. Takes the same time for an unknown email.
+ * Throws LOCKED after too many tries for the email or from the address (migration 0027).
+ */
+async function checkCredentials(sql: Sql, email: string, password: string, ip: string | null): Promise<string | null> {
+  const [t] = await sql`SELECT lb_sign_in_try(${email.trim()}, ${ip}) AS ok`;
+  if (!t?.ok) throw new LbError("LOCKED", "Too many sign in tries. Wait 15 minutes, or reset your password to get in now.");
   const [row] = await sql`SELECT user_id, password_hash FROM lb_sign_in_lookup(${email.trim()})`;
   if (!row) {
     decoy ??= await hashPassword("decoy-password-not-used");
@@ -49,6 +54,7 @@ async function checkCredentials(sql: Sql, email: string, password: string): Prom
     return null;
   }
   if (!(await verifyPassword(password, row.password_hash as string | null))) return null;
+  await sql`SELECT lb_sign_in_clear(${email.trim()})`;
   return row.user_id as string;
 }
 
@@ -73,8 +79,9 @@ export async function signInStep(
   email: string,
   password: string,
   now = new Date(),
+  ip: string | null = null,
 ): Promise<{ userId: string; token: string } | { userId: string; challenge: string } | null> {
-  const userId = await checkCredentials(sql, email, password);
+  const userId = await checkCredentials(sql, email, password, ip);
   if (!userId) return null;
   const [m] = await sql`SELECT lb_mfa_required(${userId}) AS on`;
   if (m?.on) {
@@ -89,8 +96,8 @@ export async function signInStep(
  * Sign in with a password only. Returns a session token, or null for a wrong email or
  * password, and also null for a login with two-step sign in on (use signInStep for those).
  */
-export async function signIn(sql: Sql, email: string, password: string, now = new Date()): Promise<{ token: string; userId: string } | null> {
-  const r = await signInStep(sql, email, password, now);
+export async function signIn(sql: Sql, email: string, password: string, now = new Date(), ip: string | null = null): Promise<{ token: string; userId: string } | null> {
+  const r = await signInStep(sql, email, password, now, ip);
   return r && "token" in r ? r : null;
 }
 

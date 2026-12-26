@@ -90,6 +90,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.5,
     },
     {
+      url: "https://livingbudget.com/help",
+      lastModified: new Date("2026-12-26"),
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
       url: "https://livingbudget.com/privacy",
       lastModified: new Date("2026-12-18"),
       changeFrequency: "yearly",

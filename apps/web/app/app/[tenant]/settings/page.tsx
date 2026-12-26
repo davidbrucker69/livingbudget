@@ -1,25 +1,45 @@
 import { canChangeDataSharing, canExportTenant, dataSharing, tenantPostalCode } from "@livingbudget/core";
 import { closeTenantAction } from "@/app/account/actions";
-import { saveDataSharing, savePostalCode } from "../money-actions";
+import { saveDataSharing, savePostalCode, saveTenantName } from "../money-actions";
 import { ErrorNote } from "@/lib/error";
 import { inTenant } from "@/lib/server";
 
 export default async function SettingsPage({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ error?: string; note?: string }> }) {
   const { tenant } = await params;
   const q = await searchParams;
-  const { sharing, canChange, postalCode, canExport, owner, name } = await inTenant(tenant, async (tx, c) => ({
+  const { sharing, canChange, postalCode, canExport, owner, name, mode } = await inTenant(tenant, async (tx, c) => ({
     sharing: await dataSharing(tx),
     canChange: canChangeDataSharing(c),
     postalCode: await tenantPostalCode(tx),
     canExport: canExportTenant(c),
     owner: c.role === "owner",
     name: ((await tx`SELECT name FROM tenants`)[0]?.name as string | undefined) ?? "this budget",
+    mode: (await tx`SELECT mode FROM tenants`)[0]?.mode as string | undefined,
   }));
   return (
     <>
       <h1>Account settings</h1>
       <ErrorNote error={q.error} />
       {q.note ? <p className="note">{q.note}</p> : null}
+      <div className="card">
+        <h2 id="name">Name</h2>
+        {canChange ? (
+          <form className="stack" action={saveTenantName.bind(null, tenant)}>
+            <label>
+              Name of this {mode === "business" ? "business" : "household"}
+              <input name="name" required maxLength={120} defaultValue={name} />
+            </label>
+            <button type="submit">Save name</button>
+          </form>
+        ) : (
+          <>
+            <p>
+              Now: <strong>{name}</strong>
+            </p>
+            <p className="muted">Only an owner or co-owner can change this.</p>
+          </>
+        )}
+      </div>
       <div className="card">
         <h2 id="postal-code">ZIP code</h2>
         {canChange ? (

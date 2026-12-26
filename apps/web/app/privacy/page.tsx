@@ -54,6 +54,10 @@ export default function PrivacyPage() {
           and what breaks.
         </li>
         <li>
+          <strong>Sign-in tries.</strong> To slow down password guessing, a scrambled (hashed) copy of the email and internet
+          address used, kept for about a day.
+        </li>
+        <li>
           <strong>Sign-in cookie.</strong> A cookie that keeps you signed in. We do not use it for
           advertising.
         </li>

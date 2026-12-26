@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { asUser } from "@livingbudget/db";
 import { DELETE_PHRASE, myTenants, openSessions, ownedTenantCount, twoStepStatus } from "@livingbudget/core";
-import { changeEmailAction, changePasswordAction, deleteAccountAction, disableTwoStepAction, resendConfirmAction, signOutOthersAction, startTwoStepAction } from "./actions";
+import { changeEmailAction, changeNameAction, changePasswordAction, deleteAccountAction, disableTwoStepAction, resendConfirmAction, signOutOthersAction, startTwoStepAction } from "./actions";
 import { signOutAction } from "../actions";
 import { NewRecoveryCodes } from "./recovery-form";
 import { ErrorNote } from "@/lib/error";
@@ -35,6 +35,16 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           {me.email}
         </p>
         <p className="muted">Member since {me.since.toLocaleDateString("en-US", { dateStyle: "medium" })}.</p>
+        <details>
+          <summary>{me.name ? "Change your name" : "Add your name"}</summary>
+          <form className="stack" action={changeNameAction} style={{ marginTop: 10 }}>
+            <label>
+              Your name
+              <input name="name" autoComplete="name" maxLength={120} defaultValue={me.name ?? ""} />
+            </label>
+            <button type="submit">Save name</button>
+          </form>
+        </details>
         <form action={signOutAction}>
           <button className="plain" type="submit">
             Sign out

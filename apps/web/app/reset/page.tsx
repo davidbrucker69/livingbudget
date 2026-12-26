@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { resetAction } from "../actions";
 import { ErrorNote } from "@/lib/error";
 import { AuthShell } from "../components/auth-shell";
+import { PasswordField } from "../components/password-field";
 
 export const metadata: Metadata = {
   title: "Set a new password | Living Budget",
@@ -19,10 +20,7 @@ export default async function Reset({ searchParams }: { searchParams: Promise<{ 
       {t ? (
         <form className="stack" action={resetAction}>
           <input type="hidden" name="t" value={t.slice(0, 100)} />
-          <label>
-            New password (10 characters or more)
-            <input name="password" type="password" autoComplete="new-password" minLength={10} maxLength={200} required />
-          </label>
+          <PasswordField label="New password (10 characters or more)" name="password" autoComplete="new-password" minLength={10} maxLength={200} required />
           <button type="submit">Set my password</button>
         </form>
       ) : (

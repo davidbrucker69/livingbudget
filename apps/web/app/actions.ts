@@ -1,11 +1,14 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createTenant, finishPasswordReset, myTenants, notifyNewSignup, recordSignupInterest, requestPasswordReset, requirePostalCode, finishTwoStepSignIn, sendEmailConfirmation, signIn, signInStep, signOut, signUp, startCheckout } from "@livingbudget/core";
 import { intervalOf, publicBilling, publicPlan, wantsFree } from "@livingbudget/connectors";
 import { messageOf, requireUser, safeNext, SESSION_COOKIE, setSession, sql } from "@/lib/server";
 import { appUrl, mailer, stripe } from "@/lib/services";
+
+/** The visitor's address as Railway's edge reports it. Not x-forwarded-for, whose first entry a visitor can write. */
+const visitorIp = async () => (await headers()).get("x-real-ip");
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "");
 
@@ -69,7 +72,12 @@ export async function signUpAction(_prev: SignUpState, f: FormData): Promise<Sig
     }
   }
 
-  const s = await signIn(sql(), email, password);
+  let s: Awaited<ReturnType<typeof signIn>>;
+  try {
+    s = await signIn(sql(), email, password, new Date(), await visitorIp());
+  } catch (e) {
+    return signupBack(f, messageOf(e));
+  }
   if (!s) redirect(`/signin?error=${encodeURIComponent("That email already has an account. Sign in instead.")}`);
   try {
     // "Tell me when it is ready" from the plugin and licensing waitlist.
@@ -137,8 +145,14 @@ export async function signUpAction(_prev: SignUpState, f: FormData): Promise<Sig
 
 export async function signInAction(f: FormData) {
   const next = safeNext(text(f, "next"));
-  const s = await signInStep(sql(), text(f, "email"), text(f, "password"));
-  if (!s) redirect(`/signin?error=${encodeURIComponent("That email and password do not match.")}${next ? `&next=${encodeURIComponent(next)}` : ""}`);
+  const again = (error: string) => redirect(`/signin?error=${encodeURIComponent(error)}${next ? `&next=${encodeURIComponent(next)}` : ""}`);
+  let s: Awaited<ReturnType<typeof signInStep>>;
+  try {
+    s = await signInStep(sql(), text(f, "email"), text(f, "password"), new Date(), await visitorIp());
+  } catch (e) {
+    return again(messageOf(e));
+  }
+  if (!s) return again("That email and password do not match.");
   if ("challenge" in s) {
     // Two-step sign in: the code page finishes it. The challenge lasts 10 minutes.
     (await cookies()).set(MFA_COOKIE, s.challenge, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/signin", maxAge: 600 });

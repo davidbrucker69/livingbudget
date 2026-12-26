@@ -377,6 +377,7 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
             <a href="#faq">FAQ</a>
             <a href="/signin">Sign in</a>
             <a href={trialHref}>{cta}</a>
+            <a href="/help">Help</a>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
           </nav>

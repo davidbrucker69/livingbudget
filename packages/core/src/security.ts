@@ -94,6 +94,13 @@ export async function finishEmailLink(sql: Sql, mailer: Mailer, token: string): 
   return { kind: r.kind as "confirm" | "change", email: r.email as string };
 }
 
+/** Change the login's own name. Blank removes it, as at sign up where it is optional. */
+export async function changeName(sql: Sql, userId: string, raw: string): Promise<void> {
+  const name = raw.trim();
+  if (name.length > 120) throw badInput("Use a name of 120 characters or fewer.");
+  await asUser(sql, userId, (tx) => tx`UPDATE users SET name = ${name || null} WHERE id = ${userId}`);
+}
+
 /** Change the password with the current one. Every other session ends; this one stays. */
 export async function changePassword(sql: Sql, userId: string, currentToken: string, input: { current: string; next: string }): Promise<void> {
   const hash = await hashPassword(input.next);

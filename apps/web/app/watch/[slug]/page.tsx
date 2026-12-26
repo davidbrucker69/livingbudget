@@ -193,6 +193,7 @@ export default async function WatchPage({ params }: WatchParams) {
             <a href="/about">About</a>
             <a href="/signin">Sign in</a>
             <a href="/signup">{FREE_CTA}</a>
+            <a href="/help">Help</a>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
           </nav>
