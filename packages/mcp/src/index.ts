@@ -360,8 +360,9 @@ export function buildServer(deps: McpDeps, auth: AssistantAuth): McpServer {
     {
       title: "Run a budget checkup",
       description:
-        "Runs Living Budget's rules engine on a budget now, the same checkup as the button in the app. Open suggestions from earlier checkups are replaced. " +
-        "Returns the new suggestions with the engine's rule text and amounts.",
+        "Reviews recent spending against the plan, the same checkup as the button in the app, and returns suggested changes with the engine's rule text and amounts. " +
+        "It never changes budgets, bills, goals, or transactions. Suggestions from an earlier checkup that were never acted on are kept in the history and marked as replaced by the new results, " +
+        "and any change still needs the person's confirmation in Living Budget.",
       inputSchema: z.object({ budget_id: uuid.describe("Budget id from list_budgets.") }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
