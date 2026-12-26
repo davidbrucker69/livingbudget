@@ -164,7 +164,8 @@ describe("email choices", () => {
   it("one-click unsubscribe works for its own kind and refuses a changed link", async () => {
     const url = unsubscribeUrl(APP, owner, home, "checkup_ready")!;
     const t = new URL(url).searchParams.get("t")!;
-    expect(await unsubscribe(db.app, `${t.slice(0, -1)}x`)).toBeNull();
+    // Swap the last letter for a different one; the signature may already end in "x".
+    expect(await unsubscribe(db.app, t.slice(0, -1) + (t.endsWith("x") ? "y" : "x"))).toBeNull();
     const forged = `${Buffer.from(`${owner}.${home}.spending_alerts`).toString("base64url")}.${t.split(".")[1]}`;
     expect(await unsubscribe(db.app, forged)).toBeNull();
     expect(await unsubscribe(db.app, t)).toEqual({ kind: "checkup_ready", tenantName: "Home" });
