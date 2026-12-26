@@ -1,6 +1,8 @@
 import { canEditBudget, forecastView } from "@livingbudget/core";
 import { monthLabel } from "@livingbudget/engine";
-import { dropChange, saveCash, saveChange } from "../debt-actions";
+import { saveCash } from "../debt-actions";
+import { BusinessForecast } from "./business";
+import { ChangesCard } from "./changes-card";
 import { longDate, monthName, shortDate } from "@/lib/dates";
 import { ErrorNote } from "@/lib/error";
 import { dollarsToCents, usd } from "@/lib/money";
@@ -8,9 +10,10 @@ import { inTenant, todayIn } from "@/lib/server";
 
 const dollars = (c: bigint) => `${c / 100n}.${(c % 100n).toString().padStart(2, "0")}`;
 
-export default async function ForecastPage({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ error?: string; note?: string; extra?: string }> }) {
+export default async function ForecastPage({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ error?: string; note?: string; extra?: string; days?: string }> }) {
   const { tenant } = await params;
   const q = await searchParams;
+  if (await inTenant(tenant, async (tx) => (await tx`SELECT mode FROM tenants`)[0]!.mode === "business")) return <BusinessForecast tenant={tenant} q={q} />;
   const typed = typeof q.extra === "string" ? dollarsToCents(q.extra) : null;
   const trying = typed !== null && typed >= 0n && typed <= 1_000_000_00n ? { extraCents: typed } : {};
   const data = await inTenant(tenant, async (tx, c) => {
@@ -172,58 +175,7 @@ export default async function ForecastPage({ params, searchParams }: { params: P
         ) : null}
       </div>
 
-      <div className="card">
-        <h2>Changes ahead</h2>
-        <p className="muted">A new baby, a raise, a car paid off, a big trip. Add it with its date and see what it does.</p>
-        {v.changes.map((x) => (
-          <form key={x.id} className="row" action={dropChange.bind(null, tenant)} style={{ marginBottom: 8, alignItems: "center" }}>
-            <input type="hidden" name="id" value={x.id} />
-            <span>
-              <strong>{x.name}</strong>: {usd(x.amountCents < 0n ? -x.amountCents : x.amountCents)} {x.amountCents < 0n ? "going out" : "coming in"} {x.once ? `on ${longDate(x.startsOn)}` : `every month from ${longDate(x.startsOn)}${x.endsOn ? ` to ${longDate(x.endsOn)}` : ""}`}
-            </span>
-            {data.edit ? (
-              <button type="submit" className="plain" aria-label={`Remove ${x.name}`}>
-                Remove
-              </button>
-            ) : null}
-          </form>
-        ))}
-        {data.edit ? (
-          <form className="row" action={saveChange.bind(null, tenant)}>
-            <label>
-              What is changing?
-              <input name="name" required maxLength={60} placeholder="Daycare starts" />
-            </label>
-            <label>
-              Money
-              <select name="direction">
-                <option value="out">Going out</option>
-                <option value="in">Coming in</option>
-              </select>
-            </label>
-            <label>
-              Amount
-              <input name="amount" required inputMode="decimal" placeholder="600.00" style={{ width: 120 }} />
-            </label>
-            <label>
-              How often
-              <select name="once">
-                <option value="once">One time</option>
-                <option value="monthly">Every month</option>
-              </select>
-            </label>
-            <label>
-              On or starting
-              <input name="starts" type="date" required min={data.today} />
-            </label>
-            <label>
-              Last date (optional)
-              <input name="ends" type="date" />
-            </label>
-            <button type="submit">Add</button>
-          </form>
-        ) : null}
-      </div>
+      <ChangesCard tenant={tenant} changes={v.changes} edit={data.edit} today={data.today} intro="A new baby, a raise, a car paid off, a big trip. Add it with its date and see what it does." placeholder="Daycare starts" />
     </>
   );
 }

@@ -29,14 +29,14 @@ export default async function GoalsPage({ params, searchParams }: { params: Prom
   const { tenant } = await params;
   const q = await searchParams;
   const data = await inTenant(tenant, async (tx, c) => {
-    const [t] = await tx`SELECT timezone FROM tenants`;
+    const [t] = await tx`SELECT timezone, mode FROM tenants`;
     const today = todayIn(t!.timezone as string);
     const goals = await listGoals(tx, today);
     const taken = new Set(goals.map((g) => g.categoryId));
     const cats = (await tx`SELECT id, name FROM categories WHERE active AND kind IN ('savings', 'goal') ORDER BY name, id`)
       .filter((r) => !taken.has(r.id as string))
       .map((r) => ({ id: r.id as string, name: r.name as string }));
-    return { today, goals, cats, whys: await myWhys(tx, c), edit: canEditBudget(c) };
+    return { business: t!.mode === "business", today, goals, cats, whys: await myWhys(tx, c), edit: canEditBudget(c) };
   });
 
   return (
@@ -46,7 +46,9 @@ export default async function GoalsPage({ params, searchParams }: { params: Prom
       {q.note ? <p className="note">{q.note}</p> : null}
       <WhyList whys={data.whys} kinds={["savings", "steady"]} />
       <p className="muted">
-        Money counts toward a goal when it is in the goal&apos;s category: categorize your transfers to savings to it. You can also record money you set aside some other way.
+        {data.business
+          ? "Record money here when you set it aside. Your cash forecast already plans for the monthly amount."
+          : "Money counts toward a goal when it is in the goal's category: categorize your transfers to savings to it. You can also record money you set aside some other way."}
       </p>
 
       {data.goals.length === 0 ? <p className="muted">No goals yet.</p> : null}

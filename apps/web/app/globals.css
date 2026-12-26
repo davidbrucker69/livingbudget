@@ -77,11 +77,14 @@ textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line); bord
 .card.setup-choice { display: flex; gap: 10px; align-items: flex-start; margin: 0; color: var(--ink); cursor: pointer; }
 .setup-choice span span { display: block; }
 .setup-choice input { margin-top: 5px; }
-.setup-row { display: grid; gap: 10px; }
+.setup-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
 .setup-row > button { justify-self: start; }
 .setup-quick { margin: 0 0 14px; }
+.setup-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
 .setup-nav { align-items: center; gap: 16px; margin-top: 18px; }
-.setup-nav a { padding: 8px 0; }
+.setup-nav a:not(.btn-open-budget) { padding: 8px 0; }
+.setup-row label { max-width: 100%; grid-template-columns: minmax(0, auto); }
+.setup-row select, .setup-row input { max-width: 100%; }
 .table-scroll { overflow-x: auto; }
 table.forecast { font-size: 0.85rem; }
 table.forecast td { white-space: nowrap; }

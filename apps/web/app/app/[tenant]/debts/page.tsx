@@ -1,21 +1,12 @@
 import { canEditBudget, debtFreeMonth, debtPlan, isPayoffOrder, listDebts, myWhys, payoffView, type DebtRow } from "@livingbudget/core";
 import { endDebt, saveBalance, saveDebt, saveNewDebt, savePayoff } from "../debt-actions";
 import { longDate, monthName } from "@/lib/dates";
+import { BUSINESS_DEBTS, DEBT_LABEL, HOUSEHOLD_DEBTS } from "@/lib/debt-kinds";
 import { ErrorNote } from "@/lib/error";
 import { dollarsToCents, usd } from "@/lib/money";
 import { inTenant, todayIn } from "@/lib/server";
 import { WhyList } from "@/lib/why-list";
 
-const KIND_LABEL: Record<string, string> = {
-  credit_card: "Credit or store card",
-  car: "Car loan",
-  student: "Student loan",
-  medical: "Medical bill",
-  personal_loan: "Personal loan",
-  tax: "Taxes owed",
-  mortgage: "Mortgage",
-  other: "Something else",
-};
 const ORDER_LABEL = { smallest: "Smallest balance first", highest_rate: "Highest rate first" } as const;
 const dollars = (c: bigint) => `${c / 100n}.${(c % 100n).toString().padStart(2, "0")}`;
 const percent = (milli: number) => `${(milli / 1000).toFixed(3).replace(/0$/, "")}%`;
@@ -27,10 +18,11 @@ export default async function DebtsPage({ params, searchParams }: { params: Prom
   const typed = typeof q.extra === "string" ? dollarsToCents(q.extra) : null;
   const trying = { ...(isPayoffOrder(q.order) ? { order: q.order } : {}), ...(typed !== null && typed >= 0n && typed <= 1_000_000_00n ? { extraCents: typed } : {}) };
   const data = await inTenant(tenant, async (tx, c) => {
-    const [t] = await tx`SELECT timezone FROM tenants`;
+    const [t] = await tx`SELECT timezone, mode FROM tenants`;
     const today = todayIn(t!.timezone as string);
     const paid = c.features.has("payoff_forecast");
     return {
+      business: t!.mode === "business",
       debts: await listDebts(tx),
       saved: await debtPlan(tx),
       freeMonth: await debtFreeMonth(tx, today),
@@ -147,7 +139,7 @@ export default async function DebtsPage({ params, searchParams }: { params: Prom
             </form>
           ) : null}
           <p className="muted">
-            The Personal plan compares both orders and the interest each one costs, lets you try amounts before you save, and shows 12 months of your forecast instead of two. <a href={`/app/${tenant}/billing`}>See plans</a>
+            {data.business ? "A paid plan" : "The Personal plan"} compares both orders and the interest each one costs, lets you try amounts before you save, and shows 12 months of your forecast instead of two. <a href={`/app/${tenant}/billing`}>See plans</a>
           </p>
         </div>
       ) : null}
@@ -171,7 +163,7 @@ export default async function DebtsPage({ params, searchParams }: { params: Prom
               {d.pastDue ? <span className="bad"> · past due</span> : null}
             </summary>
             <p className="muted">
-              {KIND_LABEL[d.kind]}. Balance as of {longDate(d.balanceOn)}
+              {DEBT_LABEL[d.kind]}. Balance as of {longDate(d.balanceOn)}
               {d.startBalanceCents > d.balanceCents ? `, down ${usd(d.startBalanceCents - d.balanceCents)} since you started.` : "."}
             </p>
             {d.paysDown ? null : <p className="bad">The required payment does not cover the interest, about {usd(d.interestCents)} a month right now, so this balance grows until you pay more than that.</p>}
@@ -189,7 +181,7 @@ export default async function DebtsPage({ params, searchParams }: { params: Prom
                   <summary>Edit</summary>
                   <form className="row" action={saveDebt.bind(null, tenant)} style={{ marginTop: 8 }}>
                     <input type="hidden" name="id" value={d.id} />
-                    <DebtFieldInputs d={d} />
+                    <DebtFieldInputs d={d} business={data.business} />
                     <button type="submit">Save</button>
                   </form>
                 </details>
@@ -215,10 +207,10 @@ export default async function DebtsPage({ params, searchParams }: { params: Prom
           <details open={data.debts.length === 0}>
             <summary>Add a debt</summary>
             <form className="row" action={saveNewDebt.bind(null, tenant)} style={{ marginTop: 8 }}>
-              <DebtFieldInputs />
+              <DebtFieldInputs business={data.business} />
               <button type="submit">Add debt</button>
             </form>
-            <p className="muted">Its required payment goes into your plan and your bills. If the payment is already one of your bills, stop that bill so it is not counted twice.</p>
+            <p className="muted">{data.business ? "Its required payment goes into your forecast. If the payment is already in your overhead, take it out there so it is not counted twice." : "Its required payment goes into your plan and your bills. If the payment is already one of your bills, stop that bill so it is not counted twice."}</p>
           </details>
         ) : (
           <p className="muted">Only an owner or editor can change debts.</p>
@@ -246,17 +238,23 @@ function PlanInputs({ order, extraCents }: { order: string; extraCents: bigint }
   );
 }
 
-function DebtFieldInputs({ d }: { d?: DebtRow }) {
+/** The kinds for this account, plus the debt's own kind if it is not one of them. */
+const kindsFor = (business: boolean, d?: DebtRow): [string, string][] => {
+  const kinds = business ? BUSINESS_DEBTS : HOUSEHOLD_DEBTS;
+  return d && !kinds.some(([k]) => k === d.kind) ? [...kinds, [d.kind, DEBT_LABEL[d.kind] ?? d.kind]] : kinds;
+};
+
+function DebtFieldInputs({ d, business }: { d?: DebtRow; business: boolean }) {
   return (
     <>
       <label>
         Name
-        <input name="name" required maxLength={60} defaultValue={d?.name} placeholder="Visa" />
+        <input name="name" required maxLength={60} defaultValue={d?.name} placeholder={business ? "Truck loan" : "Visa"} />
       </label>
       <label>
         Kind
-        <select name="kind" defaultValue={d?.kind ?? "credit_card"}>
-          {Object.entries(KIND_LABEL).map(([k, t]) => (
+        <select name="kind" defaultValue={d?.kind ?? (business ? "business_loan" : "credit_card")}>
+          {kindsFor(business, d).map(([k, t]) => (
             <option key={k} value={k}>
               {t}
             </option>

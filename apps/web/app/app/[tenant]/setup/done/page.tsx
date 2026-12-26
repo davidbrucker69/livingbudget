@@ -3,11 +3,13 @@ import { longDate, monthName } from "@/lib/dates";
 import { usd } from "@/lib/money";
 import { inTenant, todayIn } from "@/lib/server";
 import { WhyList } from "@/lib/why-list";
+import { BusinessSetupDone } from "./business";
 
 /** What setup made, and the first three things to do about it. */
 export default async function SetupDone({ params }: { params: Promise<{ tenant: string }> }) {
   const { tenant } = await params;
   const home = `/app/${tenant}`;
+  if (await inTenant(tenant, async (tx) => (await tx`SELECT mode FROM tenants`)[0]!.mode === "business")) return <BusinessSetupDone tenant={tenant} />;
   const data = await inTenant(tenant, async (tx, c) => {
     const [t] = await tx`SELECT timezone FROM tenants`;
     const today = todayIn(t!.timezone as string);
