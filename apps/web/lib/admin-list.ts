@@ -26,6 +26,7 @@ export const ADMIN_LISTS: Record<AdminListKind, AdminListSpec> = {
     filters: [
       ["", "All"],
       ["paid", "Paid"],
+      ["trial", "On trial"],
       ["past_due", "Past due"],
       ["free", "Free"],
       ["test", "Looks like a test"],

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { ALL_VIDEOS, watchUrl } from "../lib/videos";
+import { GUIDES, GUIDES_CHECKED, guideUrl } from "../lib/guides";
 import { ANSWERS, answerUrl } from "../lib/answers";
 import { LOCALES, LOCALE_PAGES, localeUrl, languageAlternates } from "../lib/i18n";
 
@@ -70,6 +71,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date("2026-12-21"),
       changeFrequency: "monthly" as const,
       priority: 0.7,
+    })),
+    ...["https://livingbudget.com/guides", ...GUIDES.map((g) => guideUrl(g.slug))].map((url) => ({
+      url,
+      lastModified: new Date(GUIDES_CHECKED),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
     })),
     {
       url: "https://livingbudget.com/about",

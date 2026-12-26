@@ -2,11 +2,9 @@
 
 > This is a general guide, for education only. It is not legal, tax or credit advice, and it isn't advice for your own situation. It may not cover your state's rules. Living Budget does not contact creditors, negotiate for you or handle debt payments, and we can't promise any result. If you have been sued, or are thinking about bankruptcy, talk to a lawyer before you call anyone. For tax questions, talk to a tax professional.
 
-*Draft for legal review. Not published. Facts last checked: December 26, 2026.*
-
 Call as soon as you think you might miss a payment. You can ask for a lower rate or a payment plan yourself, for free. The company doesn't have to say yes.
 
-Do [Before you call](1-before-you-call.md) first, so you know your offer and your limit.
+Do [Before you call](/guides/before-you-call) first, so you know your offer and your limit.
 
 ## What you can ask for
 
