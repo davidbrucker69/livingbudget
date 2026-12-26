@@ -286,6 +286,8 @@ export async function runDueEmails(sql: Sql, mailer: Mailer, appUrl: string, opt
   const out: CampaignRun = { sent: 0, failed: 0, stoppedEarly: false };
   if (!mailer.live || !linkKey()) return out;
   const due = await sql`SELECT * FROM lb_email_due()`;
+  // Sent back as text: the driver would turn a timestamptz into a Date and drop the microseconds,
+  // and then people put in line in that same millisecond would wait for the next run.
   const [clock] = await sql`SELECT clock_timestamp()::text AS at`;
   const max = opts.max ?? MAX_PER_RUN;
   const until = Date.now() + (opts.ms ?? RUN_MS);
@@ -297,7 +299,7 @@ export async function runDueEmails(sql: Sql, mailer: Mailer, appUrl: string, opt
       continue;
     }
     while (out.sent + out.failed < max && Date.now() < until && inARow < MAX_REFUSALS) {
-      const [p] = await sql`SELECT * FROM lb_email_claim(${d.id as string}, ${clock!.at as string}::timestamptz)`;
+      const [p] = await sql`SELECT * FROM lb_email_claim(${d.id as string}, ${clock!.at as string}::text::timestamptz)`;
       if (!p) break;
       const status = await deliver(mailer, campaignMail(e, { memberId: p.member_id, email: p.email, name: p.name, variant: p.variant }, appUrl), e.key);
       if (status !== "unclear") await sql`SELECT lb_email_mark(${e.key}, ${p.member_id as string}, ${status})`;
