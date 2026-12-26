@@ -2,7 +2,7 @@ import type { AdminListQuery } from "@livingbudget/core";
 
 // The address of an admin list: search, filter, sort and page, the same names on each list.
 
-export type AdminListKind = "people" | "workspaces" | "health" | "audit";
+export type AdminListKind = "people" | "workspaces" | "health" | "audit" | "campaigns" | "templates" | "automations" | "segments" | "audience";
 
 export interface AdminListSpec {
   path: string;
@@ -42,6 +42,42 @@ export const ADMIN_LISTS: Record<AdminListKind, AdminListSpec> = {
       ["cron", "Cron runs"],
       ["mail", "Failed emails"],
       ["archived", "Archived"],
+    ],
+  },
+  campaigns: {
+    path: "/admin/campaigns",
+    filters: [
+      ["", "All"],
+      ["draft", "Drafts"],
+      ["scheduled", "Scheduled"],
+      ["sent", "Sent"],
+      ["archived", "Archived"],
+    ],
+  },
+  templates: {
+    path: "/admin/campaigns/templates",
+    filters: [
+      ["", "All"],
+      ["archived", "Archived"],
+    ],
+  },
+  automations: {
+    path: "/admin/campaigns/automations",
+    filters: [
+      ["", "All"],
+      ["on", "On"],
+      ["archived", "Archived"],
+    ],
+  },
+  segments: { path: "/admin/campaigns/segments", filters: [["", "All"]] },
+  audience: {
+    path: "/admin/campaigns/audience",
+    filters: [
+      ["", "Everyone"],
+      ["subscribed", "Gets news"],
+      ["unconfirmed", "Not confirmed"],
+      ["unsubscribed", "Unsubscribed"],
+      ["bounced", "Bounced or complained"],
     ],
   },
   audit: {

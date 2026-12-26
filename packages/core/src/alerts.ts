@@ -149,10 +149,10 @@ export function unsubscribeUrl(appUrl: string, userId: string, tenantId: string,
   return signedUnsubscribe(appUrl, key, `${userId}.${tenantId}.${kind}`);
 }
 
-/** A link that turns news (campaign) emails off for one person, or null without a key. */
-export function newsUnsubscribeUrl(appUrl: string, userId: string, raw?: string): string | null {
+/** A link that turns news (campaign) emails off for one person, or null without a key. The email it was in is noted for that email's report. */
+export function newsUnsubscribeUrl(appUrl: string, memberId: string, campaign: string | null = null, raw?: string): string | null {
   const key = unsubKey(raw);
-  return key ? signedUnsubscribe(appUrl, key, `${userId}.all.news`) : null;
+  return key ? signedUnsubscribe(appUrl, key, `${memberId}.all.news${campaign ? `.${campaign}` : ""}`) : null;
 }
 
 function signedUnsubscribe(appUrl: string, key: Buffer, body: string): string {
@@ -168,10 +168,10 @@ export async function unsubscribe(sql: Sql, token: string, raw?: string): Promis
   const body = Buffer.from(b64, "base64url").toString("utf8");
   const want = createHmac("sha256", key).update(body).digest("base64url").slice(0, 32);
   if (want.length !== sig.length || !timingSafeEqual(Buffer.from(want), Buffer.from(sig))) return null;
-  const [userId, tenantId, kind] = body.split(".");
+  const [userId, tenantId, kind, campaign] = body.split(".");
   if (!userId || !tenantId) return null;
   if (tenantId === "all" && kind === "news") {
-    const [o] = await sql`SELECT lb_marketing_optout(${userId}) AS ok`;
+    const [o] = await sql`SELECT lb_news_unsubscribe(${userId}, ${campaign ?? null}) AS ok`;
     return o?.ok ? { kind, tenantName: "" } : null;
   }
   if (!isNoticeKind(kind)) return null;

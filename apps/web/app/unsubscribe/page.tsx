@@ -21,6 +21,9 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
         <>
           <h1>You are unsubscribed</h1>
           <p className="auth-sub">You will not get news emails from Living Budget anymore. Emails about your own account and budgets are not changed.</p>
+          <p className="auth-sub">
+            Changed your mind? <a href="/news">Join the list again</a>.
+          </p>
         </>
       ) : q.done ? (
         <>

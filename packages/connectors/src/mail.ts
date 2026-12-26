@@ -10,6 +10,8 @@ export interface Mail {
   html?: string;
   /** A link that turns this kind of email off; sent as List-Unsubscribe (one click). */
   unsubscribeUrl?: string;
+  /** Opaque ids the mail service hands back with delivery news (see sendgrid-events.ts). */
+  ids?: Record<string, string>;
 }
 
 export interface Mailer {
@@ -41,6 +43,7 @@ export class SendGridMailer implements Mailer {
         content,
         // Sign in links must not be rewritten by click tracking.
         tracking_settings: { click_tracking: { enable: false, enable_text: false } },
+        ...(m.ids ? { custom_args: m.ids } : {}),
         ...(m.unsubscribeUrl ? { headers: { "List-Unsubscribe": `<${m.unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } } : {}),
       }),
     });

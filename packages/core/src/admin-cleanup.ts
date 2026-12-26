@@ -1,6 +1,9 @@
 import { asUser } from "@livingbudget/db";
 import { closeOwnedTenant, DELETE_PHRASE, type CloseDeps } from "./account.js";
 import { adminEmails, adminLog, workspaceRow, type AdminCtx, type AdminLogEntry, type AdminUserRow, type AdminWorkspaceRow } from "./admin.js";
+import { audience, deleteContacts, deleteSegments, segments } from "./audience.js";
+import { archiveAutomations, automations, deleteAutomations } from "./automations.js";
+import { allResults, archiveEmails, deleteEmails, listEmails } from "./campaigns.js";
 import { badInput, LbError } from "./errors.js";
 
 // Clean-up for the admin lists (migration 0029): find, sort, archive, restore and delete, the
@@ -81,15 +84,19 @@ export async function adminAuditList(a: AdminCtx, query: AdminListQuery = {}): P
   return listOf(rows, (r) => ({ at: new Date(r.at), adminEmail: r.admin_email, action: r.action, targetType: r.target_type ?? null, targetId: r.target_id ?? null, detail: r.detail ?? null }));
 }
 
-export type AdminArchiveKind = "people" | "workspaces" | "health";
-export type AdminDeleteKind = "people" | "workspaces";
+export type AdminArchiveKind = "people" | "workspaces" | "health" | "campaigns" | "templates" | "automations";
+/** Email things (migration 0030): deleting one touches only the admin's own email tables. */
+export type EmailDeleteKind = "campaigns" | "templates" | "automations" | "segments" | "audience";
+export type AdminDeleteKind = "people" | "workspaces" | EmailDeleteKind;
+const EMAIL_KINDS: readonly string[] = ["campaigns", "templates", "automations", "segments", "audience"] satisfies EmailDeleteKind[];
+const isEmailKind = (k: string): k is EmailDeleteKind => EMAIL_KINDS.includes(k);
 
-const TARGET = { people: "user", workspaces: "tenant", health: "health_log" } as const;
+const TARGET = { people: "user", workspaces: "tenant", health: "health_log", campaigns: "email", templates: "email", automations: "automation" } as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LOG_ID = /^(cron|mail):\d{1,18}$/;
 
 /** The ids of one kind among what a form sent, once each and at most one page of them. */
-export function cleanUpIds(kind: AdminArchiveKind, ids: readonly string[]): string[] {
+export function cleanUpIds(kind: AdminArchiveKind | AdminDeleteKind, ids: readonly string[]): string[] {
   return [...new Set(ids)].filter((id) => (kind === "health" ? LOG_ID : UUID).test(id)).slice(0, ADMIN_PAGE_SIZE);
 }
 
@@ -97,13 +104,17 @@ export function cleanUpIds(kind: AdminArchiveKind, ids: readonly string[]): stri
 export async function adminArchive(a: AdminCtx, kind: AdminArchiveKind, ids: readonly string[], on: boolean): Promise<string[]> {
   const kept = cleanUpIds(kind, ids);
   if (!kept.length) return [];
-  const rows = await a.sql`SELECT * FROM lb_admin_archive(${a.adminHash}, ${kind}, ${kept}, ${on}) AS id`;
-  const done = rows.map((r) => r.id as string);
+  const done =
+    kind === "campaigns" || kind === "templates"
+      ? await archiveEmails(a, kept, on)
+      : kind === "automations"
+        ? await archiveAutomations(a, kept, on)
+        : (await a.sql`SELECT * FROM lb_admin_archive(${a.adminHash}, ${kind}, ${kept}, ${on}) AS id`).map((r) => r.id as string);
   for (const id of done) await adminLog(a, on ? "admin.archive" : "admin.restore", { type: TARGET[kind], id });
   return done;
 }
 
-export type DeleteBlock = "gone" | "self" | "admin" | "billing" | "shared" | "no_owner";
+export type DeleteBlock = "gone" | "self" | "admin" | "billing" | "shared" | "no_owner" | "sent" | "busy" | "in_use" | "account";
 
 export interface AdminDeleteItem {
   id: string;
@@ -120,6 +131,7 @@ export interface AdminDeleteItem {
 export async function adminDeleteCheck(a: AdminCtx, kind: AdminDeleteKind, ids: readonly string[], env: Record<string, string | undefined> = process.env): Promise<AdminDeleteItem[]> {
   const kept = cleanUpIds(kind, ids);
   if (!kept.length) return [];
+  if (isEmailKind(kind)) return emailDeleteCheck(a, kind, kept);
   const admins = adminEmails(env);
   const rows = await a.sql`SELECT * FROM lb_admin_delete_check(${a.adminHash}, ${kind}, ${kept}::uuid[])`;
   return rows.map((r) => ({
@@ -131,6 +143,28 @@ export async function adminDeleteCheck(a: AdminCtx, kind: AdminDeleteKind, ids: 
     banks: Number(r.banks),
     blocked: r.blocked ?? (kind === "people" && admins.has(String(r.label).toLowerCase()) ? "admin" : null),
   }));
+}
+
+/** Drafts, templates, segments and contacts may go. A record of what was sent, and anything in use, stays. */
+async function emailDeleteCheck(a: AdminCtx, kind: EmailDeleteKind, ids: string[]): Promise<AdminDeleteItem[]> {
+  const found = new Map<string, { label: string; blocked: DeleteBlock | null }>();
+  if (kind === "campaigns" || kind === "templates") {
+    const q = { kind: kind === "campaigns" ? ("campaign" as const) : ("template" as const) };
+    const sent = await allResults(a);
+    for (const e of [...(await listEmails(a, q)), ...(await listEmails(a, { ...q, archived: true }))])
+      found.set(e.id, { label: e.name, blocked: e.status === "scheduled" || e.status === "sending" ? "busy" : e.status !== "draft" || sent.has(e.key) ? "sent" : null });
+  } else if (kind === "automations") {
+    const sent = await allResults(a);
+    for (const w of [...(await automations(a)), ...(await automations(a, true))]) found.set(w.id, { label: w.name, blocked: w.isOn ? "busy" : w.steps.some((s) => sent.has(s.key)) ? "sent" : null });
+  } else if (kind === "segments") {
+    for (const s of await segments(a)) found.set(s.id, { label: s.name, blocked: s.inUse ? "in_use" : null });
+  } else {
+    for (const p of (await audience(a, { limit: 50_000 })).people) found.set(p.id, { label: p.email, blocked: p.kind === "account" ? "account" : null });
+  }
+  return ids.map((id) => {
+    const hit = found.get(id);
+    return { id, label: hit?.label ?? "Already deleted", ownerId: null, ownerEmail: null, workspaces: 0, banks: 0, blocked: hit ? hit.blocked : "gone" };
+  });
 }
 
 /**
@@ -147,6 +181,18 @@ export async function adminDelete(
 ): Promise<{ deleted: number; skipped: number; failed: number }> {
   if (confirm.trim() !== DELETE_PHRASE) throw badInput(`Type ${DELETE_PHRASE} to confirm. Nothing was deleted.`);
   const out = { deleted: 0, skipped: 0, failed: 0 };
+  if (isEmailKind(kind)) {
+    const kept = cleanUpIds(kind, ids);
+    out.deleted =
+      kind === "automations"
+        ? await deleteAutomations(a, kept)
+        : kind === "segments"
+          ? (await deleteSegments(a, kept)).deleted
+          : kind === "audience"
+            ? (await deleteContacts(a, kept)).deleted
+            : await deleteEmails(a, kept);
+    return { ...out, skipped: kept.length - out.deleted };
+  }
   for (const id of cleanUpIds(kind, ids)) {
     const [item] = await adminDeleteCheck(a, kind, [id], env);
     if (!item || item.blocked || !item.ownerId) {
