@@ -207,8 +207,8 @@ export default function McpConnectorPage() {
                     fontSize: 17,
                     padding: "8px 12px",
                     borderRadius: 8,
-                    background: "rgba(15, 81, 50, 0.08)",
-                    color: "#0f5132",
+                    background: "rgba(61, 22, 69, 0.08)",
+                    color: "#0a5f5b",
                     wordBreak: "break-all",
                   }}
                 >
@@ -222,7 +222,7 @@ export default function McpConnectorPage() {
               <a
                 href="/signup"
                 className="lp-btn-ink is-lg"
-                style={{ minHeight: 48, backgroundColor: "#0f5132", color: "#ffffff" }}
+                style={{ minHeight: 48, backgroundColor: "#c93426", color: "#ffffff" }}
               >
                 {TRIAL_CTA}
               </a>
@@ -293,7 +293,7 @@ export default function McpConnectorPage() {
               {TOOLS.map((tool) => (
                 <article className="about-card" key={tool.name}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, flexWrap: "wrap", marginBottom: 8 }}>
-                    <code style={{ fontSize: 16, fontWeight: 700, color: "#0f5132" }}>{tool.name}</code>
+                    <code style={{ fontSize: 16, fontWeight: 700, color: "#0a5f5b" }}>{tool.name}</code>
                     <span style={{ fontSize: 16, opacity: 0.75 }}>{tool.scope}</span>
                   </div>
                   <p style={{ fontSize: 16, margin: 0, lineHeight: 1.55 }}>{tool.summary}</p>

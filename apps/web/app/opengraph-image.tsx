@@ -1,14 +1,24 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "Living Budget: A budget that updates itself, with your OK. Example ledger showing a Groceries proposal from $800.00 to $930.00.";
+  "Living Budget. Built for Life. A budget that updates itself, with your OK. A sunrise street of homes and a grocery store.";
 export const size = {
   width: 1200,
   height: 630,
 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const [street, icon] = await Promise.all(
+    ["street.svg", "icon.svg"].map(async (file) => {
+      const svg = await readFile(path.join(process.cwd(), "public", file));
+      return `data:image/svg+xml;base64,${svg.toString("base64")}`;
+    }),
+  );
+  // Nunito ExtraBold, cut down to the letters a share image needs (SIL Open Font License).
+  const nunito = await readFile(path.join(process.cwd(), "assets", "nunito-800.ttf"));
   return new ImageResponse(
     (
       <div
@@ -16,195 +26,31 @@ export default function OpenGraphImage() {
           width: "100%",
           height: "100%",
           display: "flex",
-          background: "#F5F0E6",
-          padding: "54px 60px",
-          fontFamily: "sans-serif",
+          flexDirection: "column",
           justifyContent: "space-between",
-          alignItems: "center",
-          gap: 44,
-          borderTop: "10px solid #0E2922",
+          background: "#ffd3bd",
+          color: "#4a1d52",
+          fontFamily: "Nunito", fontWeight: 800,
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            width: "53%",
-            gap: 20,
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div
-              style={{
-                width: 42,
-                height: 42,
-                borderRadius: 3,
-                background: "#0E2922",
-                color: "#F5F0E6",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 20,
-                fontWeight: 700,
-              }}
-            >
-              LB
-            </div>
-            <span style={{ fontSize: 24, fontWeight: 700, color: "#111210", letterSpacing: "-0.02em" }}>
+        <div style={{ display: "flex", flexDirection: "column", padding: "40px 60px 0" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 38, fontWeight: 800 }}>
+              <img src={icon} width={60} height={60} alt="" />
               Living Budget
-            </span>
+            </div>
+            <div style={{ display: "flex", fontSize: 24, fontWeight: 800 }}>livingbudget.com · Patent pending</div>
           </div>
-
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              fontSize: 56,
-              lineHeight: 1.04,
-              fontWeight: 700,
-              color: "#111210",
-              letterSpacing: "-0.03em",
-            }}
-          >
-            <span>A budget that updates itself,</span>
-            <span>with your OK.</span>
+          <div style={{ display: "flex", marginTop: 20, fontSize: 92, lineHeight: 1, fontWeight: 800, letterSpacing: "-0.03em" }}>
+            Built for Life.
           </div>
-
-          <div style={{ fontSize: 21, lineHeight: 1.45, color: "#3A3B36" }}>
-            Static budgets break the first month real life shows up. Review every drift with the math, and approve every change yourself.
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 16,
-              fontSize: 16,
-              fontWeight: 700,
-              color: "#156B45",
-              letterSpacing: "0.06em",
-              textTransform: "uppercase",
-            }}
-          >
-            <span>livingbudget.com</span>
-            <span style={{ color: "#66635B" }}>·</span>
-            <span style={{ color: "#111210" }}>Patent pending</span>
+          <div style={{ display: "flex", marginTop: 16, fontSize: 34, fontWeight: 800 }}>
+            A budget that updates itself, with your OK.
           </div>
         </div>
-
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            width: "43%",
-            background: "#FAF7F0",
-            border: "2px solid #111210",
-            boxShadow: "8px 8px 0 #111210",
-            padding: 28,
-            gap: 16,
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              borderBottom: "1px solid #111210",
-              paddingBottom: 12,
-            }}
-          >
-            <span style={{ fontSize: 15, fontWeight: 700, color: "#111210", letterSpacing: "0.08em", textTransform: "uppercase" }}>
-              Monthly Checkup
-            </span>
-            <span style={{ fontSize: 13, fontWeight: 700, color: "#156B45", letterSpacing: "0.08em", textTransform: "uppercase" }}>
-              1 Proposal
-            </span>
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              borderBottom: "1px solid #D5CDC0",
-              paddingBottom: 12,
-              fontSize: 18,
-              color: "#3A3B36",
-            }}
-          >
-            <span>Rent (locked)</span>
-            <span style={{ fontWeight: 700, color: "#111210" }}>$1,850.00</span>
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              background: "#F5F0E6",
-              borderLeft: "4px solid #D84B1E",
-              padding: "16px 18px",
-              gap: 10,
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ fontSize: 20, fontWeight: 700, color: "#111210" }}>Groceries</span>
-              <span style={{ fontSize: 14, fontWeight: 700, color: "#D84B1E" }}>+$130.00 DRIFT</span>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 24, fontWeight: 700 }}>
-              <span style={{ color: "#66635B" }}>$800.00</span>
-              <span style={{ color: "#111210" }}>→</span>
-              <span style={{ color: "#1D6A4A" }}>$930.00</span>
-            </div>
-            <div style={{ fontSize: 15, color: "#3A3B36", lineHeight: 1.4 }}>
-              Why: averaged $930.00/mo over the last 3 months.
-            </div>
-          </div>
-
-          <div style={{ display: "flex", gap: 10 }}>
-            <div
-              style={{
-                flex: 1,
-                background: "#0E2922",
-                color: "#F5F0E6",
-                padding: "11px 14px",
-                fontSize: 15,
-                fontWeight: 700,
-                display: "flex",
-                justifyContent: "center",
-              }}
-            >
-              Accept $930.00
-            </div>
-            <div
-              style={{
-                border: "1px solid #111210",
-                color: "#111210",
-                padding: "11px 16px",
-                fontSize: 15,
-                fontWeight: 600,
-                display: "flex",
-                justifyContent: "center",
-              }}
-            >
-              Change
-            </div>
-            <div
-              style={{
-                border: "1px solid #111210",
-                color: "#111210",
-                padding: "11px 16px",
-                fontSize: 15,
-                fontWeight: 600,
-                display: "flex",
-                justifyContent: "center",
-              }}
-            >
-              Decline
-            </div>
-          </div>
-        </div>
+        <img src={street} width={1200} height={312} alt="" />
       </div>
     ),
-    { ...size }
+    { ...size, fonts: [{ name: "Nunito", data: nunito, weight: 800, style: "normal" }] },
   );
 }

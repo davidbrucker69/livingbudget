@@ -65,15 +65,15 @@ function alertMail(to: string, subject: string, heading: string, d: AlertDetails
   ];
   const text = [heading, "", ...rows.map(([k, v]) => `${k}: ${v}`), "", "Living Budget. Patent pending."].join("\n");
   const html = [
-    `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#1d2433;max-width:560px">`,
+    `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#3d1645;max-width:560px">`,
     `<p style="font-size:20px;font-weight:600">${escapeHtml(heading)}</p>`,
     `<table style="border-collapse:collapse;font-size:16px">`,
     ...rows.map(
       ([k, v]) =>
-        `<tr><td style="padding:4px 12px 4px 0;color:#475467;vertical-align:top">${escapeHtml(k)}</td><td style="padding:4px 0">${escapeHtml(v)}</td></tr>`,
+        `<tr><td style="padding:4px 12px 4px 0;color:#5a3f5e;vertical-align:top">${escapeHtml(k)}</td><td style="padding:4px 0">${escapeHtml(v)}</td></tr>`,
     ),
     `</table>`,
-    `<p style="color:#667085;font-size:13px">Living Budget. Patent pending.</p></div>`,
+    `<p style="color:#6a5069;font-size:13px">Living Budget. Patent pending.</p></div>`,
   ].join("");
   return { to, subject, text, html };
 }
@@ -115,14 +115,14 @@ export function welcomeMail(to: string, o: WelcomeOptions): Mail {
   const button = { label: "Open my budget", url: APP_HOME_URL };
   const text = [...lines, "", `${button.label}: ${button.url}`, "", "Living Budget. Patent pending."].join("\n");
   const html = [
-    `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.6;color:#1d2433;max-width:560px">`,
+    `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.6;color:#3d1645;max-width:560px">`,
     ...lines.map((l, i) =>
       i === 1
-        ? `<p style="font-size:22px;font-weight:600;color:#0f5132">${escapeHtml(l)}</p>`
+        ? `<p style="font-size:22px;font-weight:600;color:#0a5f5b">${escapeHtml(l)}</p>`
         : `<p style="font-size:16px">${escapeHtml(l)}</p>`,
     ),
-    `<p style="margin:24px 0"><a href="${escapeHtml(button.url)}" style="display:inline-block;background:#0f5132;color:#ffffff;font-size:18px;font-weight:600;line-height:24px;padding:12px 24px;border-radius:8px;text-decoration:none">${escapeHtml(button.label)}</a></p>`,
-    `<p style="color:#667085;font-size:16px">Living Budget. Patent pending.</p></div>`,
+    `<p style="margin:24px 0"><a href="${escapeHtml(button.url)}" style="display:inline-block;background:#c93426;color:#ffffff;font-size:18px;font-weight:600;line-height:24px;padding:12px 24px;border-radius:8px;text-decoration:none">${escapeHtml(button.label)}</a></p>`,
+    `<p style="color:#6a5069;font-size:16px">Living Budget. Patent pending.</p></div>`,
   ].join("");
   return { to, subject: "Welcome to Living Budget", text, html };
 }

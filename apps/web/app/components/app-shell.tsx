@@ -20,12 +20,14 @@ export function AppShell({ children }: { children: ReactNode }) {
     <>
       <header className="top">
         <a className="brand" href="/">
+          <img src="/icon.svg" alt="" width={32} height={32} />
           Living Budget
         </a>
         <nav>
           <a href="/app">My budgets</a> <a href="/account">My account</a>
         </nav>
       </header>
+      {path === "/app" || path.startsWith("/app/") ? <img src="/street-wide.svg" alt="" className="street app-street" /> : null}
       <main>{children}</main>
       <footer>Living Budget. Patent pending.</footer>
     </>

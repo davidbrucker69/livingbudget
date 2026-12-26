@@ -128,7 +128,7 @@ describe("welcome email content", () => {
     expect(m.text).toContain("Your 30-day free trial is active.");
     expect(m.text).toContain("https://livingbudget.com/app");
     expect(m.html).toContain('href="https://livingbudget.com/app"');
-    expect(m.html).toContain("background:#0f5132;color:#ffffff");
+    expect(m.html).toContain("background:#c93426;color:#ffffff");
     expect(m.html).toContain("border-radius");
     for (const part of [m.text, m.html!]) {
       expect(part).toContain("A real person replies within one business day");

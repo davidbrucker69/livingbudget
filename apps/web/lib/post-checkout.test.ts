@@ -41,7 +41,7 @@ describe("104A post-checkout welcome", () => {
 
   it("styles the banner as a soft emerald rounded card with text of at least 16px", () => {
     const banner = rule(".welcome-banner");
-    expect(banner).toContain("background: #f0f7f4");
+    expect(banner).toContain("background: #fff0e2");
     expect(banner).toContain("border-radius: 14px");
     expect(banner).toContain("font-size: 16px");
   });
@@ -59,12 +59,12 @@ describe("104A post-checkout welcome", () => {
 
   it("styles Open my budget as the forest emerald primary button, at least 44px tall", () => {
     const btn = rule("a.btn-open-budget");
-    expect(btn).toContain("background: #0f5132");
+    expect(btn).toContain("background: #c93426");
     expect(btn).toContain("color: #fff");
     expect(btn).toContain("border-radius: 10px");
     expect(btn).toContain("min-height: 44px");
     expect(btn).toContain("font-size: 1rem");
-    expect(rule("a.btn-open-budget:hover, a.btn-open-budget:focus-visible")).toContain("background: #0c4128");
+    expect(rule("a.btn-open-budget:hover, a.btn-open-budget:focus-visible")).toContain("background: #a92a1e");
   });
 
   it("uses no em or en dashes in the new copy", () => {
