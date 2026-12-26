@@ -14,6 +14,8 @@ export function OriginalSeal() {
           <path id="lb-seal-top" d="M 26 100 A 74 74 0 0 1 174 100" />
           <path id="lb-seal-bottom" d="M 26 100 A 74 74 0 0 0 174 100" />
         </defs>
+        {/* Cream disc so the stamp ink keeps the same contrast on the peach and cream heroes. */}
+        <circle cx="100" cy="100" r="97" fill="#fff8f1" />
         <g fill="none" stroke="#c93426">
           <circle cx="100" cy="100" r="94" strokeWidth="6" />
           <circle cx="100" cy="100" r="58" strokeWidth="2.5" />
