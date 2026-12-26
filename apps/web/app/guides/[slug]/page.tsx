@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 // On a phone each row becomes its own block, so every cell carries its column's name.
 function phoneTables(html: string): string {
   return html.replace(/<table>[\s\S]*?<\/table>/g, (table) => {
-    const heads = [...table.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, "").replaceAll('"', "&quot;"));
+    const heads = [...table.matchAll(/<th(?:\s[^>]*)?>([\s\S]*?)<\/th>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, "").replaceAll('"', "&quot;"));
     const rows = table.replace(/<tr>[\s\S]*?<\/tr>/g, (row) => {
       let i = 0;
       return row.replace(/<td/g, () => `<td data-label="${heads[i++] ?? ""}"`);
