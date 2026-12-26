@@ -58,6 +58,10 @@ export default function PrivacyPage() {
         <li>To run your Living Budget checkups and show you what drifted, with the math.</li>
         <li>To keep your dated budget versions and history.</li>
         <li>To keep your account secure, send account emails, and handle billing.</li>
+        <li>
+          To send you occasional news emails about Living Budget. Every one has an unsubscribe link,
+          and turning them off does not change your account emails.
+        </li>
         <li>To fix problems and improve the service.</li>
       </ul>
 
