@@ -1,8 +1,8 @@
 /** Posts to /signout, which keeps working on pages left open across a deploy. */
-export function SignOutButton({ className = "plain" }: { className?: string }) {
+export function SignOutButton() {
   return (
-    <form action="/signout" method="post">
-      <button className={className} type="submit">
+    <form className="signout" action="/signout" method="post">
+      <button className="plain" type="submit">
         Sign out
       </button>
     </form>

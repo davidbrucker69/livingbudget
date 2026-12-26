@@ -27,8 +27,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </a>
         <nav>
           <a href="/app">My budgets</a> <a href="/account">My account</a> <a href="/help">Help</a>
-          {path === "/offline" ? null : <SignOutButton className="link" />}
         </nav>
+        {path === "/offline" ? null : <SignOutButton />}
       </header>
       <main>{children}</main>
       <footer>
