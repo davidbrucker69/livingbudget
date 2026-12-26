@@ -78,7 +78,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         "privacy": "Privacidad",
         "terms": "Términos"
       },
-      "tagline": "Mira tu dinero. Lleva tu presupuesto fácilmente.",
+      "tagline": "Hecho para la vida.",
       "cta": {
         "trial": "Empieza tu prueba gratis de 30 días",
         "checkup": "Prueba el chequeo de presupuesto gratis",
@@ -301,7 +301,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         "privacy": "Confidentialité",
         "terms": "Conditions"
       },
-      "tagline": "Suivez votre argent. Gérez votre budget facilement.",
+      "tagline": "Conçu pour la vie.",
       "cta": {
         "trial": "Commencez votre essai gratuit de 30 jours",
         "checkup": "Essayez le bilan budgétaire gratuit",
@@ -524,7 +524,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         "privacy": "Datenschutz",
         "terms": "Nutzungsbedingungen"
       },
-      "tagline": "Behalte dein Geld im Blick. Behalte dein Budget im Griff.",
+      "tagline": "Fürs Leben gemacht.",
       "cta": {
         "trial": "30 Tage kostenlos testen",
         "checkup": "Kostenlosen Budget-Check ausprobieren",
@@ -747,7 +747,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         "privacy": "Privacidade",
         "terms": "Termos"
       },
-      "tagline": "Acompanhe seu dinheiro. Controle seu orçamento com facilidade.",
+      "tagline": "Feito para a vida.",
       "cta": {
         "trial": "Comece seu teste grátis de 30 dias",
         "checkup": "Experimente a revisão de orçamento grátis",
