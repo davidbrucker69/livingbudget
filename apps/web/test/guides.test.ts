@@ -16,10 +16,17 @@ describe("guides", () => {
     for (const g of GUIDES) {
       const lines = text(g.slug).trim().split("\n");
       for (const line of [lines[2]!, lines.at(-1)!]) {
+        expect(line, g.slug).toMatch(/^> \*\*This is not legal advice\.\*\*/);
         expect(line, g.slug).toContain("This is a general guide, for education only.");
         expect(line, g.slug).toContain("isn't advice for your own situation");
       }
     }
+  });
+
+  it("puts the notice above the list on /guides", () => {
+    const page = readFileSync("apps/web/app/guides/page.tsx", "utf8");
+    expect(page).toContain("These guides are not legal advice.");
+    expect(page.indexOf("guide-notice")).toBeLessThan(page.indexOf("guide-list"));
   });
 
   it("carries no draft marks, file links or dashes", () => {

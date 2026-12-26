@@ -1,6 +1,6 @@
 # Collecting from customers who owe you
 
-> This is a general guide, for education only. It is not legal or tax advice, and it isn't advice for your own situation. It may not cover your state's rules. Living Budget does not contact your customers, collect debts for you or promise any result. Talk to a lawyer before you threaten or start legal action, or if a customer files for bankruptcy.
+> **This is not legal advice.** This is a general guide, for education only. It is not legal or tax advice, and it isn't advice for your own situation. It may not cover your state's rules. Living Budget does not contact your customers, collect debts for you or promise any result. Talk to a lawyer before you threaten or start legal action, or if a customer files for bankruptcy.
 
 Ask early, stay polite and make it easy to pay. Most of this guide is about steps you take before a lawyer is needed.
 
@@ -101,4 +101,4 @@ Even when that law doesn't apply, the FTC can act against unfair or deceptive co
 - U.S. Courts, [Chapter 7 Bankruptcy Basics](https://www.uscourts.gov/court-programs/bankruptcy/bankruptcy-basics/chapter-7-bankruptcy-basics)
 - SCORE, [8 Options When Your Clients Refuse to Pay You](https://score.org/resource/blog-post/8-options-when-your-clients-refuse-pay-you) (not a government source)
 
-> This is a general guide, for education only. It is not legal or tax advice, and it isn't advice for your own situation. It may not cover your state's rules. Living Budget does not contact your customers, collect debts for you or promise any result. Talk to a lawyer before you threaten or start legal action, or if a customer files for bankruptcy.
+> **This is not legal advice.** This is a general guide, for education only. It is not legal or tax advice, and it isn't advice for your own situation. It may not cover your state's rules. Living Budget does not contact your customers, collect debts for you or promise any result. Talk to a lawyer before you threaten or start legal action, or if a customer files for bankruptcy.
