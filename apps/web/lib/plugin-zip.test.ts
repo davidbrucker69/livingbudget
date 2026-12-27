@@ -37,4 +37,9 @@ describe("WordPress plugin package", () => {
       expect(read(f), f).not.toMatch(/[\u2013\u2014]|Werks/);
     }
   });
+  it("gives the plugin its own page, different from the author's", () => {
+    const php = read("living-budget.php");
+    expect(php).toMatch(/^ \* Plugin URI:\s+https:\/\/livingbudget\.com\/wordpress$/m);
+    expect(php).toMatch(/^ \* Author URI:\s+https:\/\/livingbudget\.com$/m);
+  });
 });
