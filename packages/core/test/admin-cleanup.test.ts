@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { testDatabase, type TestDb } from "@livingbudget/db/testing";
-import type { Mail, Mailer } from "@livingbudget/connectors";
+import { StripeError, type Mail, type Mailer, type Stripe } from "@livingbudget/connectors";
 import {
   adminArchive,
   adminAuditList,
@@ -153,6 +153,22 @@ describe("delete", () => {
     await db.owner`UPDATE entitlements SET plan = 'free' WHERE tenant_id = ${id["Payer Home"]!}`;
     await db.owner`INSERT INTO subscriptions (tenant_id, stripe_subscription_id, plan, billing_interval, stripe_status, status) VALUES (${id["Payer Home"]!}, 'sub_1', 'personal_paid', 'month', 'canceled', 'canceled')`;
     expect(await adminDelete(a, "people", [id.Payer!], "DELETE", NONE, ENV)).toEqual({ deleted: 0, skipped: 1, failed: 0 });
+  });
+
+  it("lets a test signup with a plan go, once Stripe has canceled it or never knew it", async () => {
+    await person("stripe-test-1@home.co", "Checkout");
+    await budget("Checkout", "Checkout Home");
+    const t = id["Checkout Home"]!;
+    await db.owner`UPDATE entitlements SET plan = 'personal_paid' WHERE tenant_id = ${t}`;
+    await db.owner`INSERT INTO subscriptions (tenant_id, stripe_subscription_id, plan, billing_interval, stripe_status, status) VALUES (${t}, 'sub_test', 'personal_paid', 'month', 'active', 'active')`;
+    expect((await adminDeleteCheck(a, "people", [id.Checkout!], ENV))[0]).toMatchObject({ workspaces: 1, plans: 1, blocked: null });
+    const calls: string[] = [];
+    const stripe = (code: string) => ({ request: async (m: string, p: string) => (calls.push(`${m} ${p}`), Promise.reject(new StripeError(404, code))) }) as unknown as Stripe;
+    expect(await adminDelete(a, "people", [id.Checkout!], "DELETE", { stripe: stripe("api_error"), bank: null }, ENV)).toEqual({ deleted: 0, skipped: 0, failed: 1 });
+    expect(await names({ search: "stripe-test" })).toEqual(["Checkout"]);
+    expect(await adminDelete(a, "people", [id.Checkout!], "DELETE", { stripe: stripe("resource_missing"), bank: null }, ENV)).toEqual({ deleted: 1, skipped: 0, failed: 0 });
+    expect(calls).toEqual(["DELETE /v1/subscriptions/sub_test", "DELETE /v1/subscriptions/sub_test"]);
+    expect(await names({ search: "stripe-test" })).toEqual([]);
   });
 
   it("needs DELETE typed in", async () => {
