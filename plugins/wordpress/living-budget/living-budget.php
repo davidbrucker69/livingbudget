@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Living Budget
- * Plugin URI:        https://livingbudget.com
+ * Plugin URI:        https://livingbudget.com/wordpress
  * Description:       Your Living Budget in WordPress: the budget, its checkup and your suggestions in wp-admin, a block and shortcode for your site, and WooCommerce orders sent to Living Budget as sales. Patent pending.
  * Version:           1.0.0
  * Requires at least: 6.4
