@@ -72,4 +72,21 @@ describe("shared rate limit", () => {
     const all = await Promise.all(Array.from({ length: 12 }, () => take(key, 5, 60, "race")));
     expect(all.filter((r) => r.allowed)).toHaveLength(5);
   });
+
+  it("fails open with a log when the limiter function is missing", async () => {
+    const errors: string[] = [];
+    const spy = console.error;
+    console.error = (msg?: unknown) => {
+      errors.push(String(msg ?? ""));
+    };
+    try {
+      await db.owner`DROP FUNCTION lb_rate_limit_take(text, text, integer, integer)`;
+      const r = await take("missing-fn-" + Math.random());
+      expect(r).toEqual({ allowed: true, burst: false, alert: false });
+      expect(errors.some((l) => l.includes("rate_limit_unavailable"))).toBe(true);
+      expect(errors.join("\n")).not.toMatch(/missing-fn/);
+    } finally {
+      console.error = spy;
+    }
+  });
 });

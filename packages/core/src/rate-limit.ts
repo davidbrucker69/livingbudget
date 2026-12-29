@@ -18,16 +18,25 @@ export const RATE_LIMIT_MESSAGE = "You're doing that a bit quickly. Wait a few m
  * `windowSeconds`. A refused hit is not counted. `alert` is true at most once an hour
  * when the same key has been refused five times in 15 minutes.
  */
+const OPEN: RateLimitTake = { allowed: true, burst: false, alert: false };
+
 export async function takeRateLimit(
   sql: Sql,
   opts: { bucket: string; key: string; limit: number; windowSeconds: number },
 ): Promise<RateLimitTake> {
-  const [row] = await sql`SELECT allowed, burst, alert FROM lb_rate_limit_take(${opts.bucket}, ${opts.key}, ${opts.limit}, ${opts.windowSeconds})`;
-  return {
-    allowed: Boolean(row?.allowed),
-    burst: Boolean(row?.burst),
-    alert: Boolean(row?.alert),
-  };
+  try {
+    const [row] = await sql`SELECT allowed, burst, alert FROM lb_rate_limit_take(${opts.bucket}, ${opts.key}, ${opts.limit}, ${opts.windowSeconds})`;
+    return {
+      allowed: Boolean(row?.allowed),
+      burst: Boolean(row?.burst),
+      alert: Boolean(row?.alert),
+    };
+  } catch (e) {
+    // Fail open: a missing table or a brief database error must not 500 every
+    // signed-in action. Health checks do not touch this path. The key is not logged.
+    console.error(JSON.stringify({ event: "rate_limit_unavailable", bucket: opts.bucket, error: (e as Error).message }));
+    return OPEN;
+  }
 }
 
 /**
