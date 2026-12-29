@@ -27,7 +27,29 @@ const config: NextConfig = {
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
       { key: "X-Frame-Options", value: "DENY" },
-      { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+      {
+        key: "Content-Security-Policy",
+        // Next.js still emits inline boot scripts, so script-src keeps 'unsafe-inline'.
+        // Plaid Link loads from cdn.plaid.com and talks to *.plaid.com. Stripe Checkout
+        // and the billing portal are redirects, so they are listed on form-action.
+        // Fonts are self-hosted by next/font. No third-party analytics script is loaded.
+        value: [
+          "default-src 'self'",
+          "script-src 'self' 'unsafe-inline' https://cdn.plaid.com",
+          "style-src 'self' 'unsafe-inline'",
+          "img-src 'self' data: blob: https://cdn.plaid.com https://*.plaid.com",
+          "font-src 'self'",
+          "connect-src 'self' https://cdn.plaid.com https://*.plaid.com",
+          "frame-src https://cdn.plaid.com https://*.plaid.com",
+          "worker-src 'self' blob: https://cdn.plaid.com",
+          "media-src 'self'",
+          "manifest-src 'self'",
+          "object-src 'none'",
+          "base-uri 'self'",
+          "form-action 'self' https://checkout.stripe.com https://billing.stripe.com",
+          "frame-ancestors 'none'",
+        ].join("; "),
+      },
     ];
     return [
       { source: "/:path*", headers: everyPage },

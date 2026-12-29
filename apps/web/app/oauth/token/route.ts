@@ -1,5 +1,6 @@
-import { exchangeAuthorizationCode, refreshAssistantTokens, type TokenSet } from "@livingbudget/core";
-import { clientIp, isOurResource, json, overLimit, preflight } from "@/lib/assistant";
+import { exchangeAuthorizationCode, RATE_LIMITS, refreshAssistantTokens, type TokenSet } from "@livingbudget/core";
+import { clientIp, isOurResource, json, preflight } from "@/lib/assistant";
+import { ipLimitKey, overLimit } from "@/lib/rate-limit";
 import { sql } from "@/lib/server";
 
 // The token endpoint: authorization_code (with PKCE) and refresh_token. Public clients only.
@@ -21,7 +22,8 @@ async function params(req: Request): Promise<URLSearchParams> {
 }
 
 export async function POST(req: Request) {
-  if (overLimit(`token:${clientIp(req)}`, 60)) return err("slow_down", "Too many requests. Try again in a minute.", 429);
+  const tokenIp = ipLimitKey(clientIp(req));
+  if (tokenIp && (await overLimit(`token:${tokenIp}`, RATE_LIMITS.token.ip, "token"))) return err("slow_down", "Too many requests. Try again in a minute.", 429);
   let p: URLSearchParams;
   try {
     p = await params(req);

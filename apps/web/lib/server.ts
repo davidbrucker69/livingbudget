@@ -1,5 +1,5 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { postgres, withTenant, type Sql, type Tx } from "@livingbudget/db";
 import { callerIn, LbError, resolveSession, type Caller } from "@livingbudget/core";
@@ -49,6 +49,17 @@ export async function requireUser(next?: string): Promise<{ userId: string; toke
   const s = token ? await resolveSession(sql(), token) : null;
   const back = next ? safeNext(next) : null;
   if (!s || !token) redirect(back ? `/signin?next=${encodeURIComponent(back)}` : "/signin");
+  // Server actions send Next-Action. Page loads do not, so browsing is not counted.
+  // Cron and webhook routes never call requireUser.
+  if ((await headers()).get("next-action")) {
+    const { limitSignedInAction } = await import("./rate-limit");
+    try {
+      await limitSignedInAction(s.userId);
+    } catch (e) {
+      if (e instanceof LbError && e.code === "LOCKED") redirect(`/app?error=${encodeURIComponent(e.message)}`);
+      throw e;
+    }
+  }
   return { userId: s.userId, token };
 }
 

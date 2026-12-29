@@ -2,6 +2,8 @@ import { campaignEvents, verifySendGridEvents } from "@livingbudget/connectors";
 import { recordMailEvents } from "@livingbudget/core";
 import { sql } from "@/lib/server";
 
+// Not rate limited: SendGrid retries signed deliveries. The request limiter must never
+// block this path (see RATE_LIMIT_EXEMPT_PREFIXES).
 // SendGrid's signed event webhook, for deliveries, bounces and spam reports on campaign
 // emails. Off until SENDGRID_EVENT_KEY (the webhook's verification key) is set. Anything
 // not signed by SendGrid is answered as not found.

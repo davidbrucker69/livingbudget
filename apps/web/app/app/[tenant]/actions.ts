@@ -24,7 +24,8 @@ import {
 import type { CategoryKind } from "@livingbudget/engine";
 import { readBooksFile } from "@/lib/books-file";
 import { dollarsToCents } from "@/lib/money";
-import { inTenant, messageOf, todayIn } from "@/lib/server";
+import { limitSignedInKind } from "@/lib/rate-limit";
+import { inTenant, messageOf, requireUser, todayIn } from "@/lib/server";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "");
 const go = (path: string, q: Record<string, string> = {}) => {
@@ -88,6 +89,8 @@ export async function checkup(tenant: string, budget: string) {
   const path = `/app/${tenant}/budget/${budget}`;
   let note = "";
   await attempt(path, async () => {
+    const { userId } = await requireUser();
+    await limitSignedInKind(userId, "checkup");
     const r = await inTenant(tenant, async (tx, c) => {
       const [t] = await tx`SELECT timezone FROM tenants WHERE id = ${tenant}`;
       return runPersonalCheckup(tx, c, budget, todayIn(t!.timezone as string).slice(0, 7));
@@ -121,6 +124,10 @@ export async function importFile(tenant: string, f: FormData) {
   if (!(file instanceof File) || file.size === 0) go(path, { error: "Choose a file to import." });
   let note = "";
   await attempt(path, async () => {
+    // Session and membership first: do not parse an upload for a caller who cannot import.
+    const { userId } = await requireUser();
+    await inTenant(tenant, async () => undefined);
+    await limitSignedInKind(userId, "import");
     const upload = file as File;
     const preview = await previewFile(upload.name, new Uint8Array(await upload.arrayBuffer()));
     const r = await inTenant(tenant, async (tx, c) => {
@@ -176,6 +183,9 @@ export async function importBooksAction(tenant: string, f: FormData) {
   const path = `/app/${tenant}/books`;
   let note = "";
   await attempt(path, async () => {
+    const { userId } = await requireUser();
+    await inTenant(tenant, async () => undefined);
+    await limitSignedInKind(userId, "import");
     const { monthsFound, ...book } = await readBooksFile(f.get("file"));
     const r = await inTenant(tenant, (tx, c) => importBooks(tx, c, { entityId: text(f, "entity"), ...book }));
     note = `Loaded ${r.accounts} accounts over ${monthsFound} months.${book.rejected ? ` ${book.rejected} lines could not be read.` : ""}`;
@@ -185,12 +195,14 @@ export async function importBooksAction(tenant: string, f: FormData) {
 
 export async function businessCheckup(tenant: string, budget: string) {
   const path = `/app/${tenant}/plan/${budget}`;
-  await attempt(path, () =>
-    inTenant(tenant, async (tx, c) => {
+  await attempt(path, async () => {
+    const { userId } = await requireUser();
+    await limitSignedInKind(userId, "checkup");
+    await inTenant(tenant, async (tx, c) => {
       const [t] = await tx`SELECT timezone FROM tenants WHERE id = ${tenant}`;
       return runBusinessCheckup(tx, c, budget, todayIn(t!.timezone as string));
-    }),
-  );
+    });
+  });
   go(path, { note: "Checkup done." });
 }
 

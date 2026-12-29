@@ -1,5 +1,6 @@
 import { personalBudgetExport } from "@livingbudget/core";
 import { fileSlug } from "@/lib/export/labels";
+import { limitExport } from "@/lib/export/limit";
 import { exportResponse, formatOf } from "@/lib/export/respond";
 import { download, toCsv, toXlsx, XLSX_TYPE } from "@/lib/export/sheet";
 import { checkupLogTable, personalActualTable, personalBudgetTable } from "@/lib/export/tables";
@@ -14,6 +15,8 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request, { params }: { params: Promise<{ tenant: string; id: string }> }) {
   const { tenant, id } = await params;
   const url = new URL(req.url);
+  const limited = await limitExport();
+  if (limited) return limited;
   return exportResponse(async () => {
     const { data, timezone } = await inTenant(tenant, async (tx, c) => ({
       data: await personalBudgetExport(tx, c, id),

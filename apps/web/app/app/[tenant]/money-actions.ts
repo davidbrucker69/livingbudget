@@ -1,8 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { bankLinkToken, linkBank, portalUrl, renameTenant, setAccountSync, setDataSharing, setPostalCode, startCheckout, syncConnection, syncExtraAccounts, unlinkBank } from "@livingbudget/core";
+import { bankLinkToken, linkBank, portalUrl, renameTenant, requireManualBankSync, setAccountSync, setDataSharing, setPostalCode, startCheckout, syncConnection, syncExtraAccounts, unlinkBank } from "@livingbudget/core";
 import type { Interval, PaidPlan } from "@livingbudget/connectors";
+import { limitSignedInKind } from "@/lib/rate-limit";
 import { inTenant, messageOf, requireUser, sql } from "@/lib/server";
 import { appUrl, bankDeps, stripe } from "@/lib/services";
 
@@ -28,6 +29,7 @@ export async function choosePlan(tenant: string, f: FormData) {
   const { userId } = await requireUser();
   let url = "";
   try {
+    await limitSignedInKind(userId, "checkout");
     url = await startCheckout(sql(), { userId, tenantId: tenant }, s!, {
       plan: text(f, "plan") as PaidPlan,
       interval: (text(f, "interval") === "year" ? "year" : "month") as Interval,
@@ -46,6 +48,7 @@ export async function manageBilling(tenant: string) {
   const { userId } = await requireUser();
   let url = "";
   try {
+    await limitSignedInKind(userId, "checkout");
     url = await portalUrl(sql(), { userId, tenantId: tenant }, s!, appUrl());
   } catch (e) {
     back(path, { error: messageOf(e) });
@@ -59,6 +62,7 @@ export async function linkToken(tenant: string, connectionId?: string): Promise<
   if (!deps) return { error: "Bank linking is not set up yet." };
   const { userId } = await requireUser();
   try {
+    await limitSignedInKind(userId, "bank");
     return { token: await bankLinkToken(sql(), { userId, tenantId: tenant }, deps, connectionId) };
   } catch (e) {
     return { error: messageOf(e) };
@@ -70,6 +74,7 @@ export async function finishLink(tenant: string, publicToken: string): Promise<{
   if (!deps) return { error: "Bank linking is not set up yet." };
   const { userId } = await requireUser();
   try {
+    await limitSignedInKind(userId, "bank");
     const r = await linkBank(sql(), { userId, tenantId: tenant }, deps, publicToken);
     await rebill(tenant);
     return { note: `Linked ${r.accounts} account${r.accounts === 1 ? "" : "s"} and brought in ${r.added} transaction${r.added === 1 ? "" : "s"}.` };
@@ -83,7 +88,10 @@ export async function finishRelink(tenant: string, connectionId: string): Promis
   const deps = bankDeps();
   if (!deps) return { error: "Bank linking is not set up yet." };
   try {
-    await inTenant(tenant, async (tx) => {
+    const { userId } = await requireUser();
+    await limitSignedInKind(userId, "bank");
+    await inTenant(tenant, async (tx, c) => {
+      requireManualBankSync(c);
       const [cn] = await tx`SELECT 1 AS x FROM connections WHERE id = ${connectionId}`;
       if (!cn) throw new Error("not found");
     });
@@ -101,7 +109,10 @@ export async function syncNow(tenant: string, f: FormData) {
   const id = text(f, "connection");
   let note = "";
   try {
-    await inTenant(tenant, async (tx) => {
+    const { userId } = await requireUser();
+    await limitSignedInKind(userId, "bank");
+    await inTenant(tenant, async (tx, c) => {
+      requireManualBankSync(c);
       const [cn] = await tx`SELECT 1 AS x FROM connections WHERE id = ${id}`;
       if (!cn) throw new Error("not found");
     });

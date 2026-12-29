@@ -3,6 +3,8 @@ import { handleStripeEvent, notifyCheckoutCompleted, type StripeEvent } from "@l
 import { sql } from "@/lib/server";
 import { mailer, stripe } from "@/lib/services";
 
+// Not rate limited: Stripe retries signed deliveries. The request limiter must never
+// block this path (see RATE_LIMIT_EXEMPT_PREFIXES). Plan changes stay webhook-only.
 // Stripe's webhook, the only way a plan changes. Signed with STRIPE_WEBHOOK_SECRET; anything
 // unsigned is answered as not found. A failure answers 500 so Stripe sends it again.
 export async function POST(req: Request) {

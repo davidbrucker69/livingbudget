@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { confirmDecisionLink, revokeAssistantConnection } from "@livingbudget/core";
 import { dollarsToCents } from "@/lib/money";
-import { inTenant, messageOf } from "@/lib/server";
+import { limitSignedInKind } from "@/lib/rate-limit";
+import { inTenant, messageOf, requireUser } from "@/lib/server";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "");
 
@@ -13,6 +14,8 @@ export async function answerDecision(tenant: string, token: string, f: FormData)
   const choice = text(f, "how");
   let outcome = "";
   try {
+    const { userId } = await requireUser();
+    await limitSignedInKind(userId, "assistant");
     const r = await inTenant(tenant, async (tx, c) => {
       if (choice === "edit") {
         const cents = dollarsToCents(f.get("amount"));
@@ -33,6 +36,8 @@ export async function answerDecision(tenant: string, token: string, f: FormData)
 export async function revokeAssistant(tenant: string, f: FormData) {
   const path = `/app/${tenant}/assistants`;
   try {
+    const { userId } = await requireUser();
+    await limitSignedInKind(userId, "assistant");
     await inTenant(tenant, (tx, c) => revokeAssistantConnection(tx, c, text(f, "connection")));
   } catch (e) {
     redirect(`${path}?error=${encodeURIComponent(messageOf(e))}`);

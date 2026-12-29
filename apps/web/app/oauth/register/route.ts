@@ -1,5 +1,6 @@
-import { LbError, registerClient } from "@livingbudget/core";
-import { clientIp, json, overLimit, preflight } from "@/lib/assistant";
+import { LbError, RATE_LIMITS, registerClient } from "@livingbudget/core";
+import { clientIp, json, preflight } from "@/lib/assistant";
+import { ipLimitKey, overLimit } from "@/lib/rate-limit";
 import { sql } from "@/lib/server";
 
 // Dynamic client registration (RFC 7591) for assistants without a Client ID Metadata Document.
@@ -7,7 +8,13 @@ export const dynamic = "force-dynamic";
 export const OPTIONS = preflight;
 
 export async function POST(req: Request) {
-  if (overLimit(`register:${clientIp(req)}`, 10)) return json({ error: "slow_down", error_description: "Too many registrations. Try again in a minute." }, 429);
+  const ip = ipLimitKey(clientIp(req));
+  if (ip && (await overLimit(`register:${ip}`, RATE_LIMITS.register.ipMinute, "register", RATE_LIMITS.register.minuteSeconds))) {
+    return json({ error: "slow_down", error_description: "Too many registrations. Try again in a minute." }, 429);
+  }
+  if (ip && (await overLimit(`register-day:${ip}`, RATE_LIMITS.register.ipDay, "register_day", RATE_LIMITS.register.daySeconds))) {
+    return json({ error: "slow_down", error_description: "Too many registrations from this address today. Try again tomorrow." }, 429);
+  }
   let body: unknown;
   try {
     body = await req.json();

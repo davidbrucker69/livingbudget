@@ -18,7 +18,8 @@ import {
 } from "@livingbudget/core";
 import type { Tx } from "@livingbudget/db";
 import { readBooksFile } from "@/lib/books-file";
-import { inTenant, messageOf, todayIn } from "@/lib/server";
+import { limitSignedInKind } from "@/lib/rate-limit";
+import { inTenant, messageOf, requireUser, todayIn } from "@/lib/server";
 import { list, money, obj, readChanges, readDebts, readGoals, ref, str } from "./read";
 
 const today = async (tx: Tx) => {
@@ -124,6 +125,9 @@ export async function saveBusinessStepAction(tenant: string, step: string, raw: 
 export async function loadBooksInSetup(tenant: string, f: FormData) {
   const q: Record<string, string> = { step: "books" };
   try {
+    const { userId } = await requireUser();
+    await inTenant(tenant, async () => undefined);
+    await limitSignedInKind(userId, "import");
     const book = await readBooksFile(f.get("file"));
     const r = await inTenant(tenant, async (tx, c) => {
       const entityId = await setupCompany(tx, c);

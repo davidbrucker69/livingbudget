@@ -1,5 +1,6 @@
 import { transactionsExport } from "@livingbudget/core";
 import { addMonths, rangeLabel } from "@livingbudget/engine";
+import { limitExport } from "@/lib/export/limit";
 import { exportResponse, formatOf } from "@/lib/export/respond";
 import { download, toCsv, toXlsx, XLSX_TYPE } from "@/lib/export/sheet";
 import { transactionsTable } from "@/lib/export/tables";
@@ -16,6 +17,8 @@ const MONTH = /^\d{4}-\d{2}$/;
 export async function GET(req: Request, { params }: { params: Promise<{ tenant: string }> }) {
   const { tenant } = await params;
   const url = new URL(req.url);
+  const limited = await limitExport();
+  if (limited) return limited;
   return exportResponse(async () => {
     const { rows, from, to } = await inTenant(tenant, async (tx, c) => {
       const [t] = await tx`SELECT timezone FROM tenants`;

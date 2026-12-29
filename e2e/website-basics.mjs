@@ -24,7 +24,9 @@ try {
   for (const path of ["/", "/signin", "/help"]) {
     const h = (await page.request.get(`${base}${path}`)).headers();
     assert.equal(h["x-frame-options"], "DENY", path);
-    assert.equal(h["content-security-policy"], "frame-ancestors 'none'", path);
+    assert.match(h["content-security-policy"] ?? "", /frame-ancestors 'none'/, path);
+    assert.match(h["content-security-policy"] ?? "", /script-src /, path);
+    assert.match(h["content-security-policy"] ?? "", /https:\/\/cdn\.plaid\.com/, path);
     assert.equal(h["x-content-type-options"], "nosniff", path);
     assert.ok(h["strict-transport-security"] && h["referrer-policy"] && h["permissions-policy"], path);
   }
