@@ -3,6 +3,8 @@ import { alertTick, bankSyncTick, billReminderTick, notifyCheckupReady, recordCr
 import { sql } from "@/lib/server";
 import { appUrl, bankDeps, mailer, stripe } from "@/lib/services";
 
+// Not rate limited: the host cron authenticates with CRON_SECRET. The request limiter
+// must never block this path (see RATE_LIMIT_EXEMPT_PREFIXES).
 // Called by the host's cron (every 15 minutes is plenty) with CRON_SECRET. Each budget runs
 // at most once per period, so an extra call does nothing. Bank links not synced in six hours
 // are synced too (Plaid's webhooks cover the rest).

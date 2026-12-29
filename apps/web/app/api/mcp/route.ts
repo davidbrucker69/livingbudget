@@ -1,6 +1,8 @@
-import { ASSISTANT_SCOPES, verifyAssistantToken } from "@livingbudget/core";
+import { ASSISTANT_SCOPES, RATE_LIMITS, verifyAssistantToken } from "@livingbudget/core";
 import { authInfoFor } from "@livingbudget/mcp";
-import { CORS, json, mcp, overLimit, preflight, resourceMetadataUrl, resourceUrl } from "@/lib/assistant";
+import { CORS, json, mcp, preflight, resourceMetadataUrl, resourceUrl } from "@/lib/assistant";
+import { clientIp } from "@/lib/client-ip";
+import { ipLimitKey, overLimit } from "@/lib/rate-limit";
 import { sql } from "@/lib/server";
 
 // The Living Budget MCP endpoint (Streamable HTTP JSON-RPC 2.0). Every request carries a bearer
@@ -21,7 +23,16 @@ export async function POST(req: Request) {
   if (!token) return challenge("Sign in to Living Budget to connect.");
   const auth = await verifyAssistantToken(sql(), token);
   if (!auth) return challenge("The token is wrong, expired or was revoked.");
-  if (overLimit(`mcp:${auth.connectionId}`, 120)) return json({ error: "slow_down", error_description: "Too many requests. Try again in a minute." }, 429);
+  if (await overLimit(`mcp:${auth.connectionId}`, RATE_LIMITS.mcp.limit, "mcp")) {
+    return json({ error: "slow_down", error_description: "Too many requests. Try again in a minute." }, 429);
+  }
+  if (await overLimit(`mcp-user:${auth.userId}`, RATE_LIMITS.assistant.user, "assistant_user")) {
+    return json({ error: "slow_down", error_description: "Too many requests. Try again in a minute." }, 429);
+  }
+  const mcpIp = ipLimitKey(clientIp(req));
+  if (mcpIp && (await overLimit(`mcp-ip:${mcpIp}`, RATE_LIMITS.assistant.ip, "assistant_ip"))) {
+    return json({ error: "slow_down", error_description: "Too many requests. Try again in a minute." }, 429);
+  }
   const res = await mcp().fetch(req, { authInfo: authInfoFor(token, auth, resourceUrl()) });
   const headers = new Headers(res.headers);
   for (const [k, v] of Object.entries(CORS)) headers.set(k, v);

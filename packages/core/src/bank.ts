@@ -37,6 +37,15 @@ function bankCaller(c: Caller): void {
   requireEdit(c);
 }
 
+/**
+ * Manual sync and relink from the app. Viewers and contributors cannot start a Plaid
+ * pull. The plan's bank_link check stays in syncConnection, which pauses rather than
+ * refusing when a paid plan has ended.
+ */
+export function requireManualBankSync(c: Caller): void {
+  requireEdit(c);
+}
+
 /** A Link token to add a bank, or (with a connection) to fix its sign in. */
 export async function bankLinkToken(sql: Sql, who: { userId: string; tenantId: string }, deps: BankDeps, connectionId?: string): Promise<string> {
   const token = await withTenant(sql, who, async (tx) => {

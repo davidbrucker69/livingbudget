@@ -57,21 +57,8 @@ export const json = (body: unknown, status = 200, headers: Record<string, string
 
 export const preflight = () => new Response(null, { status: 204, headers: CORS });
 
-/** A small fixed-window limit per key, per server process. Enough to blunt a runaway client. */
-const windows = new Map<string, { start: number; n: number }>();
-export function overLimit(key: string, perMinute: number): boolean {
-  const now = Date.now();
-  const w = windows.get(key);
-  if (!w || now - w.start > 60_000) {
-    if (windows.size > 10_000) windows.clear();
-    windows.set(key, { start: now, n: 1 });
-    return false;
-  }
-  w.n += 1;
-  return w.n > perMinute;
-}
-
-export const clientIp = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+export { clientIp } from "./client-ip";
+export { overLimit } from "./rate-limit";
 
 function privateAddress(ip: string): boolean {
   if (isIP(ip) === 4) {

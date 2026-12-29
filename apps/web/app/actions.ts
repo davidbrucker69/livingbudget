@@ -1,14 +1,12 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createTenant, finishPasswordReset, myTenants, notifyNewSignup, recordSignupInterest, requestPasswordReset, requirePostalCode, finishTwoStepSignIn, sendEmailConfirmation, signIn, signInStep, signUp, startCheckout } from "@livingbudget/core";
+import { createTenant, finishPasswordReset, myTenants, notifyNewSignup, RATE_LIMIT_MESSAGE, RATE_LIMITS, recordSignupInterest, requestPasswordReset, requirePostalCode, finishTwoStepSignIn, sendEmailConfirmation, signIn, signInStep, signUp, startCheckout } from "@livingbudget/core";
 import { intervalOf, publicBilling, publicPlan, wantsFree } from "@livingbudget/connectors";
+import { enforceLimit, ipLimitKey, limitSignedInKind, visitorIp } from "@/lib/rate-limit";
 import { messageOf, requireUser, safeNext, setSession, sql } from "@/lib/server";
 import { appUrl, mailer, stripe } from "@/lib/services";
-
-/** The visitor's address as Railway's edge reports it. Not x-forwarded-for, whose first entry a visitor can write. */
-const visitorIp = async () => (await headers()).get("x-real-ip");
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "");
 
@@ -45,11 +43,14 @@ export async function signUpAction(_prev: SignUpState, f: FormData): Promise<Sig
   }
   try {
     postalCode = requirePostalCode(text(f, "postalCode"));
+    // Count before the slow password hash and the confirmation mail.
+    const ip = ipLimitKey(await visitorIp());
+    if (ip) await enforceLimit("signup_ip", ip, RATE_LIMITS.signup.ip, RATE_LIMITS.signup.windowSeconds);
     // A taken email gets the same answer as a new one; the sign in below then decides.
     // Only a new login gets an id back, so only a new login sends the signup emails.
     createdId = await signUp(sql(), { email, name: text(f, "name") || null, password, postalCode, requirePostalCode: true });
   } catch (e) {
-    return signupBack(f, messageOf(e));
+    return signupBack(f, e instanceof Error && e.message === RATE_LIMIT_MESSAGE ? RATE_LIMIT_MESSAGE : messageOf(e));
   }
   if (createdId) {
     // Best effort: never blocks or fails signup.
@@ -206,6 +207,14 @@ export async function resetAction(f: FormData) {
 
 export async function createTenantAction(f: FormData) {
   const { userId } = await requireUser();
+  const planWanted = publicPlan(text(f, "plan"));
+  if (planWanted) {
+    try {
+      await limitSignedInKind(userId, "checkout");
+    } catch (e) {
+      redirect(`/app?error=${encodeURIComponent(messageOf(e))}`);
+    }
+  }
   let id = "";
   try {
     id = await createTenant(sql(), userId, {

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createPluginSite, revokePluginSite, startCheckout, updatePluginSite } from "@livingbudget/core";
+import { limitSignedInKind } from "@/lib/rate-limit";
 import { inTenant, messageOf, requireUser, sql } from "@/lib/server";
 import { appUrl, stripe } from "@/lib/services";
 
@@ -55,6 +56,7 @@ export async function buyPro(tenant: string, f: FormData) {
   const { userId } = await requireUser();
   let url = "";
   try {
+    await limitSignedInKind(userId, "checkout");
     const sites = Number.parseInt(text(f, "sites"), 10);
     url = await startCheckout(sql(), { userId, tenantId: tenant }, s!, { plan: "plugin_pro", interval: "year", appUrl: appUrl(), sites, returnPath: "wordpress" });
   } catch (e) {

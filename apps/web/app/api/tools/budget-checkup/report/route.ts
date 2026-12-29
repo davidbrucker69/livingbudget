@@ -1,4 +1,6 @@
-import { clientIp, overLimit } from "@/lib/assistant";
+import { RATE_LIMITS } from "@livingbudget/core";
+import { clientIp } from "@/lib/client-ip";
+import { ipLimitKey, overLimit } from "@/lib/rate-limit";
 import { deliverReport } from "@/lib/budget-checkup-mail";
 import { validateCheckupInput, validEmail } from "@/lib/budget-checkup";
 import { sql } from "@/lib/server";
@@ -11,8 +13,8 @@ const reply = (body: unknown, status = 200) =>
 
 /** Email a visitor their free Budget Checkup report and save the lead. No account needed. */
 export async function POST(req: Request) {
-  const ip = clientIp(req);
-  if (overLimit("tool-report-ip:" + ip, 6)) return reply({ ok: false, error: "Too many requests. Please wait a minute and try again." }, 429);
+  const ip = ipLimitKey(clientIp(req));
+  if (ip && (await overLimit("tool-report-ip:" + ip, RATE_LIMITS.reportIp.ip, "report_ip"))) return reply({ ok: false, error: "Too many requests. Please wait a minute and try again." }, 429);
 
   const raw = await req.text();
   if (raw.length > 32_768) return reply({ ok: false, error: "That request is too large." }, 413);
@@ -37,7 +39,7 @@ export async function POST(req: Request) {
   const checked = validateCheckupInput(body);
   if (!checked.ok) return reply({ ok: false, error: checked.error }, 400);
 
-  if (overLimit("tool-report-email:" + email, 3)) return reply({ ok: false, error: "That email already asked for a few reports. Please wait a minute and try again." }, 429);
+  if (await overLimit("tool-report-email:" + email, RATE_LIMITS.reportEmail.email, "report_email")) return reply({ ok: false, error: "That email already asked for a few reports. Please wait a minute and try again." }, 429);
 
   const out = await deliverReport(
     {

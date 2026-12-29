@@ -13,6 +13,7 @@ import {
   linkBank,
   linkedAccountCount,
   setAccountSync,
+  requireManualBankSync,
   signUp,
   syncConnection,
   unlinkBank,
@@ -242,5 +243,23 @@ describe("bank linking", () => {
     const [n] = await db.owner`SELECT count(*)::int AS n FROM transactions WHERE tenant_id = ${paid}`;
     expect(n!.n).toBe(7);
     await withTenant(db.app, { tenantId: paid, userId: owner }, async (t) => expect(await linkedAccountCount(t)).toBe(0));
+  });
+});
+
+describe("manual bank sync role", () => {
+  it("lets owners and editors sync, and refuses contributors and viewers", async () => {
+    const editor = (await signUp(db.app, { email: "editor-bank@example.test", name: null, password: "a long test password" }))!;
+    const contrib = (await signUp(db.app, { email: "contrib-bank@example.test", name: null, password: "a long test password" }))!;
+    const viewer = (await signUp(db.app, { email: "viewer-bank@example.test", name: null, password: "a long test password" }))!;
+    await db.owner`INSERT INTO user_tenant_memberships (user_id, tenant_id, role) VALUES
+      (${editor}, ${paid}, 'editor'), (${contrib}, ${paid}, 'contributor'), (${viewer}, ${paid}, 'viewer')`;
+    await withTenant(db.app, { tenantId: paid, userId: owner }, async (tx) => requireManualBankSync(await callerIn(tx, owner, paid)));
+    await withTenant(db.app, { tenantId: paid, userId: editor }, async (tx) => requireManualBankSync(await callerIn(tx, editor, paid)));
+    await expect(withTenant(db.app, { tenantId: paid, userId: contrib }, async (tx) => requireManualBankSync(await callerIn(tx, contrib, paid)))).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+    await expect(withTenant(db.app, { tenantId: paid, userId: viewer }, async (tx) => requireManualBankSync(await callerIn(tx, viewer, paid)))).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
   });
 });

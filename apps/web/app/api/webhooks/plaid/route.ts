@@ -3,6 +3,8 @@ import { handlePlaidWebhook, type PlaidWebhook } from "@livingbudget/core";
 import { sql } from "@/lib/server";
 import { bankDeps } from "@/lib/services";
 
+// Not rate limited: Plaid retries signed deliveries. The request limiter must never
+// block this path (see RATE_LIMIT_EXEMPT_PREFIXES).
 // Plaid's webhook. Each call is verified against Plaid's signing key before anything runs;
 // anything unverified is answered as not found.
 

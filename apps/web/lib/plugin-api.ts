@@ -1,7 +1,7 @@
 import "server-only";
-import { asSite, LbError, verifySiteKey, type Caller, type SiteContext } from "@livingbudget/core";
+import { asSite, LbError, RATE_LIMITS, verifySiteKey, type Caller, type SiteContext } from "@livingbudget/core";
 import type { Tx } from "@livingbudget/db";
-import { overLimit } from "./assistant";
+import { overLimit } from "./rate-limit";
 import { sql, todayIn } from "./server";
 
 // The plugin API (/api/v1), for the WordPress plugin, server to server. A site key comes in
@@ -34,7 +34,7 @@ export async function asPlugin(req: Request, work: (call: SiteCall) => Promise<u
   if (!key) return fail(401, "UNAUTHORIZED", "Add the site key from Living Budget.");
   const auth = await verifySiteKey(sql(), key);
   if (!auth) return fail(401, "UNAUTHORIZED", "The site key is wrong or was revoked.");
-  if (overLimit(`plugin:${auth.siteId}`, 120)) return fail(429, "SLOW_DOWN", "Too many requests. Try again in a minute.");
+  if (await overLimit(`plugin:${auth.siteId}`, RATE_LIMITS.plugin.limit, "plugin")) return fail(429, "SLOW_DOWN", "Too many requests. Try again in a minute.");
   try {
     const body = await asSite(sql(), auth, req.headers.get("x-lb-plugin-version"), async (tx, c, site) => {
       const [t] = await tx`SELECT timezone FROM tenants`;
