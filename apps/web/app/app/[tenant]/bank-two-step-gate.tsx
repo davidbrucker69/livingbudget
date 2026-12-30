@@ -2,7 +2,7 @@ import { SignOutButton } from "../../components/sign-out";
 import { startTwoStepAction } from "../../account/actions";
 import { disconnectAllBanks } from "./money-actions";
 
-export function BankTwoStepGate({ tenant, state, links, backToBudget }: { tenant: string; state: "enroll" | "signin"; links: number; backToBudget?: boolean }) {
+export function BankTwoStepGate({ tenant, state, links, backToBudget, resume }: { tenant: string; state: "enroll" | "signin"; links: number; backToBudget?: boolean; resume?: string }) {
   return (
     <>
       <h1>Two-step sign in for linked banks</h1>
@@ -12,7 +12,7 @@ export function BankTwoStepGate({ tenant, state, links, backToBudget }: { tenant
             <p>Linked banks need two-step sign in. Each time you sign in, you enter your password and a code from an authenticator app on your phone, so a stolen password is not enough to see your bank data.</p>
             <p>It takes about two minutes to set up. You will get recovery codes in case you lose your phone.</p>
             <form action={startTwoStepAction}>
-              <input type="hidden" name="next" value={`/app/${tenant}/banks`} />
+              <input type="hidden" name="next" value={resume ?? "/app/" + tenant + "/banks"} />
               <button type="submit">Set up two-step sign in</button>
             </form>
           </>

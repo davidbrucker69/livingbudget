@@ -7,6 +7,8 @@ import { limitSignedInKind } from "@/lib/rate-limit";
 import { cookies } from "next/headers";
 import { inTenant, messageOf, requireUser, SESSION_COOKIE, sql } from "@/lib/server";
 import { appUrl, bankDeps, stripe } from "@/lib/services";
+import { storePlaidCookie } from "@/lib/plaid-oauth-cookie";
+import { PLAID_PENDING_COOKIE } from "@/lib/plaid-oauth";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "");
 const back = (path: string, q: Record<string, string>) => redirect(`${path}?${new URLSearchParams(q).toString()}`);
@@ -57,15 +59,22 @@ export async function manageBilling(tenant: string) {
   redirect(url);
 }
 
-/** A Link token for the browser. Returned, never stored. */
-export async function linkToken(tenant: string, connectionId?: string): Promise<{ token?: string; error?: string }> {
+/** A Link token for the browser. When redirects are on, an encrypted cookie keeps it for the return from the bank. */
+export async function linkToken(tenant: string, connectionId?: string): Promise<{ token?: string; pendingId?: string; error?: string }> {
   const deps = bankDeps();
   if (!deps) return { error: "Bank linking is not set up yet." };
   const { userId } = await requireUser();
   if (!(await passedBankTwoStep(userId))) return { error: TWO_STEP_NEEDED };
   try {
     await limitSignedInKind(userId, "bank");
-    return { token: await bankLinkToken(sql(), { userId, tenantId: tenant }, deps, connectionId) };
+    const token = await bankLinkToken(sql(), { userId, tenantId: tenant }, deps, connectionId);
+    if (deps.redirectUri) {
+      const pendingId = await storePlaidCookie({ userId, tenant, token, connectionId });
+      return { token, pendingId };
+    }
+    const jar = await cookies();
+    if (jar.get(PLAID_PENDING_COOKIE)) jar.delete(PLAID_PENDING_COOKIE);
+    return { token };
   } catch (e) {
     return { error: messageOf(e) };
   }

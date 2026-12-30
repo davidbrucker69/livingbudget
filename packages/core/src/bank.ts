@@ -26,6 +26,8 @@ export interface BankDeps {
   plaid: Plaid;
   /** Where Plaid sends webhooks, for example https://app.example.com/api/webhooks/plaid. */
   webhookUrl?: string;
+  /** Where Plaid sends the person back after signing in at their bank. */
+  redirectUri?: string;
   sealKey?: string;
 }
 
@@ -56,7 +58,12 @@ export async function bankLinkToken(sql: Sql, who: { userId: string; tenantId: s
     return unseal(cn.sealed_token as string, TOKEN_PURPOSE, deps.sealKey);
   });
   // The tenant id is an opaque id; no name or email goes to Plaid here.
-  return deps.plaid.linkToken({ clientUserId: who.tenantId, webhook: deps.webhookUrl, accessToken: token ?? undefined });
+  return deps.plaid.linkToken({
+    clientUserId: who.tenantId,
+    webhook: deps.webhookUrl,
+    accessToken: token ?? undefined,
+    ...(deps.redirectUri ? { redirectUri: deps.redirectUri } : {}),
+  });
 }
 
 /**

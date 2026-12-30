@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { resolveSession, signOut } from "@livingbudget/core";
 import { ADMIN_COOKIE } from "@/lib/admin";
 import { SESSION_COOKIE, sql } from "@/lib/server";
+import { PLAID_PENDING_COOKIE } from "@/lib/plaid-oauth";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,7 @@ export async function POST(req: Request) {
   const session = token ? await resolveSession(sql(), token) : null;
   if (session && token) await signOut(sql(), session.userId, token);
   jar.delete(SESSION_COOKIE);
+  jar.delete(PLAID_PENDING_COOKIE);
   jar.delete({ name: ADMIN_COOKIE, path: "/admin" });
   return to("/signin?signedout=1");
 }
