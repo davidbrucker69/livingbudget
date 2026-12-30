@@ -4,14 +4,17 @@ import { bankMfaState, callerIn, LbError, tenantNeedsBankMfa } from "@livingbudg
 import { withTenant } from "@livingbudget/db";
 import { BankTwoStepGate } from "../app/[tenant]/bank-two-step-gate";
 import { requireUser, sql } from "@/lib/server";
+import { plaidReturnPath } from "@/lib/plaid-oauth";
 import { bankDeps } from "@/lib/services";
 
 export const metadata: Metadata = { title: "Two-step sign in for linked banks | Living Budget", robots: { index: false } };
 
-export default async function BankTwoStepPage({ searchParams }: { searchParams: Promise<{ tenant?: string }> }) {
-  const { tenant } = await searchParams;
+export default async function BankTwoStepPage({ searchParams }: { searchParams: Promise<{ tenant?: string; plaidReturn?: string }> }) {
+  const { tenant, plaidReturn } = await searchParams;
+  const resume = plaidReturnPath(plaidReturn);
   if (!tenant || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenant)) notFound();
-  const { userId, token } = await requireUser("/bank-two-step?tenant=" + tenant);
+  const self = "/bank-two-step?tenant=" + tenant + (resume ? "&plaidReturn=" + encodeURIComponent(resume) : "");
+  const { userId, token } = await requireUser(self);
   let links: number;
   let holdsBankData = true;
   try {
@@ -28,6 +31,6 @@ export default async function BankTwoStepPage({ searchParams }: { searchParams: 
     throw e;
   }
   const state = await bankMfaState(sql(), userId, token);
-  if (state === "ok") redirect("/app/" + tenant + "/banks");
-  return <BankTwoStepGate tenant={tenant} state={state} links={bankDeps() ? links : 0} backToBudget={!holdsBankData} />;
+  if (state === "ok") redirect(resume ?? "/app/" + tenant + "/banks");
+  return <BankTwoStepGate tenant={tenant} state={state} links={bankDeps() ? links : 0} backToBudget={!holdsBankData} resume={resume ?? undefined} />;
 }

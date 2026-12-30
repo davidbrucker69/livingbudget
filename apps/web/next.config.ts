@@ -53,6 +53,15 @@ const config: NextConfig = {
     ];
     return [
       { source: "/:path*", headers: everyPage },
+      // The return from a bank carries a one time state value; never cache or pass it on.
+      {
+        source: "/plaid/oauth-return",
+        headers: [
+          { key: "Cache-Control", value: "no-store, private" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
       // The service worker is checked for updates on every visit.
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Content-Type", value: "application/javascript; charset=utf-8" }] },
     ];

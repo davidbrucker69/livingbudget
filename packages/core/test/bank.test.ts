@@ -213,6 +213,21 @@ describe("bank linking", () => {
     plaid.error = null;
     await bankLinkToken(db.app, { userId: owner, tenantId: paid }, deps, connectionId);
     expect(plaid.tokens.at(-1)).toBe("access-sandbox-aaaa");
+    const seen: Array<string | undefined> = [];
+    const original = plaid.linkToken.bind(plaid);
+    plaid.linkToken = async (i: { clientUserId: string; accessToken?: string; redirectUri?: string }) => {
+      seen.push(i.redirectUri);
+      return original(i);
+    };
+    try {
+      const redirectDeps = { ...deps, redirectUri: "https://livingbudget.com/plaid/oauth-return" };
+      await bankLinkToken(db.app, { userId: owner, tenantId: paid }, redirectDeps);
+      await bankLinkToken(db.app, { userId: owner, tenantId: paid }, redirectDeps, connectionId);
+      await bankLinkToken(db.app, { userId: owner, tenantId: paid }, deps);
+    } finally {
+      plaid.linkToken = original;
+    }
+    expect(seen).toEqual(["https://livingbudget.com/plaid/oauth-return", "https://livingbudget.com/plaid/oauth-return", undefined]);
 
     await db.owner`UPDATE connections SET status = 'active' WHERE id = ${connectionId}`;
     expect(await handlePlaidWebhook(db.app, deps, { webhook_type: "ITEM", webhook_code: "ERROR", item_id: "item-aaaa", error: { error_code: "ITEM_LOGIN_REQUIRED" } })).toBe("relink");

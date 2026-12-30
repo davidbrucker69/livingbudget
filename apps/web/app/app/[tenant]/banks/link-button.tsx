@@ -3,30 +3,18 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { finishLink, finishRelink, linkToken } from "../money-actions";
+import { clearPlaidLink } from "../../../plaid/oauth-return/actions";
+import { loadLink } from "@/lib/plaid-link-client";
 
 // Plaid Link, loaded from Plaid's own address only when the person taps the button.
 
-interface PlaidHandler {
-  open(): void;
-  destroy(): void;
-}
-declare global {
-  interface Window {
-    Plaid?: {
-      create(o: { token: string; onSuccess(publicToken: string): void; onExit(err: unknown): void }): PlaidHandler;
-    };
+async function clear(id?: string) {
+  if (!id) return;
+  try {
+    await clearPlaidLink(id);
+  } catch {
+    // The encrypted cookie expires on its own.
   }
-}
-
-function loadLink(): Promise<void> {
-  if (window.Plaid) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = "https://cdn.plaid.com/link/v2/stable/link-initialize.js";
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error("load"));
-    document.head.appendChild(s);
-  });
 }
 
 export function LinkButton({ tenant, connectionId, label }: { tenant: string; connectionId?: string; label: string }) {
@@ -46,6 +34,7 @@ export function LinkButton({ tenant, connectionId, label }: { tenant: string; co
     try {
       await loadLink();
     } catch {
+      await clear(t.pendingId);
       setMsg({ error: "The bank sign in could not load. Check your connection and try again." });
       setBusy(false);
       return;
@@ -54,6 +43,7 @@ export function LinkButton({ tenant, connectionId, label }: { tenant: string; co
       token: t.token,
       onSuccess: async (publicToken) => {
         const r = connectionId ? await finishRelink(tenant, connectionId) : await finishLink(tenant, publicToken);
+        await clear(t.pendingId);
         setMsg(r);
         setBusy(false);
         h.destroy();
@@ -62,6 +52,7 @@ export function LinkButton({ tenant, connectionId, label }: { tenant: string; co
       onExit: () => {
         setBusy(false);
         h.destroy();
+        void clear(t.pendingId);
       },
     });
     h.open();
