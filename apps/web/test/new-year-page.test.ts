@@ -17,8 +17,9 @@ describe("New Year page", () => {
     }
   });
 
-  it("says bank sync is coming soon, starting is free with no card, and the trial needs one", () => {
-    expect(page).toContain("Automatic bank and card sync is coming soon.");
+  it("says bank sync is available, starting is free with no card, and the trial needs one", () => {
+    expect(page).toContain("Automatic bank and card sync is available too.");
+    expect(page).not.toContain("coming soon");
     expect(page).toContain("with no card needed");
     expect(page).toContain("free trial, which needs a card");
     expect(page).toContain("FREE_NOTE");

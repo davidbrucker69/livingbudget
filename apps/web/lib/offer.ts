@@ -53,7 +53,7 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
       "Everything in Free",
       "Compare debt payoff plans and see a 12-month forecast",
       "Scheduled checkups, alerts, and shared household members",
-      "Automatic bank and card sync (coming soon; 2 accounts included, +$1.00/mo or +$12.00/yr per extra account)",
+      "Automatic bank and card sync (2 accounts included, +$1.00/mo or +$12.00/yr per extra account)",
     ],
     featured: true,
   },

@@ -48,7 +48,7 @@ const FAQS = [
   },
   {
     q: "Do I have to link my bank?",
-    a: "No. You can import files from your bank or enter transactions by hand. Automatic bank and card sync is coming soon.",
+    a: "No. You can import files from your bank or enter transactions by hand. Automatic bank and card sync is available too.",
   },
   {
     q: "What if I fall off track in February?",

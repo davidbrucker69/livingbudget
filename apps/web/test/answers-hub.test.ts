@@ -84,7 +84,8 @@ describe("answer hub content", () => {
 
   it("states the exact public prices", () => {
     const p = answerText(answerBySlug("pricing-and-30-day-free-trial")!);
-    for (const s of ["$4.99/mo", "$48.00/yr", "$29.00/mo", "$278.00/yr", "$59.00/mo", "$566.00/yr", "30-day free trial", "coming soon"]) expect(p).toContain(s);
+    for (const s of ["$4.99/mo", "$48.00/yr", "$29.00/mo", "$278.00/yr", "$59.00/mo", "$566.00/yr", "30-day free trial", "Automatic bank and card sync is included"]) expect(p).toContain(s);
+    expect(p).not.toContain("coming soon");
   });
 });
 

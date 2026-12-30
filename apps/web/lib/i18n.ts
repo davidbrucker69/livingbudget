@@ -156,7 +156,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         },
         {
           "title": "Importa tus movimientos",
-          "body": "Escribe tus movimientos a mano o importa archivos CSV, Excel, OFX, QFX o QIF con hasta 12 meses de historial. La sincronización automática con bancos y tarjetas llegará pronto."
+          "body": "Escribe tus movimientos a mano o importa archivos CSV, Excel, OFX, QFX o QIF con hasta 12 meses de historial. La sincronización automática con bancos y tarjetas está disponible."
         },
         {
           "title": "Comparte con quien quieras",
@@ -236,7 +236,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         },
         {
           "q": "¿Puedo importar un CSV o Living Budget se sincroniza con mi banco?",
-          "a": "Puedes importar archivos CSV, Excel, OFX, QFX o QIF hoy mismo, o escribir los movimientos a mano. Descarga los movimientos desde la web de tu banco o tarjeta e impórtalos; pueden entrar hasta 12 meses de historial a la vez, e importar el mismo archivo dos veces no duplica nada. La sincronización automática con bancos y tarjetas llegará pronto."
+          "a": "Puedes importar archivos CSV, Excel, OFX, QFX o QIF hoy mismo, o escribir los movimientos a mano. Descarga los movimientos desde la web de tu banco o tarjeta e impórtalos; pueden entrar hasta 12 meses de historial a la vez, e importar el mismo archivo dos veces no duplica nada. La sincronización automática con bancos y tarjetas está disponible."
         },
         {
           "q": "¿Tengo que descargar o instalar Living Budget?",
@@ -261,7 +261,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
       "year": "al año",
       "personalBullets": [
         "Registro manual e importación de CSV, Excel, OFX, QFX y QIF",
-        "Sincronización automática con bancos y tarjetas (llegará pronto; 2 cuentas incluidas, +$1.00/mo o +$12.00/yr por cada cuenta adicional)",
+        "Sincronización automática con bancos y tarjetas (2 cuentas incluidas, +$1.00/mo o +$12.00/yr por cada cuenta adicional)",
         "Facturas bloqueadas e historial completo de versiones con fecha"
       ],
       "businessBullets": [
@@ -382,7 +382,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         },
         {
           "title": "Importez vos opérations",
-          "body": "Saisissez vos opérations à la main ou importez des fichiers CSV, Excel, OFX, QFX ou QIF avec jusqu'à 12 mois d'historique. La synchronisation automatique des banques et des cartes arrive bientôt."
+          "body": "Saisissez vos opérations à la main ou importez des fichiers CSV, Excel, OFX, QFX ou QIF avec jusqu'à 12 mois d'historique. La synchronisation automatique des banques et des cartes est disponible."
         },
         {
           "title": "Partagez avec qui vous voulez",
@@ -462,7 +462,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         },
         {
           "q": "Puis-je importer un CSV, ou Living Budget se synchronise-t-il avec ma banque ?",
-          "a": "Vous pouvez importer des fichiers CSV, Excel, OFX, QFX ou QIF dès aujourd'hui, ou saisir vos opérations à la main. Téléchargez vos opérations depuis le site de votre banque ou de votre carte et importez-les ; jusqu'à 12 mois d'historique peuvent être importés en une fois, et importer deux fois le même fichier ne crée aucun doublon. La synchronisation automatique des banques et des cartes arrive bientôt."
+          "a": "Vous pouvez importer des fichiers CSV, Excel, OFX, QFX ou QIF dès aujourd'hui, ou saisir vos opérations à la main. Téléchargez vos opérations depuis le site de votre banque ou de votre carte et importez-les ; jusqu'à 12 mois d'historique peuvent être importés en une fois, et importer deux fois le même fichier ne crée aucun doublon. La synchronisation automatique des banques et des cartes est disponible."
         },
         {
           "q": "Dois-je télécharger ou installer Living Budget ?",
@@ -487,7 +487,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
       "year": "par an",
       "personalBullets": [
         "Saisie manuelle et imports CSV, Excel, OFX, QFX et QIF",
-        "Synchronisation automatique des banques et des cartes (arrive bientôt ; 2 comptes inclus, +$1.00/mo ou +$12.00/yr par compte supplémentaire)",
+        "Synchronisation automatique des banques et des cartes (2 comptes inclus, +$1.00/mo ou +$12.00/yr par compte supplémentaire)",
         "Charges verrouillées et historique complet des versions datées"
       ],
       "businessBullets": [
@@ -608,7 +608,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         },
         {
           "title": "Umsätze importieren",
-          "body": "Gib Umsätze von Hand ein oder importiere CSV-, Excel-, OFX-, QFX- oder QIF-Dateien mit bis zu 12 Monaten Verlauf. Die automatische Synchronisierung von Bankkonten und Karten kommt bald."
+          "body": "Gib Umsätze von Hand ein oder importiere CSV-, Excel-, OFX-, QFX- oder QIF-Dateien mit bis zu 12 Monaten Verlauf. Die automatische Synchronisierung von Bankkonten und Karten ist verfügbar."
         },
         {
           "title": "Mit anderen teilen",
@@ -688,7 +688,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         },
         {
           "q": "Kann ich eine CSV-Datei importieren, oder synchronisiert sich Living Budget automatisch mit meiner Bank?",
-          "a": "Du kannst schon heute CSV-, Excel-, OFX-, QFX- oder QIF-Dateien importieren oder Umsätze von Hand eingeben. Lade deine Umsätze von der Website deiner Bank oder Karte herunter und importiere sie; bis zu 12 Monate Verlauf lassen sich auf einmal importieren, und ein zweiter Import derselben Datei erzeugt keine Duplikate. Die automatische Synchronisierung von Bankkonten und Karten kommt bald."
+          "a": "Du kannst schon heute CSV-, Excel-, OFX-, QFX- oder QIF-Dateien importieren oder Umsätze von Hand eingeben. Lade deine Umsätze von der Website deiner Bank oder Karte herunter und importiere sie; bis zu 12 Monate Verlauf lassen sich auf einmal importieren, und ein zweiter Import derselben Datei erzeugt keine Duplikate. Die automatische Synchronisierung von Bankkonten und Karten ist verfügbar."
         },
         {
           "q": "Muss ich Living Budget herunterladen oder installieren?",
@@ -713,7 +713,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
       "year": "pro Jahr",
       "personalBullets": [
         "Manuelle Eingabe plus CSV-, Excel-, OFX-, QFX- und QIF-Importe",
-        "Automatische Synchronisierung von Bankkonten und Karten (kommt bald; 2 Konten inklusive, +$1.00/mo oder +$12.00/yr je weiterem Konto)",
+        "Automatische Synchronisierung von Bankkonten und Karten (2 Konten inklusive, +$1.00/mo oder +$12.00/yr je weiterem Konto)",
         "Gesperrte Kosten und vollständiger datierter Versionsverlauf"
       ],
       "businessBullets": [
@@ -834,7 +834,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         },
         {
           "title": "Importe suas transações",
-          "body": "Digite suas transações manualmente ou importe arquivos CSV, Excel, OFX, QFX ou QIF com até 12 meses de histórico. A sincronização automática com bancos e cartões chega em breve."
+          "body": "Digite suas transações manualmente ou importe arquivos CSV, Excel, OFX, QFX ou QIF com até 12 meses de histórico. A sincronização automática com bancos e cartões está disponível."
         },
         {
           "title": "Compartilhe com quem quiser",
@@ -914,7 +914,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
         },
         {
           "q": "Posso importar um CSV ou o Living Budget sincroniza com meu banco?",
-          "a": "Você pode importar arquivos CSV, Excel, OFX, QFX ou QIF hoje mesmo, ou digitar as transações manualmente. Baixe suas transações do site do banco ou do cartão e importe; até 12 meses de histórico podem entrar de uma vez, e importar o mesmo arquivo duas vezes não duplica nada. A sincronização automática com bancos e cartões chega em breve."
+          "a": "Você pode importar arquivos CSV, Excel, OFX, QFX ou QIF hoje mesmo, ou digitar as transações manualmente. Baixe suas transações do site do banco ou do cartão e importe; até 12 meses de histórico podem entrar de uma vez, e importar o mesmo arquivo duas vezes não duplica nada. A sincronização automática com bancos e cartões está disponível."
         },
         {
           "q": "Preciso baixar ou instalar o Living Budget?",
@@ -939,7 +939,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
       "year": "por ano",
       "personalBullets": [
         "Lançamento manual e importação de CSV, Excel, OFX, QFX e QIF",
-        "Sincronização automática com bancos e cartões (chega em breve; 2 contas incluídas, +$1.00/mo ou +$12.00/yr por conta adicional)",
+        "Sincronização automática com bancos e cartões (2 contas incluídas, +$1.00/mo ou +$12.00/yr por conta adicional)",
         "Contas bloqueadas e histórico completo de versões com data"
       ],
       "businessBullets": [

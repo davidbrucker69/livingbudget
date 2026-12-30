@@ -127,12 +127,12 @@ export const ANSWERS: readonly Answer[] = [
   {
     slug: "csv-bank-imports-vs-bank-sync",
     category: "personal",
-    question: "Should I import a bank CSV or wait for automatic bank sync?",
-    short: "Import now. You can download CSV, Excel, OFX, QFX, or QIF files from your bank or card website and import them into Living Budget today. Automatic bank and card sync is coming soon.",
+    question: "Should I import a bank CSV or use automatic bank sync?",
+    short: "Import now. You can download CSV, Excel, OFX, QFX, or QIF files from your bank or card website and import them into Living Budget today. Automatic bank and card sync is available too.",
     sections: [
       { heading: "How a CSV import works", paragraphs: ["Sign in to your bank or card website, download your transactions for the period you want, and import the file in Living Budget. Up to 12 months of history can come in at once."] },
       { heading: "No duplicates", paragraphs: ["Importing the same file twice adds nothing twice, so you can import on a regular schedule without worrying about overlap."] },
-      { heading: "What sync will add", paragraphs: ["Automatic bank and card sync will bring in transactions without downloading files. Until then, imports and manual entry keep your budget current."] },
+      { heading: "What sync adds", paragraphs: ["Automatic bank and card sync brings in transactions without downloading files. Imports and manual entry also keep your budget current."] },
       { heading: "Sort as you go", paragraphs: ["Category rules sort repeat payees the same way every time, so each new import takes less cleanup than the last."] },
     ],
     related: ["import-csv-vs-automatic-bank-sync", "avoid-double-counting-credit-card-payments", "track-subscriptions-and-recurring-bills", "monthly-budget-checkup"],
@@ -504,7 +504,7 @@ export const ANSWERS: readonly Answer[] = [
     short: "Personal is $4.99/mo or $48.00/yr, Business Single Entity is $29.00/mo or $278.00/yr, and Business Multi-Entity is $59.00/mo or $566.00/yr. Households can also start on a Free plan with no card. Every paid plan starts with a 30-day free trial, which needs a card, and you can cancel anytime.",
     sections: [
       { heading: "Free", paragraphs: ["A household can start on the Free plan with no card. It includes guided setup, your debt list and debt-free date, a forecast for this month and next, file imports, and a budget checkup whenever you run one."] },
-      { heading: "Personal", paragraphs: ["Personal is $4.99/mo or $48.00/yr. It includes manual entry plus CSV, Excel, OFX, QFX, and QIF imports. Automatic bank and card sync is coming soon, with 2 accounts included and +$1.00/mo or +$12.00/yr per extra account."] },
+      { heading: "Personal", paragraphs: ["Personal is $4.99/mo or $48.00/yr. It includes manual entry plus CSV, Excel, OFX, QFX, and QIF imports. Automatic bank and card sync is included, with 2 accounts and +$1.00/mo or +$12.00/yr per extra account."] },
       { heading: "Business", paragraphs: ["Business Single Entity is $29.00/mo or $278.00/yr for one operating company. Business Multi-Entity is $59.00/mo or $566.00/yr for multiple entities or divisions."] },
       { heading: "The trial", paragraphs: ["Your 30-day free trial starts at checkout. If you cancel before the trial ends, you are not charged.", "If you cancel after a paid period has started, your paid features stay on until the end of the period you already paid for."] },
     ],
@@ -540,11 +540,11 @@ export const ANSWERS: readonly Answer[] = [
     slug: "import-csv-vs-automatic-bank-sync",
     category: "ai",
     question: "Can I import a CSV, or does Living Budget sync with my bank automatically?",
-    short: "You can import CSV, Excel, OFX, QFX, or QIF files today, or type transactions by hand. Automatic bank and card sync is coming soon.",
+    short: "You can import CSV, Excel, OFX, QFX, or QIF files today, or type transactions by hand. Automatic bank and card sync is available too.",
     sections: [
       { heading: "Import a file", paragraphs: ["Download your transactions from your bank or card website, then import the file in Living Budget. Up to 12 months of history can come in at once, and importing the same file twice adds nothing twice."] },
       { heading: "Business books", paragraphs: ["Business loads your books from a profit and loss by month exported from your accounting software as a CSV or Excel file."] },
-      { heading: "Automatic sync", paragraphs: ["Automatic bank and card sync is coming soon. On Personal, it will include 2 accounts, with +$1.00/mo or +$12.00/yr per extra account."] },
+      { heading: "Automatic sync", paragraphs: ["Automatic bank and card sync is available on paid plans. It includes 2 accounts, with +$1.00/mo or +$12.00/yr per extra account."] },
       { heading: "Manual entry", paragraphs: ["You can also add, edit, split, and remove transactions by hand at any time."] },
     ],
     related: ["csv-bank-imports-vs-bank-sync", "avoid-double-counting-credit-card-payments", "pricing-and-30-day-free-trial", "browser-based-setup-nothing-to-install"],
