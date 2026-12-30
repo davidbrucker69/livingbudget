@@ -15,7 +15,7 @@ import {
   signOutOtherSessions,
   startTwoStep,
 } from "@livingbudget/core";
-import { messageOf, requireUser, SESSION_COOKIE, sql } from "@/lib/server";
+import { messageOf, requireUser, safeNext, SESSION_COOKIE, sql } from "@/lib/server";
 import { appUrl, bankDeps, mailer, stripe } from "@/lib/services";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "");
@@ -93,20 +93,21 @@ export async function signOutOthersAction() {
   go("/account", { note: n ? `Signed out of ${n} other ${n === 1 ? "session" : "sessions"}.` : "No other sessions were open." }, "#security");
 }
 
-export async function startTwoStepAction() {
+export async function startTwoStepAction(f?: FormData) {
   const { userId } = await requireUser("/account");
+  const next = f ? safeNext(text(f, "next")) : null;
   try {
     await startTwoStep(sql(), userId);
   } catch (e) {
     go("/account", { error: messageOf(e) }, "#security");
   }
-  redirect("/account/two-step");
+  redirect(next ? `/account/two-step?next=${encodeURIComponent(next)}` : "/account/two-step");
 }
 
 export async function confirmTwoStepAction(_prev: { error?: string; codes?: string[] }, f: FormData): Promise<{ error?: string; codes?: string[] }> {
-  const { userId } = await requireUser("/account");
+  const { userId, token } = await requireUser("/account");
   try {
-    return { codes: await confirmTwoStep(sql(), userId, text(f, "code")) };
+    return { codes: await confirmTwoStep(sql(), userId, text(f, "code"), undefined, new Date(), token) };
   } catch (e) {
     return { error: messageOf(e) };
   }

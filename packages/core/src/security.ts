@@ -229,7 +229,7 @@ function newRecoveryCodes(): string[] {
 }
 
 /** Turn two-step sign in on with a code from the app. Returns the recovery codes, shown once. */
-export async function confirmTwoStep(sql: Sql, userId: string, code: string, sealKey?: string, now = new Date()): Promise<string[]> {
+export async function confirmTwoStep(sql: Sql, userId: string, code: string, sealKey?: string, now = new Date(), currentToken?: string): Promise<string[]> {
   const codes = newRecoveryCodes();
   await asUser(sql, userId, async (tx) => {
     const [r] = await tx`SELECT sealed_secret, enabled_at FROM user_mfa WHERE user_id = ${userId}`;
@@ -237,8 +237,33 @@ export async function confirmTwoStep(sql: Sql, userId: string, code: string, sea
     const step = totpMatch(base32Decode(unseal(r.sealed_secret as string, MFA_PURPOSE, sealKey)), code, now);
     if (step === null) throw badInput("That code did not match. Check the time on your phone and try the newest code.");
     await tx`UPDATE user_mfa SET enabled_at = now(), last_step = ${step}, recovery_hashes = ${codes.map(recoveryHash)} WHERE user_id = ${userId}`;
+    // This session just proved the second factor; other sessions of this login end.
+    if (currentToken) await tx`SELECT lb_session_mfa_on(${tokenHash(currentToken)})`;
   });
   return codes;
+}
+
+export type BankMfaState = "ok" | "enroll" | "signin";
+
+/**
+ * Whether this session may open Plaid Link or see linked bank data. Linked banks need
+ * two-step sign in on, and a session that passed it (migration 0034).
+ */
+export async function bankMfaState(sql: Sql, userId: string, sessionToken: string): Promise<BankMfaState> {
+  const [r] = await asUser(sql, userId, (tx) => tx`SELECT lb_bank_mfa_state(${tokenHash(sessionToken)}) AS s`);
+  const v = r?.s as string | undefined;
+  return v === "ok" || v === "enroll" ? v : "signin";
+}
+
+/**
+ * Whether a budget holds linked bank data, so two-step sign in is needed before showing it.
+ * A budget with no linked bank stays usable; opening Plaid Link still needs two-step sign in.
+ * Runs inside the tenant.
+ */
+export async function tenantNeedsBankMfa(tx: Tx): Promise<boolean> {
+  const [r] = await tx`SELECT EXISTS (SELECT 1 FROM connections WHERE provider = 'plaid')
+    OR EXISTS (SELECT 1 FROM transactions WHERE source = 'plaid') AS needs`;
+  return !!r?.needs;
 }
 
 /** Turn two-step sign in off, with the password. */
@@ -284,4 +309,14 @@ export async function finishTwoStepSignIn(sql: Sql, challenge: string, code: str
   const [done] = await sql`SELECT lb_mfa_challenge_finish(${tokenHash(challenge)}, ${step === null ? null : String(step)}, ${recovery}, ${tokenHash(token)}, ${sessionExpiry(now)}) AS user_id`;
   if (!done?.user_id) return null;
   return { userId: done.user_id as string, token };
+}
+
+/**
+ * For connected assistants, which have no browser session: linked bank data is shared only
+ * when the person has two-step sign in on. Call inside the tenant.
+ */
+export async function assistantBankBlocked(tx: Tx, c: { userId: string; role: string; features: { has(f: "bank_link"): boolean } }): Promise<boolean> {
+  if (!(await tenantNeedsBankMfa(tx))) return false;
+  const [r] = await tx`SELECT 1 AS x FROM user_mfa WHERE user_id = ${c.userId} AND enabled_at IS NOT NULL`;
+  return !r;
 }

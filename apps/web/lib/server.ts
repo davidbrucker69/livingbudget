@@ -2,7 +2,7 @@ import "server-only";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { postgres, withTenant, type Sql, type Tx } from "@livingbudget/db";
-import { callerIn, LbError, resolveSession, type Caller } from "@livingbudget/core";
+import { callerIn, LbError, resolveSession, tenantNeedsBankMfa, tokenHash, type Caller } from "@livingbudget/core";
 
 // One pool per server process. DATABASE_URL connects as a login in the lb_app role, which
 // row level security always applies to.
@@ -65,8 +65,18 @@ export async function requireUser(next?: string): Promise<{ userId: string; toke
 
 /** Run work as the signed in login inside one of their tenants. */
 export async function inTenant<T>(tenantId: string, work: (tx: Tx, c: Caller) => Promise<T>): Promise<T> {
-  const { userId } = await requireUser();
-  return withTenant(sql(), { tenantId, userId }, async (tx) => work(tx, await callerIn(tx, userId, tenantId)));
+  const { userId, token } = await requireUser();
+  // Enforced where the data is read: pages, server actions and downloads all use it.
+  const result = await withTenant(sql(), { tenantId, userId }, async (tx) => {
+    const c = await callerIn(tx, userId, tenantId);
+    if (await tenantNeedsBankMfa(tx)) {
+      const [m] = await tx`SELECT lb_bank_mfa_state(${tokenHash(token)}) AS s`;
+      if (m?.s !== "ok") return { blocked: true as const };
+    }
+    return { blocked: false as const, value: await work(tx, c) };
+  });
+  if (result.blocked) return redirect("/bank-two-step?tenant=" + encodeURIComponent(tenantId));
+  return result.value;
 }
 
 /** A plain message for a form: an LbError's own words, anything else a general one. */

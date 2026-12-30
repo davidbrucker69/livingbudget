@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { bankLinks } from "@livingbudget/core";
+import { redirect } from "next/navigation";
+import { bankLinks, bankMfaState } from "@livingbudget/core";
 import { syncNow, toggleAccountSync, unlink } from "../money-actions";
 import { LinkButton } from "./link-button";
 import { ErrorNote, StatusNote } from "@/lib/error";
-import { inTenant } from "@/lib/server";
+import { inTenant, requireUser, sql } from "@/lib/server";
 import { bankDeps } from "@/lib/services";
 
 export const metadata: Metadata = { title: "Linked banks | Living Budget" };
@@ -13,7 +14,15 @@ const TYPE: Record<string, string> = { checking: "Checking", savings: "Savings",
 export default async function BanksPage({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ error?: string; note?: string }> }) {
   const { tenant } = await params;
   const q = await searchParams;
-  const { links, allowed } = await inTenant(tenant, async (tx, c) => ({ links: await bankLinks(tx), allowed: c.features.has("bank_link") }));
+  const user = await requireUser();
+  const state = await bankMfaState(sql(), user.userId, user.token);
+  const data = await inTenant(tenant, async (tx, c) => {
+    const canLink = c.features.has("bank_link") && (c.role === "owner" || c.role === "co_owner" || c.role === "editor");
+    if (state !== "ok" && canLink) return { links: [], allowed: false, gate: true };
+    return { links: await bankLinks(tx), allowed: c.features.has("bank_link"), gate: false };
+  });
+  if (data.gate) redirect("/bank-two-step?tenant=" + encodeURIComponent(tenant));
+  const { links, allowed } = data;
   const ready = !!bankDeps();
   return (
     <>

@@ -34,9 +34,18 @@ export default function PrivacyPage() {
           Excel, OFX, QFX, or QIF files.
         </li>
         <li>
-          <strong>Linked accounts, only if you choose them.</strong> Automatic bank and card sync is coming soon. When it is available, on paid plans you can link
-          bank or card accounts. If you do, we receive the transactions from those accounts so
-          they can be compared against your plan.
+          <strong>Linked accounts, only if you choose them.</strong> On paid plans you can link bank or card
+          accounts through Plaid, a bank connection service. Your bank sign in goes to Plaid, never to us. If you
+          link an account, we receive the bank or card name, each account&apos;s name, type and last few digits,
+          and transactions (date, amount, description or merchant, and Plaid&apos;s spending category).
+          We use them to bring your transactions into Living Budget, track spending against your budget, run your
+          checkups, and, for a business, keep your books up to date. We do not use them for advertising, and we do
+          not sell them. Plaid handles your bank data under its own{" "}
+          <a href="https://plaid.com/legal/#end-user-privacy-policy" target="_blank" rel="noopener noreferrer">
+            End User Privacy Policy
+          </a>
+          . By linking an account, you agree that Plaid may access and share your bank data with us for these
+          purposes. Linking a bank requires two-step sign in on your Living Budget login.
         </li>
         <li>
           <strong>The WordPress plugin, only if you connect a site.</strong> The site&apos;s name and address, the plugin&apos;s version, and
@@ -105,9 +114,19 @@ export default function PrivacyPage() {
       <p>
         We do not sell your personal data, and we do not share your budgets or transactions with
         advertisers. We use service providers only to run Living Budget, such as hosting, email
-        delivery, payments, and bank connections, and only for that purpose. The anonymized,
+        delivery, payments, and Plaid for bank connections, and only for that purpose. The anonymized,
         aggregated benchmarks and reports described above do not contain personal data, banking
         details, or account details, and never identify you or your business.
+      </p>
+
+      <h2>Linked banks: keeping and disconnecting</h2>
+      <p>
+        We keep the connection to a linked bank, and the transactions brought in from it, while the bank stays
+        linked and your budget is open. You can disconnect a bank at any time on the Linked banks page. When you
+        disconnect, we tell Plaid to end the connection and we delete the stored access key for it, so no new
+        transactions come in. Transactions already brought in stay in your budget until you delete them or close
+        the budget. When you close a budget or delete your account, we tell Plaid to end every bank connection it
+        had and delete its data.
       </p>
 
       <h2>Keeping and deleting your data</h2>

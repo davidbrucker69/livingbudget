@@ -54,6 +54,18 @@ export default function TermsPage() {
         also ask us to delete your account and data, as explained in our <a href="/privacy">Privacy Policy</a>.
       </p>
 
+      <h2>Linked banks</h2>
+      <p>
+        If you link a bank or card account, you connect it through Plaid. By linking, you agree to Plaid&apos;s{" "}
+        <a href="https://plaid.com/legal/#end-user-privacy-policy" target="_blank" rel="noopener noreferrer">
+          End User Privacy Policy
+        </a>{" "}
+        for how Plaid handles your bank data. Living Budget uses that data only to provide Living Budget to you,
+        as described in our <a href="/privacy">Privacy Policy</a>. Bank connections are read only: Living Budget
+        cannot move money. To protect linked bank data, your login must use two-step sign in before you can link a
+        bank or see linked bank data. You can disconnect a bank at any time on the Linked banks page.
+      </p>
+
       <h2>Acceptable use</h2>
       <p>
         Do not use Living Budget to break the law, to access someone else&apos;s account or data,
