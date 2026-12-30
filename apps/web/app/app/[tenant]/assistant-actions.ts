@@ -1,10 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { confirmDecisionLink, revokeAssistantConnection } from "@livingbudget/core";
+import { callerIn, confirmDecisionLink, revokeAssistantConnection } from "@livingbudget/core";
+import { withTenant } from "@livingbudget/db";
 import { dollarsToCents } from "@/lib/money";
 import { limitSignedInKind } from "@/lib/rate-limit";
-import { inTenant, messageOf, requireUser } from "@/lib/server";
+import { inTenant, messageOf, requireUser, sql } from "@/lib/server";
+import { plaidReturnPath } from "@/lib/plaid-oauth";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "");
 
@@ -43,4 +45,25 @@ export async function revokeAssistant(tenant: string, f: FormData) {
     redirect(`${path}?error=${encodeURIComponent(messageOf(e))}`);
   }
   redirect(`${path}?note=${encodeURIComponent("The connection is ended. That assistant can no longer reach your budget.")}`);
+}
+
+/** Ending an assistant connection is always allowed, including before two-step sign in. */
+export async function revokeAssistantBeforeTwoStep(tenant: string, f: FormData) {
+  const { userId } = await requireUser();
+  const resume = plaidReturnPath(text(f, "plaidReturn"));
+  const path = "/bank-two-step?tenant=" + encodeURIComponent(tenant) + (resume ? "&plaidReturn=" + encodeURIComponent(resume) : "");
+  let back = path + "&note=" + encodeURIComponent("The connection is ended. That assistant can no longer reach your budget.");
+  try {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenant)) throw new Error("That budget was not found.");
+    const connection = text(f, "connection");
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(connection)) throw new Error("That connection was not found.");
+    await limitSignedInKind(userId, "assistant");
+    await withTenant(sql(), { tenantId: tenant, userId }, async (tx) => {
+      const c = await callerIn(tx, userId, tenant);
+      await revokeAssistantConnection(tx, c, connection);
+    });
+  } catch (e) {
+    back = path + "&error=" + encodeURIComponent(messageOf(e));
+  }
+  redirect(back);
 }

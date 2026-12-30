@@ -39,8 +39,8 @@ export default function PrivacyPage() {
           link an account, we receive the bank or card name, each account&apos;s name, type and last few digits,
           and transactions (date, amount, description or merchant, and Plaid&apos;s spending category).
           We use them to bring your transactions into Living Budget, track spending against your budget, run your
-          checkups, and, for a business, keep your books up to date. We do not use them for advertising, and we do
-          not sell them. Plaid handles your bank data under its own{" "}
+          checkups, and, for a business, keep your books up to date. We do not use data from linked banks or cards in our anonymous aggregate
+          totals or benchmarks. We do not use them for advertising, and we do not sell them. Plaid handles your bank data under its own{" "}
           <a href="https://plaid.com/legal/#end-user-privacy-policy" target="_blank" rel="noopener noreferrer">
             End User Privacy Policy
           </a>
@@ -114,7 +114,16 @@ export default function PrivacyPage() {
       <p>
         We do not sell your personal data, and we do not share your budgets or transactions with
         advertisers. We use service providers only to run Living Budget, such as hosting, email
-        delivery, payments, and Plaid for bank connections, and only for that purpose. The anonymized,
+        delivery, payments, and Plaid for bank connections, and only for that purpose. Plaid also uses the
+        data it collects for its own purposes, including improving its services and developing new products, as
+        described in its{" "}
+        <a href="https://plaid.com/legal/#end-user-privacy-policy" target="_blank" rel="noopener noreferrer">
+          End User Privacy Policy
+        </a>
+        . If you share a budget with other people, they can see its data, including linked bank and card data,
+        according to the access they have. If you choose to connect an AI assistant, it can receive the data for the
+        budget and access you approve, including linked bank and card data. You can revoke an assistant&apos;s access
+        at any time. The anonymized,
         aggregated benchmarks and reports described above do not contain personal data, banking
         details, or account details, and never identify you or your business.
       </p>
@@ -124,9 +133,13 @@ export default function PrivacyPage() {
         We keep the connection to a linked bank, and the transactions brought in from it, while the bank stays
         linked and your budget is open. You can disconnect a bank at any time on the Linked banks page. When you
         disconnect, we tell Plaid to end the connection and we delete the stored access key for it, so no new
-        transactions come in. Transactions already brought in stay in your budget until you delete them or close
-        the budget. When you close a budget or delete your account, we tell Plaid to end every bank connection it
-        had and delete its data.
+        transactions come in. If your paid plan ends, we pause syncing but keep the bank connection and the transactions already
+        brought in until you disconnect the bank, close the budget, or delete your account. You can still
+        disconnect the bank after your paid plan ends. Transactions already brought in stay in your budget until
+        you delete those transactions, close the budget, or delete your account. When you close a budget, we tell
+        Plaid to end that budget&apos;s bank connections and we delete that budget&apos;s bank data from Living Budget.
+        When you delete your account, we do the same for every budget you own. Plaid deletes the data it holds under
+        its own policy, which describes some exceptions.
       </p>
 
       <h2>Keeping and deleting your data</h2>

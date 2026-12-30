@@ -98,6 +98,16 @@ export default async function BanksPage({ params, searchParams }: { params: Prom
                 </button>
               </form>
             </div>
+          ) : ready ? (
+            // Disconnecting stays available after a paid plan ends. Syncing and linking do not.
+            <div className="row" style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+              <form action={unlink.bind(null, tenant)}>
+                <input type="hidden" name="connection" value={l.id} />
+                <button type="submit" className="plain">
+                  Unlink
+                </button>
+              </form>
+            </div>
           ) : null}
         </div>
       ))}

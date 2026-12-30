@@ -59,6 +59,21 @@ describe("public Business copy", () => {
     expect(terms).not.toMatch(/[\u2013\u2014]/);
   });
 
+  it("discloses the approved linked bank, sharing, and disconnect wording", () => {
+    const privacy = readFileSync("apps/web/app/privacy/page.tsx", "utf8")
+      .replace(/&apos;/g, "'")
+      .replace(/<a[^>]*>|<\/a>/g, "")
+      .replace(/\{" "\}/g, " ")
+      .replace(/\s+/g, " ")
+      .replace(/ \./g, ".");
+    for (const text of [
+      "We do not use data from linked banks or cards in our anonymous aggregate totals or benchmarks. We do not use them for advertising, and we do not sell them.",
+      "If your paid plan ends, we pause syncing but keep the bank connection and the transactions already brought in until you disconnect the bank, close the budget, or delete your account. You can still disconnect the bank after your paid plan ends.",
+      "Plaid also uses the data it collects for its own purposes, including improving its services and developing new products, as described in its End User Privacy Policy.",
+      "If you share a budget with other people, they can see its data, including linked bank and card data, according to the access they have. If you choose to connect an AI assistant, it can receive the data for the budget and access you approve, including linked bank and card data. You can revoke an assistant's access at any time. The anonymized,",
+    ]) expect(privacy).toContain(text);
+  });
+
   it("states the exact annual savings for each paid plan", () => {
     const labels = Object.fromEntries(PUBLIC_PLANS.map((plan) => [plan.id, yearlySavingsLabel(plan)]));
     expect(labels.personal).toBe("Save $11.88 when paying for the year");
