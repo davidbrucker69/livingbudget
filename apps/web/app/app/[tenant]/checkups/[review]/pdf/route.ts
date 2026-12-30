@@ -1,3 +1,4 @@
+import { BANK_TWO_STEP_DOWNLOAD, bankDownloadBlocked } from "@/lib/bank-two-step";
 import { checkupReport } from "@livingbudget/core";
 import { fileSlug, isoDay } from "@/lib/export/labels";
 import { checkupPdf } from "@/lib/export/pdf";
@@ -13,6 +14,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ tenant:
   const { tenant, review } = await params;
   const limited = await limitExport();
   if (limited) return limited;
+  if (await bankDownloadBlocked(tenant)) return new Response(BANK_TWO_STEP_DOWNLOAD, { status: 403, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
   return exportResponse(async () => {
     const report = await inTenant(tenant, (tx, c) => checkupReport(tx, c, review));
     const pdf = await checkupPdf(report);

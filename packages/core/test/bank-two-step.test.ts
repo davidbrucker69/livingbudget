@@ -72,12 +72,15 @@ describe("two-step sign in for linked banks", () => {
     expect(await bankMfaState(db.app, pat, token)).toBe("enroll");
   });
 
-  it("needs two-step sign in for a paid Personal budget that can link a bank", async () => {
+  it("leaves a paid budget without linked banks usable, and protects it once a bank is linked", async () => {
     const tenantId = await createTenant(db.app, pat, { mode: "personal", name: "Home", acceptTerms: true });
     await db.owner`UPDATE entitlements SET plan = 'personal_paid', status = 'active' WHERE tenant_id = ${tenantId}`;
-    const needs = await withTenant(db.app, { tenantId, userId: pat }, async (tx) => tenantNeedsBankMfa(tx, await callerIn(tx, pat, tenantId)));
-    expect(needs).toBe(true);
-    const blocked = await withTenant(db.app, { tenantId, userId: pat }, async (tx) => assistantBankBlocked(tx, { ...(await callerIn(tx, pat, tenantId)), userId: pat }));
-    expect(blocked).toBe(true);
+    const check = () => withTenant(db.app, { tenantId, userId: pat }, async (tx) => ({
+      needs: await tenantNeedsBankMfa(tx),
+      blocked: await assistantBankBlocked(tx, { ...(await callerIn(tx, pat, tenantId)), userId: pat }),
+    }));
+    expect(await check()).toEqual({ needs: false, blocked: false });
+    await db.owner`INSERT INTO connections (tenant_id, provider, item_id, status) VALUES (${tenantId}, 'plaid', 'item-test', 'active')`;
+    expect(await check()).toEqual({ needs: true, blocked: true });
   });
 });

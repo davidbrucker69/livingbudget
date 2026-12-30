@@ -13,7 +13,7 @@ export async function bankDownloadBlocked(tenant: string): Promise<boolean> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value ?? "";
   if ((await bankMfaState(sql(), userId, token)) === "ok") return false;
   try {
-    return await withTenant(sql(), { tenantId: tenant, userId }, async (tx) => tenantNeedsBankMfa(tx, await callerIn(tx, userId, tenant)));
+    return await withTenant(sql(), { tenantId: tenant, userId }, async (tx) => (await callerIn(tx, userId, tenant), await tenantNeedsBankMfa(tx)));
   } catch {
     return false;
   }

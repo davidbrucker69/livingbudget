@@ -2,7 +2,7 @@ import { SignOutButton } from "../../components/sign-out";
 import { startTwoStepAction } from "../../account/actions";
 import { disconnectAllBanks } from "./money-actions";
 
-export function BankTwoStepGate({ tenant, state, links }: { tenant: string; state: "enroll" | "signin"; links: number }) {
+export function BankTwoStepGate({ tenant, state, links, backToBudget }: { tenant: string; state: "enroll" | "signin"; links: number; backToBudget?: boolean }) {
   return (
     <>
       <h1>Two-step sign in for linked banks</h1>
@@ -36,8 +36,9 @@ export function BankTwoStepGate({ tenant, state, links }: { tenant: string; stat
           </form>
         </div>
       ) : null}
-      <p>
-        <a href="/app">Back to My budgets</a>
+      <p style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
+        {backToBudget ? <a style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }} href={"/app/" + tenant}>Back to this budget</a> : null}
+        <a style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }} href="/app">Back to My budgets</a>
       </p>
     </>
   );

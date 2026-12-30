@@ -256,12 +256,11 @@ export async function bankMfaState(sql: Sql, userId: string, sessionToken: strin
 }
 
 /**
- * Whether a budget holds linked bank data or the caller can link a bank, so two-step sign in
- * is needed before showing it. Runs inside the tenant.
+ * Whether a budget holds linked bank data, so two-step sign in is needed before showing it.
+ * A budget with no linked bank stays usable; opening Plaid Link still needs two-step sign in.
+ * Runs inside the tenant.
  */
-export async function tenantNeedsBankMfa(tx: Tx, c: { role: string; features: { has(f: "bank_link"): boolean } }): Promise<boolean> {
-  const canLink = c.features.has("bank_link") && (c.role === "owner" || c.role === "co_owner" || c.role === "editor");
-  if (canLink) return true;
+export async function tenantNeedsBankMfa(tx: Tx): Promise<boolean> {
   const [r] = await tx`SELECT EXISTS (SELECT 1 FROM connections WHERE provider = 'plaid')
     OR EXISTS (SELECT 1 FROM transactions WHERE source = 'plaid') AS needs`;
   return !!r?.needs;
@@ -317,7 +316,7 @@ export async function finishTwoStepSignIn(sql: Sql, challenge: string, code: str
  * when the person has two-step sign in on. Call inside the tenant.
  */
 export async function assistantBankBlocked(tx: Tx, c: { userId: string; role: string; features: { has(f: "bank_link"): boolean } }): Promise<boolean> {
-  if (!(await tenantNeedsBankMfa(tx, c))) return false;
+  if (!(await tenantNeedsBankMfa(tx))) return false;
   const [r] = await tx`SELECT 1 AS x FROM user_mfa WHERE user_id = ${c.userId} AND enabled_at IS NOT NULL`;
   return !r;
 }
