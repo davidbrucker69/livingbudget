@@ -6,6 +6,7 @@ import {
   addTransaction,
   alertOverview,
   asAssistant,
+  assistantBankBlocked,
   budgetMonths,
   budgetsList,
   businessDrift,
@@ -140,6 +141,7 @@ export function buildServer(deps: McpDeps, auth: AssistantAuth): McpServer {
   const run = <T>(scope: AssistantScope, work: (tx: Tx, c: Caller) => Promise<T>) =>
     asAssistant(deps.sql, auth, async (tx, c) => {
       requireScope(c, scope);
+      if (await assistantBankBlocked(tx, { ...c, userId: auth.userId })) throw new LbError("FORBIDDEN", "Linked banks need two-step sign in. Turn it on in Living Budget under My account, then try again.");
       return work(tx, c);
     });
 

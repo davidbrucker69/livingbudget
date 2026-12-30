@@ -1,3 +1,4 @@
+import { BANK_TWO_STEP_DOWNLOAD, bankDownloadBlocked } from "@/lib/bank-two-step";
 import { transactionsExport } from "@livingbudget/core";
 import { addMonths, rangeLabel } from "@livingbudget/engine";
 import { limitExport } from "@/lib/export/limit";
@@ -7,6 +8,8 @@ import { transactionsTable } from "@/lib/export/tables";
 import { inTenant, todayIn } from "@/lib/server";
 
 export const dynamic = "force-dynamic";
+
+const blocked = () => new Response(BANK_TWO_STEP_DOWNLOAD, { status: 403, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
 
 const MONTH = /^\d{4}-\d{2}$/;
 
@@ -19,6 +22,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ tenant: 
   const url = new URL(req.url);
   const limited = await limitExport();
   if (limited) return limited;
+  if (await bankDownloadBlocked(tenant)) return blocked();
   return exportResponse(async () => {
     const { rows, from, to } = await inTenant(tenant, async (tx, c) => {
       const [t] = await tx`SELECT timezone FROM tenants`;

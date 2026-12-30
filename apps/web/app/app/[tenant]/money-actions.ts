@@ -1,10 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { bankLinkToken, linkBank, portalUrl, renameTenant, requireManualBankSync, setAccountSync, setDataSharing, setPostalCode, startCheckout, syncConnection, syncExtraAccounts, unlinkBank } from "@livingbudget/core";
+import { bankLinkToken, bankMfaState, linkBank, portalUrl, renameTenant, requireManualBankSync, setAccountSync, setDataSharing, setPostalCode, startCheckout, syncConnection, syncExtraAccounts, unlinkAllBanks, unlinkBank } from "@livingbudget/core";
 import type { Interval, PaidPlan } from "@livingbudget/connectors";
 import { limitSignedInKind } from "@/lib/rate-limit";
-import { inTenant, messageOf, requireUser, sql } from "@/lib/server";
+import { cookies } from "next/headers";
+import { inTenant, messageOf, requireUser, SESSION_COOKIE, sql } from "@/lib/server";
 import { appUrl, bankDeps, stripe } from "@/lib/services";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "");
@@ -61,6 +62,7 @@ export async function linkToken(tenant: string, connectionId?: string): Promise<
   const deps = bankDeps();
   if (!deps) return { error: "Bank linking is not set up yet." };
   const { userId } = await requireUser();
+  if (!(await passedBankTwoStep(userId))) return { error: TWO_STEP_NEEDED };
   try {
     await limitSignedInKind(userId, "bank");
     return { token: await bankLinkToken(sql(), { userId, tenantId: tenant }, deps, connectionId) };
@@ -73,6 +75,7 @@ export async function finishLink(tenant: string, publicToken: string): Promise<{
   const deps = bankDeps();
   if (!deps) return { error: "Bank linking is not set up yet." };
   const { userId } = await requireUser();
+  if (!(await passedBankTwoStep(userId))) return { error: TWO_STEP_NEEDED };
   try {
     await limitSignedInKind(userId, "bank");
     const r = await linkBank(sql(), { userId, tenantId: tenant }, deps, publicToken);
@@ -89,6 +92,7 @@ export async function finishRelink(tenant: string, connectionId: string): Promis
   if (!deps) return { error: "Bank linking is not set up yet." };
   try {
     const { userId } = await requireUser();
+    if (!(await passedBankTwoStep(userId))) return { error: TWO_STEP_NEEDED };
     await limitSignedInKind(userId, "bank");
     await inTenant(tenant, async (tx, c) => {
       requireManualBankSync(c);
@@ -110,6 +114,7 @@ export async function syncNow(tenant: string, f: FormData) {
   let note = "";
   try {
     const { userId } = await requireUser();
+    if (!(await passedBankTwoStep(userId))) back(path, { error: TWO_STEP_NEEDED });
     await limitSignedInKind(userId, "bank");
     await inTenant(tenant, async (tx, c) => {
       requireManualBankSync(c);
@@ -126,6 +131,8 @@ export async function syncNow(tenant: string, f: FormData) {
 
 export async function toggleAccountSync(tenant: string, f: FormData) {
   const path = `/app/${tenant}/banks`;
+  const { userId } = await requireUser();
+  if (!(await passedBankTwoStep(userId))) back(path, { error: TWO_STEP_NEEDED });
   try {
     await inTenant(tenant, (tx, c) => setAccountSync(tx, c, text(f, "account"), text(f, "on") === "1"));
   } catch (e) {
@@ -178,4 +185,29 @@ export async function saveDataSharing(tenant: string, f: FormData) {
     back(path, { error: messageOf(e) });
   }
   back(path, { note: on ? "Anonymous totals are on." : "Anonymous totals are off." });
+}
+
+/** From the two-step sign in screen: disconnect every linked bank in this budget. */
+export async function disconnectAllBanks(tenant: string) {
+  const path = `/app/${tenant}/banks`;
+  const deps = bankDeps();
+  if (!deps) back(path, { error: "Bank linking is not set up yet." });
+  const { userId } = await requireUser();
+  let n = 0;
+  try {
+    n = await unlinkAllBanks(sql(), { userId, tenantId: tenant }, deps!);
+  } catch (e) {
+    back(path, { error: messageOf(e) });
+  }
+  await rebill(tenant);
+  back("/app", { note: n === 1 ? "Bank disconnected. Its transactions stay." : `${n} banks disconnected. Their transactions stay.` });
+}
+
+
+const TWO_STEP_NEEDED = "Linked banks need two-step sign in. Open Linked banks to set it up.";
+
+/** Refuse bank actions from a session that has not passed two-step sign in. */
+async function passedBankTwoStep(userId: string): Promise<boolean> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value ?? "";
+  return (await bankMfaState(sql(), userId, token)) === "ok";
 }

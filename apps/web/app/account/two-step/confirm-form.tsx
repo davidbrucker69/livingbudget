@@ -1,28 +1,32 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { confirmTwoStepAction } from "../actions";
 
-export function RecoveryCodes({ codes }: { codes: string[] }) {
+export function RecoveryCodes({ codes, next }: { codes: string[]; next?: string | null }) {
   return (
     <div className="card">
       <h2>Save your recovery codes</h2>
       <p>If you lose your phone, each of these codes signs you in once. Keep them somewhere safe, such as a password manager. They are shown only now.</p>
       <pre style={{ fontSize: "1.05rem", lineHeight: 1.7 }}>{codes.join("\n")}</pre>
       <p>
-        <a href="/account#security">Done</a>
+        {next ? <a className="btn-open-budget" href={next}>Done, back to your budget</a> : <a href="/account#security">Done</a>}
       </p>
     </div>
   );
 }
 
-export function ConfirmTwoStep({ alreadyOn = false }: { alreadyOn?: boolean }) {
+export function ConfirmTwoStep({ alreadyOn = false, next }: { alreadyOn?: boolean; next?: string | null }) {
   const [state, run, pending] = useActionState(confirmTwoStepAction, {});
+  // Once it is on, hide the QR code and setup key above (they are rendered by the page).
+  useEffect(() => {
+    if (state.codes) document.getElementById("two-step-setup")?.setAttribute("hidden", "");
+  }, [state.codes]);
   if (state.codes) {
     return (
       <>
         <p className="note" role="status">Two-step sign in is on.</p>
-        <RecoveryCodes codes={state.codes} />
+        <RecoveryCodes codes={state.codes} next={next} />
       </>
     );
   }

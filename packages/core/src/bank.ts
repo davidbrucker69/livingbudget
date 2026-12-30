@@ -265,6 +265,21 @@ export async function unlinkBank(sql: Sql, who: { userId: string; tenantId: stri
   });
 }
 
+/**
+ * Disconnect every linked bank in this budget: Plaid forgets each item and every token is
+ * dropped. Used from the two-step sign in screen, so a person can always disconnect a bank
+ * even before they set up two-step sign in. Transactions already brought in stay.
+ */
+export async function unlinkAllBanks(sql: Sql, who: { userId: string; tenantId: string }, deps: BankDeps): Promise<number> {
+  const ids = await withTenant(sql, who, async (tx) => {
+    requireEdit(await callerIn(tx, who.userId, who.tenantId));
+    const rows = await tx`SELECT id FROM connections WHERE provider = 'plaid' AND status <> 'removed'`;
+    return rows.map((r) => r.id as string);
+  });
+  for (const id of ids) await unlinkBank(sql, who, deps, id);
+  return ids.length;
+}
+
 /** The tenant's bank links and their accounts, for the Accounts screen. Never the token. */
 export async function bankLinks(tx: Tx) {
   const links = await tx`SELECT id, institution, status, last_sync_at, last_error FROM connections WHERE status <> 'removed' ORDER BY created_at`;
