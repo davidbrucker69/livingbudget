@@ -206,6 +206,39 @@ describe("bank linking", () => {
     await db.owner`UPDATE entitlements SET plan = 'personal_paid' WHERE tenant_id = ${paid}`;
   });
 
+  it("saves nothing if the paid plan ends while Plaid is answering", async () => {
+    const original = plaid.syncPage;
+    const before = await db.owner`SELECT count(*)::int AS n FROM transactions WHERE tenant_id = ${paid}`;
+    try {
+      plaid.syncPage = async () => {
+        await db.owner`UPDATE entitlements SET plan = 'free' WHERE tenant_id = ${paid}`;
+        return { added: [tx("ended-1", "pa-chk", -12, "2027-01-08", "Late purchase")], modified: [], removed: [], next_cursor: "c-ended", has_more: false };
+      };
+      const r = await syncConnection(db.app, paid, connectionId, deps);
+      expect(r.status).toBe("paused");
+      expect(r.added).toBe(0);
+      const [cn] = await db.owner`SELECT item_id, sync_cursor, status, sealed_token FROM connections WHERE id = ${connectionId}`;
+      expect(cn!.sync_cursor).toBe("c3");
+      expect(cn!.status).toBe("active");
+      expect(cn!.sealed_token).toBeTruthy();
+      const after = await db.owner`SELECT count(*)::int AS n FROM transactions WHERE tenant_id = ${paid}`;
+      expect(after[0]!.n).toBe(before[0]!.n);
+
+      // Scheduled sync and webhooks do not pull anything while the plan is over.
+      let pulls = 0;
+      plaid.syncPage = async () => {
+        pulls += 1;
+        return { added: [], modified: [], removed: [], next_cursor: "c3", has_more: false };
+      };
+      await handlePlaidWebhook(db.app, deps, { webhook_type: "TRANSACTIONS", webhook_code: "SYNC_UPDATES_AVAILABLE", item_id: cn!.item_id as string });
+      await bankSyncTick(db.app, deps, new Date(Date.now() + 7 * 3600_000));
+      expect(pulls).toBe(0);
+    } finally {
+      plaid.syncPage = original;
+      await db.owner`UPDATE entitlements SET plan = 'personal_paid' WHERE tenant_id = ${paid}`;
+    }
+  });
+
   it("marks a broken sign in, offers update mode, and a webhook does the same", async () => {
     plaid.error = new PlaidError("ITEM_LOGIN_REQUIRED", "ITEM_ERROR", 400);
     const r = await syncConnection(db.app, paid, connectionId, deps);

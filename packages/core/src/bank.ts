@@ -154,6 +154,11 @@ export async function syncConnection(sql: Sql, tenantId: string, connectionId: s
 
   await withTenant(sql, { tenantId }, async (tx) => {
     const c = await processCaller(tx, tenantId, "bank_sync");
+    // The plan may have ended while Plaid was answering. Save nothing and keep the cursor.
+    if (!c.features.has("bank_link")) {
+      out.status = "paused";
+      return;
+    }
     // Another sync applied these pages first: its cursor moved, so this one does nothing.
     const claim = await tx`UPDATE connections SET sync_cursor = ${changes.cursor}, last_sync_at = now(), last_error = NULL, status = 'active'
       WHERE id = ${connectionId} AND sync_cursor IS NOT DISTINCT FROM ${pre.cursor} RETURNING id`;
