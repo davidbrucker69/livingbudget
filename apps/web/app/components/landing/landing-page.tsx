@@ -41,10 +41,10 @@ const SHARED_FAQS = [
   },
   {
     q: "How do I get my transactions in?",
-    a: "Right now, type them by hand or import CSV, Excel, OFX, QFX, or QIF files with up to 12 months of history. Automatic bank and card sync is coming soon.",
+    a: "You can type them by hand or import CSV, Excel, OFX, QFX, or QIF files with up to 12 months of history. Automatic bank and card sync is available too.",
   },
   {
-    q: "Can I import my bank's CSV or Excel download while automatic bank sync is coming soon?",
+    q: "Can I import my bank's CSV or Excel download instead of using automatic bank sync?",
     a: "Yes. Download your transactions from your bank or card website as a CSV or Excel file (OFX, QFX, and QIF downloads work too), then import the file in Living Budget. Up to 12 months of history can come in at once, and importing the same file twice adds nothing twice.",
   },
   {
@@ -268,8 +268,8 @@ export function LandingPage({ audience, path }: { audience: Audience; path: stri
                 <h3>Bring your numbers</h3>
                 <p>
                   {audience === "business"
-                    ? "Start with a 12-month ledger import or guided business setup. Automatic bank and card sync is coming soon."
-                    : "Enter transactions by hand, or import CSV, Excel, OFX, QFX, or QIF files. Automatic bank and card sync is coming soon."}
+                    ? "Start with a 12-month ledger import or guided business setup. Automatic bank and card sync is available too."
+                    : "Enter transactions by hand, or import CSV, Excel, OFX, QFX, or QIF files. Automatic bank and card sync is available too."}
                 </p>
               </article>
               <article className="ed-step">

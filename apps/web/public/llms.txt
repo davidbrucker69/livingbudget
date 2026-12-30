@@ -21,14 +21,14 @@ Living Budget is a web app. It runs in any phone or computer browser with nothin
 ## Pricing
 
 - Free, for a household: $0.00. No card needed. Guided setup, debt-free date, forecast for this month and next, imports, and checkups you run yourself.
-- Personal: $4.99/mo or $48.00/yr. Automatic bank and card sync is coming soon; 2 accounts included, +$1.00/mo or +$12.00/yr per extra account.
+- Personal: $4.99/mo or $48.00/yr. Automatic bank and card sync; 2 accounts included, +$1.00/mo or +$12.00/yr per extra account.
 - Business Single Entity: $29.00/mo or $278.00/yr.
 - Business Multi-Entity: $59.00/mo or $566.00/yr.
 - Every paid plan starts with a 30-day free trial, which needs a card. Cancel anytime.
 
 ## Getting transactions in
 
-- Type transactions by hand, or import CSV, Excel, OFX, QFX, or QIF files with up to 12 months of history. Automatic bank and card sync is coming soon.
+- Type transactions by hand, or import CSV, Excel, OFX, QFX, or QIF files with up to 12 months of history. Automatic bank and card sync is available.
 
 ## AI assistants (MCP)
 
@@ -49,7 +49,7 @@ Living Budget is a web app. It runs in any phone or computer browser with nothin
 - [How do I reset a budget that broke in the middle of the year?](https://livingbudget.com/answers/reset-a-broken-budget-mid-year)
 - [Why does my grocery and variable spending drift from my budget?](https://livingbudget.com/answers/grocery-and-variable-spending-drift)
 - [How much buffer should I keep if I live paycheck to paycheck?](https://livingbudget.com/answers/paycheck-to-paycheck-buffer)
-- [Should I import a bank CSV or wait for automatic bank sync?](https://livingbudget.com/answers/csv-bank-imports-vs-bank-sync)
+- [Should I import a bank CSV or use automatic bank sync?](https://livingbudget.com/answers/csv-bank-imports-vs-bank-sync)
 - [How do couples budget with separate and joint accounts?](https://livingbudget.com/answers/couples-budgeting-separate-and-joint-accounts)
 - [How do I track subscriptions and recurring bills?](https://livingbudget.com/answers/track-subscriptions-and-recurring-bills)
 
